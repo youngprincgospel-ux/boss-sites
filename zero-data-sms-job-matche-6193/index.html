@@ -1,0 +1,1008 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Zero-Data SMS Job Matcher</title>
+<meta name="description" content="Zero‑Data SMS Job Matcher – a USSD/SMS‑based service where informal sector workers text a simple code with their skills and location, receive daily curated">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>📱</text></svg>">
+<style>
+  :root {
+    --primary: #10b981;
+    --primary-dark: #059669;
+    --primary-light: #ecfdf5;
+    --accent: #f59e0b;
+    --bg: #f8fafc;
+    --card-bg: #ffffff;
+    --text: #0f172a;
+    --text-muted: #64748b;
+    --border: #e2e8f0;
+    --danger: #ef4444;
+    --safe-bottom: env(safe-area-inset-bottom, 20px);
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    background-color: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+  }
+
+  header {
+    background: var(--card-bg);
+    border-bottom: 1px solid var(--border);
+    padding: 16px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .logo-area {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .logo-icon {
+    font-size: 24px;
+    background: var(--primary-light);
+    width: 40px;
+    height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 10px;
+  }
+
+  .logo-text h1 {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--text);
+  }
+
+  .logo-text span {
+    font-size: 11px;
+    color: var(--text-muted);
+  }
+
+  .live-badge {
+    background: var(--primary-light);
+    color: var(--primary-dark);
+    font-size: 11px;
+    font-weight: 600;
+    padding: 4px 8px;
+    border-radius: 20px;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .live-dot {
+    width: 6px;
+    height: 6px;
+    background: var(--primary);
+    border-radius: 50%;
+    animation: pulse 2s infinite;
+  }
+
+  @keyframes pulse {
+    0% { transform: scale(0.95); opacity: 0.8; }
+    50% { transform: scale(1.2); opacity: 1; }
+    100% { transform: scale(0.95); opacity: 0.8; }
+  }
+
+  main {
+    flex: 1;
+    padding: 16px 16px calc(90px + var(--safe-bottom)) 16px;
+    max-width: 600px;
+    width: 100%;
+    margin: 0 auto;
+  }
+
+  .view {
+    display: none;
+  }
+
+  .view.active {
+    display: block;
+    animation: fadeIn 0.2s ease-in-out;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(4px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* Cards & Sections */
+  .card {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 16px;
+    margin-bottom: 16px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.02);
+  }
+
+  .card-title {
+    font-size: 15px;
+    font-weight: 700;
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  /* USSD Simulator Box */
+  .ussd-screen {
+    background: #111827;
+    color: #34d399;
+    font-family: monospace;
+    padding: 16px;
+    border-radius: 10px;
+    font-size: 14px;
+    min-height: 140px;
+    max-height: 220px;
+    overflow-y: auto;
+    margin-bottom: 12px;
+    white-space: pre-wrap;
+    line-height: 1.4;
+    border: 1px solid #374151;
+  }
+
+  .ussd-input-group {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+
+  input, select, textarea {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    font-size: 15px;
+    background: #fff;
+    color: var(--text);
+    outline: none;
+    transition: border-color 0.2s;
+  }
+
+  input:focus, select:focus, textarea:focus {
+    border-color: var(--primary);
+  }
+
+  .btn {
+    background: var(--primary);
+    color: white;
+    border: none;
+    border-radius: 10px;
+    padding: 12px 20px;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    width: 100%;
+    transition: background 0.2s, transform 0.1s;
+  }
+
+  .btn:active {
+    transform: scale(0.98);
+  }
+
+  .btn-secondary {
+    background: #f1f5f9;
+    color: var(--text);
+    border: 1px solid var(--border);
+  }
+
+  .btn-accent {
+    background: var(--accent);
+    color: #fff;
+  }
+
+  /* Keypad for USSD */
+  .keypad {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-top: 12px;
+  }
+
+  .key-btn {
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    padding: 14px;
+    font-size: 18px;
+    font-weight: 600;
+    border-radius: 8px;
+    cursor: pointer;
+    text-align: center;
+    color: var(--text);
+  }
+
+  .key-btn:active {
+    background: var(--border);
+  }
+
+  /* Job Listings */
+  .job-item {
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px;
+    margin-bottom: 10px;
+    background: #fff;
+    transition: border-color 0.2s;
+  }
+
+  .job-item.sponsored {
+    border-color: var(--accent);
+    background: #fffbeb;
+  }
+
+  .job-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 6px;
+  }
+
+  .job-title {
+    font-weight: 700;
+    font-size: 15px;
+  }
+
+  .job-pay {
+    font-weight: 700;
+    color: var(--primary-dark);
+    font-size: 15px;
+  }
+
+  .job-meta {
+    font-size: 13px;
+    color: var(--text-muted);
+    margin-bottom: 10px;
+    display: flex;
+    gap: 12px;
+  }
+
+  .badge-tag {
+    font-size: 10px;
+    background: var(--border);
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-weight: 600;
+    text-transform: uppercase;
+  }
+
+  .badge-tag.sponsored-tag {
+    background: #fef3c7;
+    color: #d97706;
+  }
+
+  /* Employer & Premium Monetization Cards */
+  .pricing-card {
+    border: 2px solid var(--border);
+    border-radius: 12px;
+    padding: 16px;
+    margin-bottom: 12px;
+    text-align: center;
+    background: #fff;
+  }
+
+  .pricing-card.popular {
+    border-color: var(--primary);
+    position: relative;
+  }
+
+  .pricing-card.popular::before {
+    content: "BEST VALUE";
+    position: absolute;
+    top: -10px;
+    right: 16px;
+    background: var(--primary);
+    color: white;
+    font-size: 10px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 4px;
+  }
+
+  .price {
+    font-size: 22px;
+    font-weight: 800;
+    color: var(--text);
+    margin: 8px 0;
+  }
+
+  /* Fixed Bottom Nav */
+  .bottom-nav {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: var(--card-bg);
+    border-top: 1px solid var(--border);
+    display: flex;
+    justify-content: space-around;
+    padding: 8px 0 calc(8px + var(--safe-bottom)) 0;
+    z-index: 100;
+  }
+
+  .nav-item {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    background: none;
+    border: none;
+    color: var(--text-muted);
+    font-size: 11px;
+    font-weight: 500;
+    cursor: pointer;
+    padding: 4px;
+  }
+
+  .nav-item.active {
+    color: var(--primary);
+    font-weight: 600;
+  }
+
+  .nav-icon {
+    font-size: 20px;
+    margin-bottom: 2px;
+  }
+
+  /* Toast notification */
+  .toast {
+    position: fixed;
+    top: 70px;
+    left: 50%;
+    transform: translateX(-50%) translateY(-20px);
+    background: #1e293b;
+    color: #fff;
+    padding: 10px 20px;
+    border-radius: 30px;
+    font-size: 13px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    opacity: 0;
+    pointer-events: none;
+    transition: all 0.3s ease;
+    z-index: 1000;
+    white-space: nowrap;
+  }
+
+  .toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+
+  .stat-box {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    padding: 12px;
+    border-radius: 10px;
+  }
+
+  .stat-val {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--primary-dark);
+  }
+
+  .stat-label {
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo-area">
+    <div class="logo-icon">📱</div>
+    <div class="logo-text">
+      <h1>JobMatch USSD</h1>
+      <span>Zero-Data SMS Engine</span>
+    </div>
+  </div>
+  <div class="live-badge">
+    <div class="live-dot"></div>
+    <span>USSD Active</span>
+  </div>
+</header>
+
+<main>
+  <!-- TOAST -->
+  <div id="toast" class="toast">Action successful</div>
+
+  <!-- VIEW 1: USSD SIMULATOR -->
+  <div id="view-ussd" class="view active">
+    <div class="card">
+      <div class="card-title">
+        <span>USSD / SMS Terminal</span>
+        <span style="font-size:12px; color:var(--text-muted);">*347*88#</span>
+      </div>
+      <div id="ussdtScreen" class="ussd-screen">Welcome to JobMatch USSD.
+1. Register Skill & Location
+2. View Daily Job Matches
+3. Upgrade to Premium (₦500/mo)
+4. Employer Post Job
+
+Select option:</div>
+
+      <div class="ussd-input-group">
+        <input type="text" id="ussdInput" placeholder="Enter option or reply..." autocomplete="off">
+        <button id="ussdSendBtn" class="btn" style="width: auto; padding: 0 20px;">Send</button>
+      </div>
+
+      <div class="keypad">
+        <button class="key-btn" data-val="1">1</button>
+        <button class="key-btn" data-val="2">2</button>
+        <button class="key-btn" data-val="3">3</button>
+        <button class="key-btn" data-val="4">4</button>
+        <button class="key-btn" data-val="5">5</button>
+        <button class="key-btn" data-val="6">6</button>
+        <button class="key-btn" data-val="7">7</button>
+        <button class="key-btn" data-val="8">8</button>
+        <button class="key-btn" data-val="9">9</button>
+        <button class="key-btn" data-val="0">0</button>
+        <button class="key-btn" data-val="*">*</button>
+        <button class="key-btn" data-val="#">#</button>
+      </div>
+      <button id="ussdResetBtn" class="btn btn-secondary" style="margin-top: 10px;">Reset Session (*347*88#)</button>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Simulated SMS Broadcasts</div>
+      <p style="font-size:13px; color:var(--text-muted); margin-bottom:10px;">Instant SMS alerts dispatched to workers without internet:</p>
+      <div id="smsSimBox" style="background:#f1f5f9; padding:12px; border-radius:8px; font-size:13px; font-family:monospace; max-height:120px; overflow-y:auto;">
+        [SMS Outbox] No alerts sent yet. Register skill in USSD to receive matches.
+      </div>
+    </div>
+  </div>
+
+  <!-- VIEW 2: JOB BROWSER -->
+  <div id="view-jobs" class="view">
+    <div class="stats-grid">
+      <div class="stat-box">
+        <div id="statJobsCount" class="stat-val">0</div>
+        <div class="stat-label">Active Openings</div>
+      </div>
+      <div class="stat-box">
+        <div id="statPlacementsCount" class="stat-val">₦0</div>
+        <div class="stat-label">Commissions Earned</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <span>Curated Micro-Jobs</span>
+        <button id="refreshJobsBtn" class="btn btn-secondary" style="width: auto; padding: 4px 10px; font-size: 12px;">Refresh</button>
+      </div>
+      <div style="margin-bottom: 12px; display: flex; gap: 8px;">
+        <select id="filterSkill" style="font-size:13px; padding:8px;">
+          <option value="">All Skills</option>
+          <option value="Mason">Mason / Bricklayer</option>
+          <option value="Delivery">Delivery Rider</option>
+          <option value="Plumber">Plumber / Pipe Fitter</option>
+          <option value="Cleaner">Home Cleaner</option>
+          <option value="Electrician">Electrician</option>
+        </select>
+        <select id="filterLocation" style="font-size:13px; padding:8px;">
+          <option value="">All Locations</option>
+          <option value="Lagos">Lagos (Ikeja/Lekki)</option>
+          <option value="Abuja">Abuja (Garki/Wuse)</option>
+          <option value="Port Harcourt">Port Harcourt</option>
+          <option value="Ibadan">Ibadan</option>
+        </select>
+      </div>
+      <div id="jobListContainer">
+        <!-- Rendered via JS -->
+      </div>
+    </div>
+  </div>
+
+  <!-- VIEW 3: EMPLOYERS & SPONSORED LISTINGS -->
+  <div id="view-employers" class="view">
+    <div class="card">
+      <div class="card-title">Post Sponsored Job / Labor Ad</div>
+      <p style="font-size:13px; color:var(--text-muted); margin-bottom:12px;">Employers pay ₦2,000 for top USSD and web placement broadcast to verified workers.</p>
+      
+      <form id="employerForm">
+        <div style="margin-bottom: 10px;">
+          <label style="font-size:12px; font-weight:600; display:block; margin-bottom:4px;">Job Role / Title</label>
+          <input type="text" id="empTitle" placeholder="e.g. Site Mason Needed Urgently" required>
+        </div>
+        <div style="margin-bottom: 10px;">
+          <label style="font-size:12px; font-weight:600; display:block; margin-bottom:4px;">Skill Category</label>
+          <select id="empSkill" required>
+            <option value="Mason">Mason / Bricklayer</option>
+            <option value="Delivery">Delivery Rider</option>
+            <option value="Plumber">Plumber</option>
+            <option value="Cleaner">Home Cleaner</option>
+            <option value="Electrician">Electrician</option>
+          </select>
+        </div>
+        <div style="margin-bottom: 10px;">
+          <label style="font-size:12px; font-weight:600; display:block; margin-bottom:4px;">Location</label>
+          <input type="text" id="empLoc" placeholder="e.g. Lekki Phase 1, Lagos" required>
+        </div>
+        <div style="margin-bottom: 10px;">
+          <label style="font-size:12px; font-weight:600; display:block; margin-bottom:4px;">Pay Offer (₦)</label>
+          <input type="text" id="empPay" placeholder="e.g. ₦7,000 / day" required>
+        </div>
+        <div style="margin-bottom: 12px;">
+          <label style="font-size:12px; font-weight:600; display:block; margin-bottom:4px;">Contact Phone / WhatsApp</label>
+          <input type="tel" id="empPhone" placeholder="08030000000" required>
+        </div>
+        <button type="submit" class="btn btn-accent">Pay ₦2,000 & Broadcast Ad</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- VIEW 4: MONETIZATION & PREMIUM SUBSCRIPTION -->
+  <div id="view-premium" class="view">
+    <div class="card" style="text-align: center; background: linear-gradient(135deg, #ecfdf5 0%, #d1fae5 100%); border-color: #a7f3d0;">
+      <h2 style="font-size:20px; font-weight:800; color:var(--primary-dark); margin-bottom:6px;">Worker Premium Match</h2>
+      <p style="font-size:13px; color:var(--text-muted); margin-bottom:14px;">Get matched 2 hours before free users and secure direct employer phone numbers straight to your SMS inbox.</p>
+      
+      <div class="pricing-card popular">
+        <div style="font-size: 13px; font-weight: 700; color: var(--primary-dark);">MONTHLY PASS</div>
+        <div class="price">₦500 <span style="font-size:12px; font-weight:400; color:var(--text-muted);">/ month</span></div>
+        <p style="font-size:12px; color:var(--text-muted); margin-bottom:12px;">Priority SMS alerts + Zero data consumption</p>
+        <button id="buySubBtn" class="btn">Activate Premium Now</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Placement Commission Ledger</div>
+      <p style="font-size:13px; color:var(--text-muted); margin-bottom:10px;">We take a 10% success fee when workers confirm successful job engagement.</p>
+      <div id="ledgerContainer" style="font-size:13px; color:var(--text-muted);">
+        No commission payouts logged yet today.
+      </div>
+    </div>
+  </div>
+</main>
+
+<nav class="bottom-nav">
+  <button class="nav-item active" data-target="view-ussd">
+    <span class="nav-icon">📱</span>
+    <span>USSD</span>
+  </button>
+  <button class="nav-item" data-target="view-jobs">
+    <span class="nav-icon">📋</span>
+    <span>Jobs</span>
+  </button>
+  <button class="nav-item" data-target="view-employers">
+    <span class="nav-icon">📢</span>
+    <span>Post Ad</span>
+  </button>
+  <button class="nav-item" data-target="view-premium">
+    <span class="nav-icon">👑</span>
+    <span>Premium</span>
+  </button>
+</nav>
+
+<script>
+  // State Management & LocalStorage
+  const STORAGE_KEY = "ussd_job_matcher_state_v1";
+  
+  const defaultState = {
+    ussdState: "main",
+    ussdInputBuffer: "",
+    registeredWorker: null, // { phone, skill, location }
+    jobs: [
+      { id: 1, title: "Bricklayer for Foundation Work", skill: "Mason", location: "Lagos", pay: "₦8,500 / day", phone: "08031234567", sponsored: true },
+      { id: 2, title: "Fast-Food Delivery Dispatch Rider", skill: "Delivery", location: "Lagos", pay: "₦5,000 / day", phone: "08098765432", sponsored: false },
+      { id: 3, title: "Residential Plumbing Repair", skill: "Plumber", location: "Abuja", pay: "₦12,000 fixed", phone: "08123456789", sponsored: true },
+      { id: 4, title: "Deep House Cleaning (3 Bedrooms)", skill: "Cleaner", location: "Ibadan", pay: "₦6,000", phone: "08022223333", sponsored: false },
+      { id: 5, title: "Commercial Wiring Assistant", skill: "Electrician", location: "Port Harcourt", pay: "₦7,500 / day", phone: "08188889999", sponsored: false }
+    ],
+    smsOutbox: [],
+    commissionsTotal: 0,
+    isPremium: false,
+    commissionsLog: []
+  };
+
+  let appState = loadState();
+
+  function loadState() {
+    try {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      return saved ? JSON.parse(saved) : defaultState;
+    } catch(e) {
+      return defaultState;
+    }
+  }
+
+  function saveState() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+    } catch(e) {}
+  }
+
+  // DOM Elements
+  const views = document.querySelectorAll(".view");
+  const navItems = document.querySelectorAll(".nav-item");
+  const toastEl = document.getElementById("toast");
+
+  // USSD Elements
+  const ussdtScreen = document.getElementById("ussdtScreen");
+  const ussdInput = document.getElementById("ussdInput");
+  const ussdSendBtn = document.getElementById("ussdSendBtn");
+  const ussdResetBtn = document.getElementById("ussdResetBtn");
+  const keyBtns = document.querySelectorAll(".key-btn");
+  const smsSimBox = document.getElementById("smsSimBox");
+
+  // Jobs Elements
+  const jobListContainer = document.getElementById("jobListContainer");
+  const refreshJobsBtn = document.getElementById("refreshJobsBtn");
+  const filterSkill = document.getElementById("filterSkill");
+  const filterLocation = document.getElementById("filterLocation");
+  const statJobsCount = document.getElementById("statJobsCount");
+  const statPlacementsCount = document.getElementById("statPlacementsCount");
+
+  // Employer Elements
+  const employerForm = document.getElementById("employerForm");
+
+  // Premium Elements
+  const buySubBtn = document.getElementById("buySubBtn");
+  const ledgerContainer = document.getElementById("ledgerContainer");
+
+  // Navigation Setup
+  navItems.forEach(item => {
+    item.addEventListener("click", () => {
+      const targetId = item.getAttribute("data-target");
+      if (!targetId) return;
+
+      views.forEach(v => v.classList.remove("active"));
+      navItems.forEach(n => n.classList.remove("active"));
+
+      const targetView = document.getElementById(targetId);
+      if (targetView) targetView.classList.add("active");
+      item.classList.add("active");
+
+      if (targetId === "view-jobs") renderJobs();
+      if (targetId === "view-premium") renderLedger();
+    });
+  });
+
+  function showToast(msg) {
+    if (!toastEl) return;
+    toastEl.textContent = msg;
+    toastEl.classList.add("show");
+    setTimeout(() => {
+      toastEl.classList.remove("show");
+    }, 2500);
+  }
+
+  // USSD Flow Engine State Machine
+  let sessionData = { step: "main", phone: "", skillIndex: "", locIndex: "", jobChoice: "" };
+
+  function renderUSSDScreen(text) {
+    if (!ussdtScreen) return;
+    ussdtScreen.textContent = text;
+    ussdtScreen.scrollTop = ussdScreen.scrollHeight;
+  }
+
+  function handleUSSDInput(inputVal) {
+    inputVal = inputVal.trim();
+    if (!inputVal) return;
+
+    const val = inputVal;
+    if (ussdInput) ussdInput.value = "";
+
+    switch(sessionData.step) {
+      case "main":
+        if (val === "1") {
+          sessionData.step = "reg_phone";
+          renderUSSDScreen("JOBMATCH REGISTRATION:\nEnter your Phone / WhatsApp Number:");
+        } else if (val === "2") {
+          sessionData.step = "view_matches";
+          let list = appState.jobs.slice(0, 3).map((j, i) => `${i+1}. ${j.title} (${j.pay})`).join("\n");
+          renderUSSDScreen(`DAILY MATCHES:\n${list}\n\nReply number to claim commission or 0 to Back.`);
+        } else if (val === "3") {
+          sessionData.step = "premium_prompt";
+          renderUSSDScreen("PREMIUM PASS (₦500/mo):\n1. Confirm Payment via Airtime/USSD\n2. Back to Main Menu");
+        } else if (val === "4") {
+          sessionData.step = "emp_prompt";
+          renderUSSDScreen("EMPLOYER POSTING:\nEnter Job Title & Pay (e.g. Mason, Lagos, 7000):");
+        } else {
+          renderUSSDScreen("Invalid option.\nWelcome to JobMatch USSD.\n1. Register Skill\n2. View Jobs\n3. Premium\n4. Post Job\n\nSelect option:");
+        }
+        break;
+
+      case "reg_phone":
+        sessionData.phone = val;
+        sessionData.step = "reg_skill";
+        renderUSSDScreen("Select your Skill:\n1. Mason\n2. Delivery\n3. Plumber\n4. Cleaner\n5. Electrician");
+        break;
+
+      case "reg_skill":
+        const skillsMap = { "1": "Mason", "2": "Delivery", "3": "Plumber", "4": "Cleaner", "5": "Electrician" };
+        sessionData.skillIndex = skillsMap[val] || "Mason";
+        sessionData.step = "reg_loc";
+        renderUSSDScreen("Select Location:\n1. Lagos\n2. Abuja\n3. Port Harcourt\n4. Ibadan");
+        break;
+
+      case "reg_loc":
+        const locMap = { "1": "Lagos", "2": "Abuja", "3": "Port Harcourt", "4": "Ibadan" };
+        sessionData.locIndex = locMap[val] || "Lagos";
+        
+        appState.registeredWorker = {
+          phone: sessionData.phone,
+          skill: sessionData.skillIndex,
+          location: sessionData.locIndex
+        };
+        
+        // Push simulated SMS
+        const smsText = `[SMS Alert] Success! You are registered for ${sessionData.skillIndex} jobs in ${sessionData.locIndex}. Expect daily matches.`;
+        appState.smsOutbox.unshift(smsText);
+        saveState();
+        updateSmsOutboxUI();
+
+        renderUSSDScreen(`SUCCESS!\nWorker: ${sessionData.phone}\nSkill: ${sessionData.skillIndex} (${sessionData.locIndex})\n\nSMS confirmation sent.\n\nPress 0 for Main Menu.`);
+        sessionData.step = "main_reset";
+        break;
+
+      case "view_matches":
+        if (val === "0") {
+          resetUSSDSession();
+        } else {
+          const idx = parseInt(val) - 1;
+          if (!isNaN(idx) && appState.jobs[idx]) {
+            const j = appState.jobs[idx];
+            // Success placement commission simulation (10% or flat ₦500)
+            appState.commissionsTotal += 500;
+            appState.commissionsLog.unshift({ title: j.title, date: new Date().toLocaleDateString(), amount: 500 });
+            saveState();
+            renderUSSDScreen(`MATCH CLAIMED!\nEmployer Contact:\n${j.phone}\n\n10% placement fee logged.\n\nPress 0 for Main Menu.`);
+            sessionData.step = "main_reset";
+          } else {
+            renderUSSDScreen("Invalid job selection. Press 0 for Main Menu.");
+            sessionData.step = "main_reset";
+          }
+        }
+        break;
+
+      case "premium_prompt":
+        if (val === "1") {
+          appState.isPremium = true;
+          saveState();
+          showToast("Premium Sub Activated via USSD!");
+          renderUSSDScreen("PREMIUM ACTIVE!\nYou now have priority SMS matching.\n\nPress 0 for Main Menu.");
+          sessionData.step = "main_reset";
+        } else {
+          resetUSSDSession();
+        }
+        break;
+
+      case "emp_prompt":
+        // Quick USSD job ad parse
+        const newJob = {
+          id: Date.now(),
+          title: val,
+          skill: "Mason",
+          location: "Lagos",
+          pay: "₦6,000 / day",
+          phone: sessionData.phone || "08030001111",
+          sponsored: true
+        };
+        appState.jobs.unshift(newJob);
+        saveState();
+        renderUSSDScreen("JOB BROADCASTED!\nYour ad is now active across USSD & Web.\n\nPress 0 for Main Menu.");
+        sessionData.step = "main_reset";
+        break;
+
+      case "main_reset":
+        resetUSSDSession();
+        break;
+
+      default:
+        resetUSSDSession();
+        break;
+    }
+  }
+
+  function resetUSSDSession() {
+    sessionData = { step: "main", phone: "", skillIndex: "", locIndex: "", jobChoice: "" };
+    renderUSSDScreen("Welcome to JobMatch USSD.\n1. Register Skill & Location\n2. View Daily Job Matches\n3. Upgrade to Premium (₦500/mo)\n4. Employer Post Job\n\nSelect option:");
+  }
+
+  function updateSmsOutboxUI() {
+    if (!smsSimBox) return;
+    if (appState.smsOutbox.length === 0) {
+      smsSimBox.innerHTML = "[SMS Outbox] No alerts sent yet.";
+    } else {
+      smsSimBox.innerHTML = appState.smsOutbox.map(s => `<div style="margin-bottom:6px; border-bottom:1px dashed #cbd5e1; padding-bottom:4px;">${s}</div>`).join("");
+    }
+  }
+
+  // Event Listeners for USSD
+  if (ussdSendBtn && ussdInput) {
+    ussdSendBtn.addEventListener("click", () => {
+      handleUSSDInput(ussdInput.value);
+    });
+    ussdInput.addEventListener("keypress", (e) => {
+      if (e.key === "Enter") {
+        handleUSSDInput(ussdInput.value);
+      }
+    });
+  }
+
+  if (ussdResetBtn) {
+    ussdResetBtn.addEventListener("click", () => {
+      resetUSSDSession();
+      showToast("USSD Session Reset");
+    });
+  }
+
+  keyBtns.forEach(btn => {
+    btn.addEventListener("click", () => {
+      const val = btn.getAttribute("data-val");
+      if (ussdInput) {
+        ussdInput.value += val;
+        ussdInput.focus();
+      }
+    });
+  });
+
+  // Render Jobs View
+  function renderJobs() {
+    if (!jobListContainer) return;
+    const fSkill = filterSkill ? filterSkill.value : "";
+    const fLoc = filterLocation ? filterLocation.value : "";
+
+    const filtered = appState.jobs.filter(j => {
+      if (fSkill && j.skill !== fSkill) return false;
+      if (fLoc && j.location !== fLoc) return false;
+      return true;
+    });
+
+    if (statJobsCount) statJobsCount.textContent = appState.jobs.length;
+    if (statPlacementsCount) statPlacementsCount.textContent = `₦${appState.commissionsTotal.toLocaleString()}`;
+
+    if (filtered.length === 0) {
+      jobListContainer.innerHTML = `<div style="text-align:center; padding:20px; color:var(--text-muted); font-size:13px;">No job openings found matching filter.</div>`;
+      return;
+    }
+
+    jobListContainer.innerHTML = filtered.map(j => `
+      <div class="job-item ${j.sponsored ? 'sponsored' : ''}">
+        <div class="job-header">
+          <div class="job-title">${j.title}</div>
+          <div class="job-pay">${j.pay}</div>
+        </div>
+        <div class="job-meta">
+          <span>📍 ${j.location}</span>
+          <span>🛠 ${j.skill}</span>
+          ${j.sponsored ? '<span class="badge-tag sponsored-tag">Sponsored</span>' : '<span class="badge-tag">Verified</span>'}
+        </div>
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-top:8px; border-top:1px solid var(--border); padding-top:8px;">
+          <span style="font-size:12px; color:var(--text-muted);">Contact: <b>${j.phone}</b></span>
+          <button class="btn claim-job-btn" data-id="${j.id}" style="width: auto; padding: 6px 12px; font-size: 12px;">Claim & Pay 10% Fee</button>
+        </div>
+      </div>
+    `).join("");
+
+    // Wire claim buttons
+    document.querySelectorAll(".claim-job-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const id = Number(btn.getAttribute("data-id"));
+        const job = appState.jobs.find(x => x.id === id);
+        if (job) {
+          appState.commissionsTotal += 600;
+          appState.commissionsLog.unshift({ title: job.title, date: new Date().toLocaleDateString(), amount: 600 });
+          saveState();
+          showToast(`Success! Commission logged for ${job.title}`);
+          renderJobs();
+        }
+      });
+    });
+  }
+
+  if (refreshJobsBtn) {
+    refreshJobsBtn.addEventListener("click", () => {
+      renderJobs();
+      showToast("Job list updated");
+    });
+  }
+
+  if (filterSkill) filterSkill.addEventListener("change", renderJobs);
+  if (filterLocation) filterLocation.addEventListener("change", renderJobs);
+
+  // Employer Form Submission
+  if (employerForm) {
+    employerForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const title = document.getElementById("empTitle").value;
+      const skill = document.getElementById("empSkill").value;
+      const loc = document.getElementById("empLoc").value;
+      const pay = document.getElementById("empPay").value;
+      const phone = document.getElementById("empPhone").value;
+
+      const newJob = {
+        id: Date.now(),
+        title,
+        skill,
+        location: loc,
+        pay: `₦${pay}`,
+        phone,
+        sponsored: true
+      };
+
+      appState.jobs.unshift(newJob);
+      // Simulate SMS broadcast to worker pool
+      appState.smsOutbox.unshift(`[SMS Broadcast] NEW JOB: ${title} (${pay}) at ${loc}. Call ${phone}`);
+      saveState();
+
+      employerForm.reset();
+      showToast("₦2,000 Payment confirmed! Ad broadcasted.");
+      
+      // Switch to jobs tab
+      navItems.forEach(n => n.classList.remove("active"));
+      views.forEach(v => v.classList.remove("active"));
+      document.getElementById("view-jobs").classList.add("active");
+      document.querySelector('[data-target="view-jobs"]').classList.add("active");
+      renderJobs();
+      updateSmsOutboxUI();
+    });
+  }
+
+  // Premium Subscription Button
+  if (buySubBtn) {
+    buySubBtn.addEventListener("click", () => {
+      appState.isPremium = true;
+      saveState();
+      showToast("Premium Monthly Pass Activated!");
+      renderLedger();
+    });
+  }
+
+  function renderLedger() {
+    if (!ledgerContainer) return;
+    if (appState.commissionsLog.length === 0) {
+      ledgerContainer.innerHTML = `<div style="font-size:13px; color:var(--text-muted);">No commission payouts logged yet. Status: ${appState.isPremium ? '<b style="color:var(--primary)">Premium Active</b>' : 'Free Tier'}</div>`;
+      return;
+    }
+
+    ledgerContainer.innerHTML = `
+      <div style="margin-bottom:8px; font-weight:600; font-size:13px;">Status: ${appState.isPremium ? '<b style="color:var(--primary)">Premium Active (₦500/mo)</b>' : 'Free Tier'}</div>
+      ${appState.commissionsLog.map(l => `
+        <div style="display:flex; justify-content:space-between; padding:6px 0; border-bottom:1px solid var(--border); font-size:13px;">
+          <span>${l.title}</span>
+          <span style="font-weight:700; color:var(--primary-dark);">+₦${l.amount}</span>
+        </div>
+      `).join("")}
+    `;
+  }
+
+  // Initialise UI on load
+  updateSmsOutboxUI();
+  renderLedger();
+</script>
+</body>
+</html>
