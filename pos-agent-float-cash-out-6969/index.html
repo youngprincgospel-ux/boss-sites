@@ -1,0 +1,1179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>POS Agent Float & Cash-Out Ledger</title>
+    <meta name="description" content="POS Agent Float & Cash-Out Ledger — a low-data web app where POS agents log opening float, every withdrawal/transfer fee, bank charges and closing cash.">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>📠</text></svg>">
+    <style>
+        :root {
+            --primary: #047857;
+            --primary-dark: #065f46;
+            --primary-light: #d1fae5;
+            --accent: #d97706;
+            --bg: #f8fafc;
+            --surface: #ffffff;
+            --text: #0f172a;
+            --text-muted: #64748b;
+            --border: #e2e8f0;
+            --danger: #dc2626;
+            --danger-light: #fee2e2;
+            --success: #16a34a;
+            --success-light: #dcfce7;
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            --radius: 12px;
+            --safe-bottom: env(safe-area-inset-bottom, 20px);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            padding-bottom: calc(85px + var(--safe-bottom));
+        }
+
+        header {
+            background: var(--surface);
+            border-bottom: 1px solid var(--border);
+            padding: 16px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo-area {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .logo-area span {
+            font-size: 24px;
+        }
+
+        .logo-area h1 {
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--primary-dark);
+        }
+
+        .logo-area p {
+            font-size: 11px;
+            color: var(--text-muted);
+        }
+
+        .pro-badge {
+            background: linear-gradient(135deg, #f59e0b, #d97706);
+            color: white;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 700;
+            cursor: pointer;
+            border: none;
+            box-shadow: 0 2px 4px rgba(217, 119, 6, 0.3);
+        }
+
+        main {
+            flex: 1;
+            padding: 16px;
+            max-width: 600px;
+            width: 100%;
+            margin: 0 auto;
+        }
+
+        .view {
+            display: none;
+            animation: fadeIn 0.2s ease-in-out;
+        }
+
+        .view.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(4px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Cards & Containers */
+        .card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 16px;
+            margin-bottom: 16px;
+            box-shadow: var(--shadow);
+        }
+
+        .card-title {
+            font-size: 15px;
+            font-weight: 600;
+            color: var(--text);
+            margin-bottom: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        /* Metrics Grid */
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        .metric-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 12px;
+            box-shadow: var(--shadow);
+        }
+
+        .metric-label {
+            font-size: 12px;
+            color: var(--text-muted);
+            margin-bottom: 4px;
+        }
+
+        .metric-value {
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--text);
+        }
+
+        .metric-value.positive { color: var(--success); }
+        .metric-value.negative { color: var(--danger); }
+
+        /* Forms & Inputs */
+        .form-group {
+            margin-bottom: 14px;
+        }
+
+        label {
+            display: block;
+            font-size: 13px;
+            font-weight: 500;
+            margin-bottom: 6px;
+            color: var(--text);
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-size: 15px;
+            background: var(--surface);
+            color: var(--text);
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            border-color: var(--primary);
+        }
+
+        .btn {
+            width: 100%;
+            padding: 14px;
+            border: none;
+            border-radius: 8px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: background 0.2s;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-primary:active {
+            background: var(--primary-dark);
+        }
+
+        .btn-secondary {
+            background: var(--primary-light);
+            color: var(--primary-dark);
+            margin-top: 8px;
+        }
+
+        .btn-danger {
+            background: var(--danger-light);
+            color: var(--danger);
+        }
+
+        /* Action Buttons Row */
+        .action-row {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        .quick-action-btn {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 16px 12px;
+            text-align: center;
+            cursor: pointer;
+            box-shadow: var(--shadow);
+            transition: transform 0.1s;
+        }
+
+        .quick-action-btn:active {
+            transform: scale(0.98);
+        }
+
+        .quick-action-btn span {
+            font-size: 24px;
+            display: block;
+            margin-bottom: 6px;
+        }
+
+        .quick-action-btn h3 {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text);
+        }
+
+        /* Transaction List */
+        .tx-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .tx-item {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 10px 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 13px;
+        }
+
+        .tx-info h4 {
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 2px;
+        }
+
+        .tx-info p {
+            color: var(--text-muted);
+            font-size: 11px;
+        }
+
+        .tx-amounts {
+            text-align: right;
+        }
+
+        .tx-amounts .amount {
+            font-weight: 700;
+            font-size: 14px;
+        }
+
+        .tx-amounts .fee {
+            font-size: 11px;
+            color: var(--success);
+        }
+
+        .delete-tx {
+            background: none;
+            border: none;
+            color: var(--danger);
+            cursor: pointer;
+            font-size: 16px;
+            padding: 4px;
+            margin-left: 8px;
+        }
+
+        /* Bottom Nav Bar */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: var(--surface);
+            border-top: 1px solid var(--border);
+            display: flex;
+            justify-content: space-around;
+            padding: 8px 0 calc(8px + var(--safe-bottom)) 0;
+            z-index: 100;
+            box-shadow: 0 -2px 10px rgba(0,0,0,0.05);
+        }
+
+        .nav-item {
+            background: none;
+            border: none;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            color: var(--text-muted);
+            font-size: 11px;
+            font-weight: 500;
+            cursor: pointer;
+            flex: 1;
+        }
+
+        .nav-item span {
+            font-size: 20px;
+        }
+
+        .nav-item.active {
+            color: var(--primary);
+            font-weight: 700;
+        }
+
+        /* Modal Overlay */
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            padding: 16px;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.2s;
+        }
+
+        .modal.open {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .modal-content {
+            background: var(--surface);
+            border-radius: var(--radius);
+            width: 100%;
+            max-width: 450px;
+            max-height: 90vh;
+            overflow-y: auto;
+            padding: 20px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+            transform: translateY(10px);
+            transition: transform 0.2s;
+        }
+
+        .modal.open .modal-content {
+            transform: translateY(0);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+
+        .close-modal {
+            background: none;
+            border: none;
+            font-size: 20px;
+            cursor: pointer;
+            color: var(--text-muted);
+        }
+
+        /* Slip Preview Area */
+        .slip-preview {
+            background: #fff;
+            border: 1px dashed var(--border);
+            padding: 16px;
+            border-radius: 8px;
+            font-family: monospace;
+            font-size: 13px;
+            line-height: 1.5;
+            margin-bottom: 16px;
+        }
+
+        .slip-header {
+            text-align: center;
+            border-bottom: 1px dashed var(--border);
+            padding-bottom: 8px;
+            margin-bottom: 8px;
+        }
+
+        .slip-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 4px;
+        }
+
+        .slip-total {
+            border-top: 1px dashed var(--border);
+            padding-top: 8px;
+            margin-top: 8px;
+            font-weight: bold;
+        }
+
+        /* Empty States */
+        .empty-state {
+            text-align: center;
+            padding: 24px;
+            color: var(--text-muted);
+            font-size: 13px;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="logo-area">
+            <span>📠</span>
+            <div>
+                <h1>FloatLedger NG</h1>
+                <p id="live-time-display">Loading time...</p>
+            </div>
+        </div>
+        <button id="pro-badge-btn" class="pro-badge">Free Tier</button>
+    </header>
+
+    <main>
+        <!-- VIEW 1: DASHBOARD -->
+        <div id="view-dashboard" class="view active">
+            
+            <!-- Opening Float Check / Setup -->
+            <div id="float-setup-card" class="card" style="display: none;">
+                <div class="card-title">Set Today's Opening Float</div>
+                <div class="form-group">
+                    <label>Cash Available in Drawer/Box (₦)</label>
+                    <input type="number" id="input-opening-float" placeholder="e.g. 50000">
+                </div>
+                <button id="btn-save-float" class="btn btn-primary">Lock Opening Float</button>
+            </div>
+
+            <!-- Metrics -->
+            <div class="metrics-grid">
+                <div class="metric-card">
+                    <div class="metric-label">Opening Float</div>
+                    <div class="metric-value" id="disp-opening">₦0</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-label">Expected Cash</div>
+                    <div class="metric-value" id="disp-expected">₦0</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-label">Total Commission Earned</div>
+                    <div class="metric-value positive" id="disp-commission">₦0</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-label">Bank Charges Incurred</div>
+                    <div class="metric-value negative" id="disp-charges">₦0</div>
+                </div>
+            </div>
+
+            <!-- Quick Action Buttons -->
+            <div class="action-row">
+                <div class="quick-action-btn" id="nav-add-withdrawal">
+                    <span>💸</span>
+                    <h3>Cash Withdrawal</h3>
+                </div>
+                <div class="quick-action-btn" id="nav-add-transfer">
+                    <span>📲</span>
+                    <h3>Transfer / Deposit</h3>
+                </div>
+            </div>
+
+            <div class="action-row">
+                <div class="quick-action-btn" id="nav-add-expense">
+                    <span>🧾</span>
+                    <h3>Log Expense/Charge</h3>
+                </div>
+                <div class="quick-action-btn" id="nav-reconcile">
+                    <span>📊</span>
+                    <h3>Close & Reconcile</h3>
+                </div>
+            </div>
+
+            <!-- Recent Activity -->
+            <div class="card">
+                <div class="card-title">
+                    <span>Today's Transactions</span>
+                    <span id="tx-count" style="font-size: 12px; color: var(--text-muted);">0 recorded</span>
+                </div>
+                <div id="transaction-list" class="tx-list">
+                    <div class="empty-state">No transactions recorded today yet. Use buttons above to log cash-out or transfers.</div>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- VIEW 2: TERMINALS / MULTI-TERMINAL (PRO) -->
+        <div id="view-terminals" class="view">
+            <div class="card">
+                <div class="card-title">POS Terminals Management</div>
+                <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 14px;">
+                    Track separate POS machines (Moniepoint, OPay, PalmPay, etc.) under one business.
+                </p>
+                <div id="terminals-list" style="margin-bottom: 14px; display: flex; flex-direction: column; gap: 8px;">
+                    <!-- Rendered via JS -->
+                </div>
+                <div class="form-group">
+                    <label>New Terminal Name / Provider</label>
+                    <input type="text" id="new-terminal-name" placeholder="e.g. OPay Main Shop">
+                </div>
+                <button id="btn-add-terminal" class="btn btn-primary">Add Terminal</button>
+            </div>
+
+            <div class="card">
+                <div class="card-title">Affiliate POS Offers 🚀</div>
+                <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 12px;">
+                    Need a backup terminal with zero maintenance fees and fast settlement? Order directly through our trusted partners.
+                </p>
+                <div style="background: var(--primary-light); padding: 12px; border-radius: 8px; margin-bottom: 8px;">
+                    <strong style="color: var(--primary-dark);">Moniepoint Android POS</strong>
+                    <p style="font-size: 12px; color: var(--text); margin-top: 2px;">Instant reversal alerts & 0.4% transfer charge.</p>
+                    <button class="btn btn-secondary" id="btn-request-terminal">Request Terminal</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- VIEW 3: REPORTS / HISTORY -->
+        <div id="view-reports" class="view">
+            <div class="card">
+                <div class="card-title">Daily Ledger History</div>
+                <div id="history-list" class="tx-list">
+                    <div class="empty-state">No past closed days found in local storage.</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- VIEW 4: SETTINGS & PRO -->
+        <div id="view-settings" class="view">
+            <div class="card">
+                <div class="card-title">Business Profile</div>
+                <div class="form-group">
+                    <label>Business / Agent Name</label>
+                    <input type="text" id="setting-biz-name" placeholder="e.g. Alaba Ventures POS">
+                </div>
+                <div class="form-group">
+                    <label>Default POS Bank / Provider</label>
+                    <input type="text" id="setting-bank" placeholder="e.g. Moniepoint MFB">
+                </div>
+                <button id="btn-save-settings" class="btn btn-primary">Save Profile</button>
+            </div>
+
+            <div class="card" style="border: 2px solid var(--accent);">
+                <div class="card-title" style="color: var(--accent);">⭐ FloatLedger PRO Upgrade</div>
+                <p style="font-size: 13px; color: var(--text); margin-bottom: 12px;">
+                    Unlock multi-terminal tracking, staff PIN access control, automated monthly profit reports, and priority cloud backup for only <strong>₦1,000/month</strong>.
+                </p>
+                <button id="btn-upgrade-pro" class="btn" style="background: var(--accent); color: white;">Upgrade Now (₦1,000/mo)</button>
+            </div>
+            
+            <div class="card">
+                <div class="card-title">Data Management</div>
+                <button id="btn-clear-all" class="btn btn-danger">Reset All Local Data</button>
+            </div>
+        </div>
+    </main>
+
+    <!-- BOTTOM NAVIGATION -->
+    <nav class="bottom-nav">
+        <button class="nav-item active" data-target="view-dashboard">
+            <span>📠</span>
+            Ledger
+        </button>
+        <button class="nav-item" data-target="view-terminals">
+            <span>💳</span>
+            Terminals
+        </button>
+        <button class="nav-item" data-target="view-reports">
+            <span>📈</span>
+            History
+        </button>
+        <button class="nav-item" data-target="view-settings">
+            <span>⚙️</span>
+            Settings
+        </button>
+    </nav>
+
+    <!-- TRANSACTION MODAL -->
+    <div id="modal-transaction" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="modal-tx-title">Log Transaction</h3>
+                <button class="close-modal" id="btn-close-modal">×</button>
+            </div>
+            <div class="form-group">
+                <label>Transaction Type</label>
+                <select id="tx-type-select">
+                    <option value="withdrawal">Cash Withdrawal (Customer gives card, takes cash)</option>
+                    <option value="transfer">Cash Deposit / Transfer (Customer gives cash, we transfer)</option>
+                    <option value="expense">Bank Charge / POS Maintenance Fee</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label id="lbl-amount-main">Customer Amount (₦)</label>
+                <input type="number" id="tx-amount" placeholder="e.g. 10000">
+            </div>
+            <div class="form-group" id="group-fee">
+                <label>POS Commission / Charge Collected (₦)</label>
+                <input type="number" id="tx-fee" placeholder="e.g. 200">
+            </div>
+            <div class="form-group">
+                <label>Customer Name / Ref (Optional)</label>
+                <input type="text" id="tx-desc" placeholder="e.g. Emeka GTB">
+            </div>
+            <button id="btn-submit-tx" class="btn btn-primary">Save Transaction</button>
+        </div>
+    </div>
+
+    <!-- RECONCILIATION SLIP MODAL -->
+    <div id="modal-reconcile" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Daily Closing Slip</h3>
+                <button class="close-modal" id="btn-close-reconcile">×</button>
+            </div>
+            
+            <div id="slip-container" class="slip-preview">
+                <div class="slip-header">
+                    <strong id="slip-biz-name">POS AGENT LEDGER</strong><br>
+                    <span id="slip-date">Date</span>
+                </div>
+                <div class="slip-row"><span>Opening Float:</span> <span id="slip-opening">₦0</span></div>
+                <div class="slip-row"><span>Total Cash Withdrawals:</span> <span id="slip-withdrawals">₦0</span></div>
+                <div class="slip-row"><span>Total Cash Deposits:</span> <span id="slip-deposits">₦0</span></div>
+                <div class="slip-row"><span>Commissions Earned:</span> <span id="slip-commissions">₦0</span></div>
+                <div class="slip-row"><span>Bank / Stamp Charges:</span> <span id="slip-charges">₦0</span></div>
+                <div class="slip-total slip-row"><span>Expected Drawer Cash:</span> <span id="slip-expected">₦0</span></div>
+                
+                <div style="margin-top: 12px;" class="form-group">
+                    <label style="font-size: 11px;">Count Actual Physical Cash in Drawer (₦):</label>
+                    <input type="number" id="input-physical-cash" placeholder="Enter counted physical cash">
+                </div>
+                <div class="slip-row" style="margin-top: 8px;"><span>Variance / Discrepancy:</span> <span id="slip-variance">₦0</span></div>
+            </div>
+
+            <button id="btn-finalize-day" class="btn btn-primary">Confirm & Close Business Day</button>
+        </div>
+    </div>
+
+    <script>
+        // State Management
+        const STORAGE_KEY = 'floatledger_ng_state_v1';
+        
+        let state = {
+            bizName: 'My POS Venture',
+            bankName: 'Moniepoint MFB',
+            isPro: false,
+            openingFloat: 0,
+            floatLocked: false,
+            terminals: ['Main Terminal (Moniepoint)'],
+            transactions: [],
+            history: []
+        };
+
+        // Load from LocalStorage
+        try {
+            const saved = localStorage.getItem(STORAGE_KEY);
+            if (saved) {
+                state = JSON.parse(saved);
+            }
+        } catch (e) {
+            console.error('Failed to load local storage', e);
+        }
+
+        function saveState() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+            } catch (e) {
+                console.error('Failed to save local storage', e);
+            }
+        }
+
+        // Live Clock & Date
+        function updateLiveTime() {
+            const now = new Date();
+            const timeStr = now.toLocaleTimeString('en-NG', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+            const dateStr = now.toLocaleDateString('en-NG', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
+            const el = document.getElementById('live-time-display');
+            if (el) el.textContent = `${dateStr} • ${timeStr}`;
+        }
+        setInterval(updateLiveTime, 1000);
+        updateLiveTime();
+
+        // DOM Elements
+        const views = document.querySelectorAll('.view');
+        const navItems = document.querySelectorAll('.nav-item');
+        
+        // Navigation Switching
+        navItems.forEach(item => {
+            item.addEventListener('click', () => {
+                const targetId = item.getAttribute('data-target');
+                navItems.forEach(n => n.classList.remove('active'));
+                item.classList.add('active');
+                
+                views.forEach(v => {
+                    v.classList.remove('active');
+                    if (v.id === targetId) {
+                        v.classList.add('active');
+                    }
+                });
+            });
+        });
+
+        // UI Element Queries & Null Checks
+        const floatSetupCard = document.getElementById('float-setup-card');
+        const inputOpeningFloat = document.getElementById('input-opening-float');
+        const btnSaveFloat = document.getElementById('btn-save-float');
+        
+        const dispOpening = document.getElementById('disp-opening');
+        const dispExpected = document.getElementById('disp-expected');
+        const dispCommission = document.getElementById('disp-commission');
+        const dispCharges = document.getElementById('disp-charges');
+        const transactionList = document.getElementById('transaction-list');
+        const txCount = document.getElementById('tx-count');
+
+        // Modal Elements
+        const modalTransaction = document.getElementById('modal-transaction');
+        const modalReconcile = document.getElementById('modal-reconcile');
+        const btnCloseModal = document.getElementById('btn-close-modal');
+        const btnCloseReconcile = document.getElementById('btn-close-reconcile');
+        
+        const txTypeSelect = document.getElementById('tx-type-select');
+        const txAmount = document.getElementById('tx-amount');
+        const txFee = document.getElementById('tx-fee');
+        const txDesc = document.getElementById('tx-desc');
+        const btnSubmitTx = document.getElementById('btn-submit-tx');
+        const lblAmountMain = document.getElementById('lbl-amount-main');
+        const groupFee = document.getElementById('group-fee');
+
+        // Quick Triggers
+        const navAddWithdrawal = document.getElementById('nav-add-withdrawal');
+        const navAddTransfer = document.getElementById('nav-add-transfer');
+        const navAddExpense = document.getElementById('nav-add-expense');
+        const navReconcile = document.getElementById('nav-reconcile');
+
+        // Terminals & Settings
+        const terminalsList = document.getElementById('terminals-list');
+        const newTerminalName = document.getElementById('new-terminal-name');
+        const btnAddTerminal = document.getElementById('btn-add-terminal');
+        const btnRequestTerminal = document.getElementById('btn-request-terminal');
+        const settingBizName = document.getElementById('setting-biz-name');
+        const settingBank = document.getElementById('setting-bank');
+        const btnSaveSettings = document.getElementById('btn-save-settings');
+        const btnUpgradePro = document.getElementById('btn-upgrade-pro');
+        const proBadgeBtn = document.getElementById('pro-badge-btn');
+        const btnClearAll = document.getElementById('btn-clear-all');
+        const historyList = document.getElementById('history-list');
+
+        if (btnRequestTerminal) {
+            btnRequestTerminal.addEventListener('click', () => {
+                alert('Redirecting to partner agent onboarding form...');
+            });
+        }
+
+        // Formatting Helper
+        function formatNaira(num) {
+            return '₦' + Number(num || 0).toLocaleString('en-NG');
+        }
+
+        // Render Dashboard Data
+        function renderDashboard() {
+            if (!state.floatLocked) {
+                if (floatSetupCard) floatSetupCard.style.display = 'block';
+            } else {
+                if (floatSetupCard) floatSetupCard.style.display = 'none';
+            }
+
+            let opening = state.openingFloat;
+            let totalWithdrawalsCash = 0; // Cash leaves drawer
+            let totalDepositsCash = 0;   // Cash enters drawer
+            let totalCommission = 0;
+            let totalCharges = 0;
+
+            state.transactions.forEach(tx => {
+                if (tx.type === 'withdrawal') {
+                    totalWithdrawalsCash += tx.amount; // Cash given out
+                    totalCommission += tx.fee;        // Commission collected
+                } else if (tx.type === 'transfer') {
+                    totalDepositsCash += tx.amount;   // Cash received into drawer
+                    totalCommission += tx.fee;        // Commission collected
+                } else if (tx.type === 'expense') {
+                    totalCharges += tx.amount;        // Bank charges deducted
+                }
+            });
+
+            // Expected cash = Opening Float - Cash Withdrawals + Cash Deposits + Commissions - Expenses
+            let expectedCash = opening - totalWithdrawalsCash + totalDepositsCash + totalCommission - totalCharges;
+
+            if (dispOpening) dispOpening.textContent = formatNaira(opening);
+            if (dispExpected) dispExpected.textContent = formatNaira(expectedCash);
+            if (dispCommission) dispCommission.textContent = formatNaira(totalCommission);
+            if (dispCharges) dispCharges.textContent = formatNaira(totalCharges);
+            if (txCount) txCount.textContent = `${state.transactions.length} recorded`;
+
+            // Render Transactions
+            if (transactionList) {
+                if (state.transactions.length === 0) {
+                    transactionList.innerHTML = `<div class="empty-state">No transactions recorded today yet. Use buttons above to log cash-out or transfers.</div>`;
+                } else {
+                    transactionList.innerHTML = state.transactions.map((tx, idx) => `
+                        <div class="tx-item">
+                            <div class="tx-info">
+                                <h4>${tx.type === 'withdrawal' ? '💸 Cash Out' : tx.type === 'transfer' ? '📲 Cash Deposit' : '🧾 Bank Charge'} - ${tx.desc || 'POS Customer'}</h4>
+                                <p>${tx.time}</p>
+                            </div>
+                            <div class="tx-amounts">
+                                <div class="amount">${formatNaira(tx.amount)}</div>
+                                ${tx.fee > 0 ? `<div class="fee">+${formatNaira(tx.fee)} fee</div>` : ''}
+                            </div>
+                            <button class="delete-tx" data-index="${idx}">🗑️</button>
+                        </div>
+                    `).join('');
+
+                    // Wire delete buttons
+                    document.querySelectorAll('.delete-tx').forEach(btn => {
+                        btn.addEventListener('click', (e) => {
+                            const index = parseInt(e.currentTarget.getAttribute('data-index'));
+                            state.transactions.splice(index, 1);
+                            saveState();
+                            renderDashboard();
+                        });
+                    });
+                }
+            }
+
+            // Render Terminals
+            if (terminalsList) {
+                terminalsList.innerHTML = state.terminals.map((term, i) => `
+                    <div style="background: var(--bg); padding: 10px; border-radius: 8px; display: flex; justify-content: space-between; align-items: center; border: 1px solid var(--border);">
+                        <span>💳 ${term}</span>
+                        ${state.terminals.length > 1 ? `<button class="btn-danger remove-term-btn" data-index="${i}" style="padding: 4px 8px; font-size: 11px; border-radius: 4px;">Remove</button>` : ''}
+                    </div>
+                `).join('');
+
+                document.querySelectorAll('.remove-term-btn').forEach(btn => {
+                    btn.addEventListener('click', (e) => {
+                        const index = parseInt(e.currentTarget.getAttribute('data-index'));
+                        removeTerminal(index);
+                    });
+                });
+            }
+
+            // Render History
+            if (historyList) {
+                if (state.history.length === 0) {
+                    historyList.innerHTML = `<div class="empty-state">No past closed days found in local storage.</div>`;
+                } else {
+                    historyList.innerHTML = state.history.map(h => `
+                        <div class="tx-item">
+                            <div class="tx-info">
+                                <h4>Closed: ${h.date}</h4>
+                                <p>Expected: ${formatNaira(h.expected)} | Actual: ${formatNaira(h.actual)}</p>
+                            </div>
+                            <div class="tx-amounts">
+                                <div class="amount" style="color: ${h.variance === 0 ? 'var(--success)' : 'var(--danger)'};">Var: ${formatNaira(h.variance)}</div>
+                            </div>
+                        </div>
+                    `).join('');
+                }
+            }
+
+            // Pro badge & Settings UI
+            if (proBadgeBtn) {
+                proBadgeBtn.textContent = state.isPro ? '⭐ PRO Active' : 'Free Tier';
+            }
+            if (settingBizName) settingBizName.value = state.bizName;
+            if (settingBank) settingBank.value = state.bankName;
+        }
+
+        // Global function for terminal removal
+        function removeTerminal(index) {
+            if (state.terminals.length <= 1) {
+                alert('You must have at least one terminal.');
+                return;
+            }
+            state.terminals.splice(index, 1);
+            saveState();
+            renderDashboard();
+        }
+
+        // Event: Save Opening Float
+        if (btnSaveFloat) {
+            btnSaveFloat.addEventListener('click', () => {
+                const val = parseFloat(inputOpeningFloat.value);
+                if (isNaN(val) || val < 0) {
+                    alert('Please enter a valid opening float amount.');
+                    return;
+                }
+                state.openingFloat = val;
+                state.floatLocked = true;
+                saveState();
+                renderDashboard();
+            });
+        }
+
+        // Open Modal Helper
+        function openTxModal(defaultType) {
+            if (!state.floatLocked) {
+                alert('Please set and lock your opening float first before recording transactions.');
+                return;
+            }
+            if (txTypeSelect) txTypeSelect.value = defaultType;
+            updateModalFields();
+            if (modalTransaction) modalTransaction.classList.add('open');
+        }
+
+        function updateModalFields() {
+            if (!txTypeSelect) return;
+            const type = txTypeSelect.value;
+            if (type === 'withdrawal') {
+                if (lblAmountMain) lblAmountMain.textContent = 'Customer Cash-Out Amount (₦)';
+                if (groupFee) groupFee.style.display = 'block';
+            } else if (type === 'transfer') {
+                if (lblAmountMain) lblAmountMain.textContent = 'Customer Cash Deposit Amount (₦)';
+                if (groupFee) groupFee.style.display = 'block';
+            } else if (type === 'expense') {
+                if (lblAmountMain) lblAmountMain.textContent = 'Charge / Expense Amount (₦)';
+                if (groupFee) groupFee.style.display = 'none';
+            }
+        }
+
+        if (txTypeSelect) {
+            txTypeSelect.addEventListener('change', updateModalFields);
+        }
+
+        // Quick Action Triggers
+        if (navAddWithdrawal) navAddWithdrawal.addEventListener('click', () => openTxModal('withdrawal'));
+        if (navAddTransfer) navAddTransfer.addEventListener('click', () => openTxModal('transfer'));
+        if (navAddExpense) navAddExpense.addEventListener('click', () => openTxModal('expense'));
+
+        if (btnCloseModal) {
+            btnCloseModal.addEventListener('click', () => {
+                if (modalTransaction) modalTransaction.classList.remove('open');
+            });
+        }
+
+        // Submit Transaction
+        if (btnSubmitTx) {
+            btnSubmitTx.addEventListener('click', () => {
+                const type = txTypeSelect.value;
+                const amountVal = parseFloat(txAmount.value);
+                const feeVal = type === 'expense' ? 0 : parseFloat(txFee.value || 0);
+                const descVal = txDesc.value.trim();
+
+                if (isNaN(amountVal) || amountVal <= 0) {
+                    alert('Please enter a valid amount.');
+                    return;
+                }
+
+                const now = new Date();
+                const timeString = now.toLocaleTimeString('en-NG', { hour: '2-digit', minute: '2-digit' });
+
+                state.transactions.push({
+                    type,
+                    amount: amountVal,
+                    fee: feeVal,
+                    desc: descVal || (type === 'withdrawal' ? 'Withdrawal' : type === 'transfer' ? 'Deposit' : 'Bank Expense'),
+                    time: timeString
+                });
+
+                saveState();
+                renderDashboard();
+
+                // Reset & Close
+                if (txAmount) txAmount.value = '';
+                if (txFee) txFee.value = '';
+                if (txDesc) txDesc.value = '';
+                if (modalTransaction) modalTransaction.classList.remove('open');
+            });
+        }
+
+        // Reconcile / Close Day Modal
+        if (navReconcile) {
+            navReconcile.addEventListener('click', () => {
+                if (!state.floatLocked) {
+                    alert('No active float locked for today.');
+                    return;
+                }
+
+                let opening = state.openingFloat;
+                let totalWithdrawalsCash = 0;
+                let totalDepositsCash = 0;
+                let totalCommission = 0;
+                let totalCharges = 0;
+
+                state.transactions.forEach(tx => {
+                    if (tx.type === 'withdrawal') {
+                        totalWithdrawalsCash += tx.amount;
+                        totalCommission += tx.fee;
+                    } else if (tx.type === 'transfer') {
+                        totalDepositsCash += tx.amount;
+                        totalCommission += tx.fee;
+                    } else if (tx.type === 'expense') {
+                        totalCharges += tx.amount;
+                    }
+                });
+
+                let expectedCash = opening - totalWithdrawalsCash + totalDepositsCash + totalCommission - totalCharges;
+
+                document.getElementById('slip-biz-name').textContent = state.bizName.toUpperCase();
+                document.getElementById('slip-date').textContent = new Date().toLocaleDateString('en-NG', { dateStyle: 'full' });
+                document.getElementById('slip-opening').textContent = formatNaira(opening);
+                document.getElementById('slip-withdrawals').textContent = formatNaira(totalWithdrawalsCash);
+                document.getElementById('slip-deposits').textContent = formatNaira(totalDepositsCash);
+                document.getElementById('slip-commissions').textContent = formatNaira(totalCommission);
+                document.getElementById('slip-charges').textContent = formatNaira(totalCharges);
+                document.getElementById('slip-expected').textContent = formatNaira(expectedCash);
+                
+                const inputPhysical = document.getElementById('input-physical-cash');
+                const slipVariance = document.getElementById('slip-variance');
+                inputPhysical.value = expectedCash; // Default to expected for convenience
+
+                function updateVariance() {
+                    let physical = parseFloat(inputPhysical.value) || 0;
+                    let variance = physical - expectedCash;
+                    slipVariance.textContent = formatNaira(variance);
+                    slipVariance.style.color = variance === 0 ? 'var(--success)' : 'var(--danger)';
+                }
+
+                inputPhysical.oninput = updateVariance;
+                updateVariance();
+
+                if (modalReconcile) modalReconcile.classList.add('open');
+            });
+        }
+
+        if (btnCloseReconcile) {
+            btnCloseReconcile.addEventListener('click', () => {
+                if (modalReconcile) modalReconcile.classList.remove('open');
+            });
+        }
+
+        // Finalize Day
+        const btnFinalizeDay = document.getElementById('btn-finalize-day');
+        if (btnFinalizeDay) {
+            btnFinalizeDay.addEventListener('click', () => {
+                let opening = state.openingFloat;
+                let totalWithdrawalsCash = 0;
+                let totalDepositsCash = 0;
+                let totalCommission = 0;
+                let totalCharges = 0;
+
+                state.transactions.forEach(tx => {
+                    if (tx.type === 'withdrawal') { totalWithdrawalsCash += tx.amount; totalCommission += tx.fee; }
+                    else if (tx.type === 'transfer') { totalDepositsCash += tx.amount; totalCommission += tx.fee; }
+                    else if (tx.type === 'expense') { totalCharges += tx.amount; }
+                });
+
+                let expectedCash = opening - totalWithdrawalsCash + totalDepositsCash + totalCommission - totalCharges;
+                let physical = parseFloat(document.getElementById('input-physical-cash').value) || 0;
+                let variance = physical - expectedCash;
+
+                // Push to history with full clean audit trail
+                state.history.unshift({
+                    date: new Date().toLocaleDateString('en-NG'),
+                    openingFloat: opening,
+                    withdrawals: totalWithdrawalsCash,
+                    deposits: totalDepositsCash,
+                    commissions: totalCommission,
+                    charges: totalCharges,
+                    expected: expectedCash,
+                    actual: physical,
+                    variance: variance
+                });
+
+                // Rollover clean base: Next opening float becomes the counted physical cash
+                // All accumulated commissions and transaction cash movements are fully cleared out for the new day
+                state.openingFloat = physical;
+                state.transactions = [];
+                saveState();
+                renderDashboard();
+
+                if (modalReconcile) modalReconcile.classList.remove('open');
+                alert('Day closed successfully! Verified physical cash set as clean opening float for tomorrow with audit records preserved.');
+            });
+        }
+
+        // Terminals add
+        if (btnAddTerminal) {
+            btnAddTerminal.addEventListener('click', () => {
+                if (!state.isPro && state.terminals.length >= 1) {
+                    alert('Free tier supports only 1 terminal. Upgrade to PRO (₦1,000/mo) to add multiple terminals.');
+                    return;
+                }
+                const name = newTerminalName.value.trim();
+                if (!name) {
+                    alert('Please enter a terminal name.');
+                    return;
+                }
+                state.terminals.push(name);
+                saveState();
+                newTerminalName.value = '';
+                renderDashboard();
+            });
+        }
+
+        // Save Settings
+        if (btnSaveSettings) {
+            btnSaveSettings.addEventListener('click', () => {
+                state.bizName = settingBizName.value.trim() || 'My POS Venture';
+                state.bankName = settingBank.value.trim() || 'Moniepoint MFB';
+                saveState();
+                alert('Business profile updated successfully.');
+                renderDashboard();
+            });
+        }
+
+        // Upgrade Pro Simulation
+        if (btnUpgradePro) {
+            btnUpgradePro.addEventListener('click', () => {
+                state.isPro = true;
+                saveState();
+                alert('🎉 PRO Activated! You can now add multiple terminals, staff PINs, and access monthly reconciliation summaries.');
+                renderDashboard();
+            });
+        }
+
+        // Clear All Data
+        if (btnClearAll) {
+            btnClearAll.addEventListener('click', () => {
+                if (confirm('Are you sure you want to reset all ledger data and local history?')) {
+                    localStorage.removeItem(STORAGE_KEY);
+                    location.reload();
+                }
+            });
+        }
+
+        // Initial render
+        renderDashboard();
+    </script>
+</body>
+</html>
