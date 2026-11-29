@@ -1,0 +1,908 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>AgriPrice WhatsApp Bot - Real-Time Market Prices</title>
+<meta name="description" content="WhatsApp Chatbot for Real‑Time Agricultural Market Prices. This should help: Farmers receive instant price updates for crops (e.g., maize, cassava) in their region.">
+<link rel="icon" href="🌾">
+<style>
+:root {
+  --whatsapp-green: #00a884;
+  --whatsapp-dark: #075e54;
+  --whatsapp-light: #dcf8c6;
+  --whatsapp-bg: #efeae2;
+  --whatsapp-chat-bg: #ece5dd;
+  --whatsapp-panel: #f0f2f5;
+  --text-main: #111b21;
+  --text-secondary: #667781;
+  --border-color: #e9edef;
+  --white: #ffffff;
+  --danger: #ea4335;
+  --warning: #fbbc05;
+  --safe-area-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  background-color: var(--whatsapp-bg);
+  color: var(--text-main);
+  height: 100vh;
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+/* App Header */
+header {
+  background-color: var(--whatsapp-dark);
+  color: var(--white);
+  padding: 12px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+  z-index: 10;
+  flex-shrink: 0;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.brand-avatar {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--whatsapp-green);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+}
+
+.brand-info h1 {
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.brand-info p {
+  font-size: 12px;
+  opacity: 0.8;
+}
+
+.header-actions {
+  display: flex;
+  gap: 12px;
+}
+
+.icon-btn {
+  background: none;
+  border: none;
+  color: var(--white);
+  font-size: 18px;
+  cursor: pointer;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.icon-btn:hover {
+  background: rgba(255,255,255,0.1);
+}
+
+/* Main Container: Split or Full Chat */
+.app-container {
+  display: flex;
+  flex: 1;
+  overflow: hidden;
+  position: relative;
+}
+
+/* Sidebar for Dashboard & Monetization (Desktop & Mobile Drawer) */
+.sidebar {
+  width: 360px;
+  background: var(--white);
+  border-right: 1px solid var(--border-color);
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  transition: transform 0.3s ease;
+  z-index: 100;
+}
+
+@media (max-width: 768px) {
+  .sidebar {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    transform: translateX(-100%);
+  }
+  .sidebar.open {
+    transform: translateX(0);
+  }
+}
+
+.sidebar-tabs {
+  display: flex;
+  background: var(--whatsapp-panel);
+  border-bottom: 1px solid var(--border-color);
+}
+
+.tab-btn {
+  flex: 1;
+  padding: 12px 8px;
+  background: none;
+  border: none;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  cursor: pointer;
+  text-align: center;
+  border-bottom: 2px solid transparent;
+}
+
+.tab-btn.active {
+  color: var(--whatsapp-dark);
+  border-bottom-color: var(--whatsapp-dark);
+  background: var(--white);
+}
+
+.sidebar-content {
+  flex: 1;
+  overflow-y: auto;
+  padding: 16px;
+}
+
+.section-title {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--whatsapp-dark);
+  margin-bottom: 12px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.card {
+  background: var(--whatsapp-panel);
+  border-radius: 8px;
+  padding: 12px;
+  margin-bottom: 12px;
+  border: 1px solid var(--border-color);
+}
+
+.card h3 {
+  font-size: 13px;
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+
+.card p {
+  font-size: 12px;
+  color: var(--text-secondary);
+  margin-bottom: 8px;
+}
+
+.btn {
+  background: var(--whatsapp-green);
+  color: var(--white);
+  border: none;
+  padding: 8px 12px;
+  border-radius: 4px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  width: 100%;
+  text-align: center;
+}
+
+.btn-secondary {
+  background: var(--whatsapp-dark);
+}
+
+.btn:active {
+  opacity: 0.8;
+}
+
+/* Chat Area */
+.chat-area {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  background-color: var(--whatsapp-chat-bg);
+  background-image: radial-gradient(rgba(0,0,0,0.04) 1px, transparent 0);
+  background-size: 24px 24px;
+  position: relative;
+  overflow: hidden;
+}
+
+.chat-messages {
+  flex: 1;
+  overflow-y: auto;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-bottom: calc(110px + var(--safe-area-bottom));
+}
+
+.message {
+  max-width: 80%;
+  padding: 8px 12px;
+  border-radius: 7.5px;
+  font-size: 14px;
+  line-height: 1.4;
+  position: relative;
+  word-wrap: break-word;
+  box-shadow: 0 1px 0.5px rgba(0,0,0,0.13);
+  animation: fadeIn 0.2s ease;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.message.incoming {
+  background: var(--white);
+  align-self: flex-start;
+  border-top-left-radius: 0;
+}
+
+.message.outgoing {
+  background: var(--whatsapp-light);
+  align-self: flex-end;
+  border-top-right-radius: 0;
+}
+
+.msg-time {
+  font-size: 10px;
+  color: var(--text-secondary);
+  float: right;
+  margin-left: 8px;
+  margin-top: 4px;
+  line-height: 14px;
+}
+
+/* Quick Action Chips inside chat */
+.chips-container {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  padding: 4px 0 8px 0;
+  flex-shrink: 0;
+  scrollbar-width: none;
+}
+.chips-container::-webkit-scrollbar {
+  display: none;
+}
+
+.chip {
+  background: var(--white);
+  border: 1px solid var(--whatsapp-green);
+  color: var(--whatsapp-dark);
+  padding: 6px 12px;
+  border-radius: 16px;
+  font-size: 12px;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.chip:hover {
+  background: var(--whatsapp-light);
+}
+
+/* Input Bar fixed bottom */
+.chat-input-bar {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: var(--whatsapp-panel);
+  padding: 8px 16px;
+  padding-bottom: calc(8px + var(--safe-area-bottom));
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  border-top: 1px solid var(--border-color);
+  z-index: 5;
+}
+
+.input-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.chat-input-bar input {
+  flex: 1;
+  padding: 10px 14px;
+  border-radius: 20px;
+  border: 1px solid var(--border-color);
+  outline: none;
+  font-size: 14px;
+  background: var(--white);
+}
+
+.chat-input-bar input:focus {
+  border-color: var(--whatsapp-green);
+}
+
+.send-btn {
+  background: var(--whatsapp-green);
+  color: var(--white);
+  border: none;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  font-size: 16px;
+  flex-shrink: 0;
+}
+
+/* Modal Overlays */
+.modal-overlay {
+  position: fixed;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: rgba(0,0,0,0.5);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  padding: 16px;
+}
+
+.modal {
+  background: var(--white);
+  width: 100%;
+  max-width: 400px;
+  border-radius: 12px;
+  padding: 20px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+  animation: scaleIn 0.2s ease;
+}
+
+@keyframes scaleIn {
+  from { transform: scale(0.95); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+
+.modal h2 {
+  font-size: 16px;
+  color: var(--whatsapp-dark);
+  margin-bottom: 12px;
+}
+
+.form-group {
+  margin-bottom: 12px;
+}
+
+.form-group label {
+  display: block;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  margin-bottom: 4px;
+}
+
+.form-group input, .form-group select {
+  width: 100%;
+  padding: 8px 12px;
+  border: 1px solid var(--border-color);
+  border-radius: 6px;
+  font-size: 14px;
+  outline: none;
+}
+
+.modal-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.modal-actions button {
+  flex: 1;
+  padding: 10px;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  border: none;
+}
+
+.btn-cancel {
+  background: var(--whatsapp-panel);
+  color: var(--text-main);
+}
+
+.badge {
+  display: inline-block;
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-size: 10px;
+  font-weight: 700;
+  background: #e1dfdd;
+  color: #333;
+}
+.badge.pro {
+  background: #d4edda;
+  color: #155724;
+}
+
+.market-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+  margin-top: 8px;
+}
+
+.market-table th, .market-table td {
+  padding: 6px 8px;
+  text-align: left;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.market-table th {
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <div class="brand-avatar">🌾</div>
+    <div class="brand-info">
+      <h1>AgriPrice Bot</h1>
+      <p>WhatsApp Market Intelligence • Online</p>
+    </div>
+  </div>
+  <div class="header-actions">
+    <button class="icon-btn" id="toggleSidebarBtn" title="Toggle Dashboard & Monetization">📊</button>
+    <button class="icon-btn" id="resetChatBtn" title="Reset Simulation">🔄</button>
+  </div>
+</header>
+
+<div class="app-container">
+  <!-- Sidebar / Dashboard & Monetization -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-tabs">
+      <button class="tab-btn active" data-tab="markets">Market Prices</button>
+      <button class="tab-btn" data-tab="monetize">Monetization</button>
+      <button class="tab-btn" data-tab="vendors">Vendors</button>
+    </div>
+    
+    <div class="sidebar-content" id="sidebarTabContent">
+      <!-- Markets Tab Content -->
+      <div id="tabMarkets" class="tab-pane">
+        <div class="section-title">
+          Live Commodity Index
+          <span class="badge pro">Live Feed</span>
+        </div>
+        <p style="font-size:12px; color:var(--text-secondary); margin-bottom:12px;">Verified today at <span id="liveTimeSpan">--:--</span></p>
+        
+        <div class="form-group">
+          <input type="text" id="marketSearch" placeholder="Search crop or market...">
+        </div>
+
+        <div class="card" style="padding:0; overflow:hidden;">
+          <table class="market-table" id="marketTable">
+            <thead>
+              <tr>
+                <th>Crop</th>
+                <th>Market</th>
+                <th>Price (₦)</th>
+                <th>Trend</th>
+              </tr>
+            </thead>
+            <tbody id="marketTableBody">
+              <!-- Populated via JS -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Monetization Tab Content -->
+      <div id="tabMonetize" class="tab-pane" style="display:none;">
+        <div class="section-title">Revenue Engine</div>
+        
+        <div class="card">
+          <h3>👑 Premium SMS/WA Alerts</h3>
+          <p>Get instant price drop/spike notifications before brokers arrive at your farm gate.</p>
+          <div style="font-weight:700; margin-bottom:8px; font-size:14px; color:var(--whatsapp-dark);">₦1,500 / month</div>
+          <button class="btn" id="subscribeProBtn">Upgrade to Pro</button>
+        </div>
+
+        <div class="card">
+          <h3>📢 Sponsor Agro-Input Placement</h3>
+          <p>Push your fertilizer or agrochemical brand to 14,200 active farmers across Nigeria.</p>
+          <div style="font-weight:700; margin-bottom:8px; font-size:14px; color:var(--whatsapp-dark);">₦15,000 / campaign</div>
+          <button class="btn btn-secondary" id="sponsorAdBtn">Book Placement</button>
+        </div>
+      </div>
+
+      <!-- Vendors Tab Content -->
+      <div id="tabVendors" class="tab-pane" style="display:none;">
+        <div class="section-title">Affiliate Vendors</div>
+        <p style="font-size:12px; color:var(--text-secondary); margin-bottom:12px;">Earn 8% commission on verified seed & fertilizer orders.</p>
+        
+        <div class="card">
+          <h3>🌱 Premier Seed Growers Ltd</h3>
+          <p>Certified Maize (SC 719) & Rice (FARO 44) seeds delivered to your local depot.</p>
+          <button class="btn" onclick="triggerAffiliateOrder('Premier Seed Growers')">Order Seeds (Affiliate)</button>
+        </div>
+
+        <div class="card">
+          <h3>🧪 AgroChem Nigeria PLC</h3>
+          <p>NPK 20-10-10 and Urea fertilizers at wholesale cooperative rates.</p>
+          <button class="btn" onclick="triggerAffiliateOrder('AgroChem PLC')">Order Fertilizer (Affiliate)</button>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Chat Area -->
+  <main class="chat-area">
+    <div class="chat-messages" id="chatMessages">
+      <!-- Chat history injected dynamically -->
+    </div>
+
+    <div class="chat-input-bar">
+      <div class="chips-container" id="chipsContainer">
+        <button class="chip" data-text="Maize price in Ibadan">🌽 Maize (Ibadan)</button>
+        <button class="chip" data-text="Cassava price in Mile 12 Lagos">🍠 Cassava (Lagos)</button>
+        <button class="chip" data-text="Rice price in Kano">🌾 Rice (Kano)</button>
+        <button class="chip" data-text="Subscribe Pro">👑 Subscribe Pro</button>
+        <button class="chip" data-text="Buy Fertilizer">🧪 Buy Fertilizer</button>
+        <button class="chip" data-text="Help">❓ Help</button>
+      </div>
+      <div class="input-row">
+        <input type="text" id="chatInput" placeholder="Type a message or crop name (e.g., maize, cassava)..." autocomplete="off">
+        <button class="send-btn" id="sendBtn">➤</button>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- Modal Dialog for Subscriptions / Ads -->
+<div class="modal-overlay" id="actionModal">
+  <div class="modal" id="modalContent">
+    <h2 id="modalTitle">Complete Action</h2>
+    <div id="modalBody"></div>
+    <div class="modal-actions">
+      <button class="btn btn-cancel" id="modalCancelBtn">Cancel</button>
+      <button class="btn" id="modalSubmitBtn">Confirm & Pay</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// --- State & Data ---
+const MARKET_DATA = [
+  { crop: 'Maize (100kg bag)', market: 'Bodija, Ibadan', price: 48500, trend: '📈 +3.2%' },
+  { crop: 'Maize (100kg bag)', market: 'Mile 12, Lagos', price: 51000, trend: '📈 +4.1%' },
+  { crop: 'Maize (100kg bag)', market: 'Dawanau, Kano', price: 44000, trend: '📉 -1.5%' },
+  { crop: 'Cassava Tubers (Ton)', market: 'Kuto, Abeokuta', price: 32000, trend: '➡️ 0.0%' },
+  { crop: 'Cassava Tubers (Ton)', market: 'Omitowoju, Ibadan', price: 34500, trend: '📈 +2.1%' },
+  { crop: 'Rice Paddy (50kg bag)', market: 'Minna Central, Niger', price: 38000, trend: '📈 +5.0%' },
+  { crop: 'Rice Paddy (50kg bag)', market: 'Dawanau, Kano', price: 36500, trend: '📈 +1.2%' },
+  { crop: 'Soybeans (100kg bag)', market: 'Gboko, Benue', price: 62000, trend: '📉 -2.3%' },
+  { crop: 'Yam Tuber (100 tubers)', market: 'Zaki Biam, Benue', price: 110000, trend: '📈 +6.4%' },
+  { crop: 'Fertilizer NPK (50kg)', market: ' Kaduna Agro Market', price: 29500, trend: '📈 +1.0%' }
+];
+
+let chatHistory = JSON.parse(localStorage.getItem('agri_chat_history')) || [
+  { sender: 'incoming', text: '👋 Welcome to AgriPrice WhatsApp Bot! Get real-time commodity prices across Nigerian markets instantly.\n\nType a crop name (e.g. *maize*, *cassava*, *rice*, *yam*) or choose from the quick options below to check current rates and avoid post-harvest loss.', time: getCurrentTime() }
+];
+
+let userSubscription = localStorage.getItem('agri_pro_status') === 'active';
+
+// --- DOM Element Queries & Null Checks ---
+const chatMessages = document.getElementById('chatMessages');
+const chatInput = document.getElementById('chatInput');
+const sendBtn = document.getElementById('sendBtn');
+const chipsContainer = document.getElementById('chipsContainer');
+const toggleSidebarBtn = document.getElementById('toggleSidebarBtn');
+const sidebar = document.getElementById('sidebar');
+const resetChatBtn = document.getElementById('resetChatBtn');
+const tabBtns = document.querySelectorAll('.tab-btn');
+const tabMarkets = document.getElementById('tabMarkets');
+const tabMonetize = document.getElementById('tabMonetize');
+const tabVendors = document.getElementById('tabVendors');
+const marketTableBody = document.getElementById('marketTableBody');
+const marketSearch = document.getElementById('marketSearch');
+const liveTimeSpan = document.getElementById('liveTimeSpan');
+const subscribeProBtn = document.getElementById('subscribeProBtn');
+const sponsorAdBtn = document.getElementById('sponsorAdBtn');
+const actionModal = document.getElementById('actionModal');
+const modalTitle = document.getElementById('modalTitle');
+const modalBody = document.getElementById('modalBody');
+const modalCancelBtn = document.getElementById('modalCancelBtn');
+const modalSubmitBtn = document.getElementById('modalSubmitBtn');
+
+// --- Helper Functions ---
+function getCurrentTime() {
+  const now = new Date();
+  return now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+}
+
+function updateLiveClock() {
+  if (liveTimeSpan) {
+    const now = new Date();
+    liveTimeSpan.textContent = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+  }
+}
+setInterval(updateLiveClock, 1000);
+updateLiveClock();
+
+// --- Render Chat Messages ---
+function renderChat() {
+  if (!chatMessages) return;
+  chatMessages.innerHTML = '';
+  chatHistory.forEach(msg => {
+    const div = document.createElement('div');
+    div.className = `message ${msg.sender}`;
+    div.innerHTML = `${formatMessageText(msg.text)}<span class="msg-time">${msg.time}</span>`;
+    chatMessages.appendChild(div);
+  });
+  chatMessages.scrollTop = chatMessages.scrollHeight;
+  try {
+    localStorage.setItem('agri_chat_history', JSON.stringify(chatHistory));
+  } catch(e) {}
+}
+
+function formatMessageText(txt) {
+  // Simple bold and line break parser
+  return txt
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/\*(.*?)\*/g, '<strong>$1</strong>')
+    .replace(/\n/g, '<br>');
+}
+
+// --- Bot Logic & Response Generator ---
+function handleUserMessage(text) {
+  if (!text.trim()) return;
+
+  // Add outgoing user message
+  chatHistory.push({ sender: 'outgoing', text: text, time: getCurrentTime() });
+  renderChat();
+
+  // Simulate bot processing delay
+  setTimeout(() => {
+    const reply = generateBotResponse(text);
+    chatHistory.push({ sender: 'incoming', text: reply, time: getCurrentTime() });
+    renderChat();
+  }, 500);
+}
+
+function generateBotResponse(query) {
+  const q = query.toLowerCase().trim();
+
+  if (q.includes('help') || q.includes('menu')) {
+    return `🤖 *AgriPrice Bot Menu*\n\n1. Check crop price: Type e.g. *maize price*, *cassava*, *rice*\n2. Market location: Type e.g. *Ibadan markets*, *Lagos*\n3. 👑 *Subscribe Pro*: Get instant WhatsApp alerts (₦1,500/mo)\n4. 🧪 *Buy Fertilizer/Seeds*: Direct vendor delivery with 8% farmer discount\n5. 📢 *Sponsor Ad*: Promote your agro business`;
+  }
+
+  if (q.includes('subscribe pro') || q.includes('pro')) {
+    userSubscription = true;
+    try { localStorage.setItem('agri_pro_status', 'active'); } catch(e){}
+    return `🎉 *Congratulations!* Your subscription to AgriPrice Pro is now ACTIVE.\n\nYou will now receive instant morning market price spikes & drops directly on WhatsApp. Thank you for empowering your farm business!`;
+  }
+
+  if (q.includes('buy fertilizer') || q.includes('seed') || q.includes('vendor')) {
+    return `🌱 *Verified Agro Vendors Connected*\n\n1. *Premier Seed Growers*: Certified high-yield maize & rice seeds (Delivery in 48 hrs).\n2. *AgroChem PLC*: NPK & Urea fertilizer at cooperative wholesale prices.\n\nType *"Order Seeds"* or *"Order Fertilizer"* to request instant dispatch or call our desk at 0800-AGRI-PRICE.`;
+  }
+
+  if (q.includes('order seeds') || q.includes('order fertilizer')) {
+    return `📦 *Order Initiated!*\n\nOur field agent has received your request. We have applied your special farmer discount. We will call the phone number on your device to confirm delivery address and nearest depot drop-off.`;
+  }
+
+  if (q.includes('sponsor') || q.includes('advertise')) {
+    return `📢 *Agro-Input Sponsorship Program*\n\nReach over 14,200 active farmers across Nigeria searching daily for market prices.\n• Rate: ₦15,000 per sponsored broadcast banner.\n• Open the *Monetization* tab in the sidebar to complete your campaign booking instantly.`;
+  }
+
+  // Search through Market Data
+  const matches = MARKET_DATA.filter(item => 
+    item.crop.toLowerCase().includes(q) || 
+    item.market.toLowerCase().includes(q)
+  );
+
+  if (matches.length > 0) {
+    let response = `📊 *Market Price Results (${matches.length})*:\n\n`;
+    matches.forEach(m => {
+      response += `• *${m.crop}* @ ${m.market}\n  Price: *₦${m.price.toLocaleString()}* (${m.trend})\n\n`;
+    });
+    response += `💡 Tip: Prices update daily at 6:00 AM WAT. Negotiate with confidence!`;
+    return response;
+  }
+
+  // Default fallback response
+  return `🤖 I didn't understand that. Type *help* to see available commands or crop names.`;
+}
+
+// --- UI Event Listeners ---
+if (sendBtn && chatInput) {
+  sendBtn.addEventListener('click', () => {
+    const val = chatInput.value;
+    if (val.trim()) {
+      chatInput.value = '';
+      handleUserMessage(val);
+    }
+  });
+
+  chatInput.addEventListener('keypress', (e) => {
+    if (e.key === 'Enter' && chatInput.value.trim()) {
+      const val = chatInput.value;
+      chatInput.value = '';
+      handleUserMessage(val);
+    }
+  });
+}
+
+// Chips click handler
+if (chipsContainer) {
+  chipsContainer.addEventListener('click', (e) => {
+    if (e.target.classList.contains('chip')) {
+      const text = e.target.getAttribute('data-text');
+      if (text) {
+        handleUserMessage(text);
+      }
+    }
+  });
+}
+
+// Toggle Sidebar for mobile
+if (toggleSidebarBtn && sidebar) {
+  toggleSidebarBtn.addEventListener('click', () => {
+    sidebar.classList.toggle('open');
+  });
+}
+
+// Reset chat
+if (resetChatBtn) {
+  resetChatBtn.addEventListener('click', () => {
+    if (confirm('Reset chat simulation?')) {
+      localStorage.removeItem('agri_chat_history');
+      chatHistory = [
+        { sender: 'incoming', text: '👋 Bot session restarted. Type any crop name or market to begin.', time: getCurrentTime() }
+      ];
+      renderChat();
+    }
+  });
+}
+
+// Sidebar Tabs
+tabBtns.forEach(btn => {
+  btn.addEventListener('click', () => {
+    tabBtns.forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+
+    const tabName = btn.getAttribute('data-tab');
+    if (tabMarkets) tabMarkets.style.display = tabName === 'markets' ? 'block' : 'none';
+    if (tabMonetize) tabMonetize.style.display = tabName === 'monetize' ? 'block' : 'none';
+    if (tabVendors) tabVendors.style.display = tabName === 'vendors' ? 'block' : 'none';
+  });
+});
+
+// Render Market Table in Sidebar
+function renderMarketTable(filter = '') {
+  if (!marketTableBody) return;
+  marketTableBody.innerHTML = '';
+  const filtered = MARKET_DATA.filter(item => 
+    item.crop.toLowerCase().includes(filter.toLowerCase()) ||
+    item.market.toLowerCase().includes(filter.toLowerCase())
+  );
+
+  if (filtered.length === 0) {
+    marketTableBody.innerHTML = `<tr><td colspan="4" style="text-align:center; padding:12px; color:var(--text-secondary);">No matching crops found</td></tr>`;
+    return;
+  }
+
+  filtered.forEach(item => {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td><strong>${item.crop}</strong></td>
+      <td>${item.market}</td>
+      <td>₦${item.price.toLocaleString()}</td>
+      <td><span style="color:${item.trend.includes('📈') ? 'green' : (item.trend.includes('📉') ? 'red' : 'inherit')}">${item.trend}</span></td>
+    `;
+    marketTableBody.appendChild(tr);
+  });
+}
+renderMarketTable();
+
+if (marketSearch) {
+  marketSearch.addEventListener('input', (e) => {
+    renderMarketTable(e.target.value);
+  });
+}
+
+// Affiliate Trigger function globally available
+window.triggerAffiliateOrder = function(vendorName) {
+  handleUserMessage(`I want to order supplies from ${vendorName}`);
+  if (sidebar && window.innerWidth <= 768) {
+    sidebar.classList.remove('open');
+  }
+};
+
+// Monetization Modal Handling
+let activeModalType = null;
+
+if (subscribeProBtn) {
+  subscribeProBtn.addEventListener('click', () => {
+    activeModalType = 'pro';
+    if (modalTitle) modalTitle.textContent = '👑 Subscribe to AgriPrice Pro (₦1,500/mo)';
+    if (modalBody) modalBody.innerHTML = `
+      <div class="form-group">
+        <label>WhatsApp Phone Number</label>
+        <input type="tel" id="modalPhone" placeholder="08030000000" value="08031234567">
+      </div>
+      <p style="font-size:12px; color:var(--text-secondary);">Instant activation via Paystack simulation. Cancel anytime.</p>
+    `;
+    if (actionModal) actionModal.style.display = 'flex';
+  });
+}
+
+if (sponsorAdBtn) {
+  sponsorAdBtn.addEventListener('click', () => {
+    activeModalType = 'sponsor';
+    if (modalTitle) modalTitle.textContent = '📢 Book Agro-Input Campaign (₦15,000)';
+    if (modalBody) modalBody.innerHTML = `
+      <div class="form-group">
+        <label>Company / Brand Name</label>
+        <input type="text" id="modalBrand" placeholder="e.g. GreenVest Inputs">
+      </div>
+      <div class="form-group">
+        <label>Product / Offer Headline</label>
+        <input type="text" id="modalOffer" placeholder="e.g. NPK Fertilizer 10% off">
+      </div>
+    `;
+    if (actionModal) actionModal.style.display = 'flex';
+  });
+}
+
+if (modalCancelBtn) {
+  modalCancelBtn.addEventListener('click', () => {
+    if (actionModal) actionModal.style.display = 'none';
+  });
+}
+
+if (modalSubmitBtn) {
+  modalSubmitBtn.addEventListener('click', () => {
+    if (actionModal) actionModal.style.display = 'none';
+    if (activeModalType === 'pro') {
+      handleUserMessage('Subscribe Pro');
+    } else if (activeModalType === 'sponsor') {
+      handleUserMessage('Sponsor Ad booked successfully');
+      alert('Campaign successfully published to 14,200 active farmers!');
+    }
+  });
+}
+
+// Initial render
+renderChat();
+</script>
+</body>
+</html>
