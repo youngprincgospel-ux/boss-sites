@@ -1,0 +1,992 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>NaijaGigMatch - Creative Gig Matchmaker</title>
+    <meta name="description" content="Nigerian Creative Gig Matchmaker. Matches Nigerian freelancers with micro-gigs from international platforms.">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🇳🇬</text></svg>">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/js/all.min.js" integrity="sha512-fD9OZ4bgyq+u4x2Zc9a2M4Xh4hG9G1yJ3c1Y8l8C9l5e1b2f3a4h5g6f7e8d9c0b1a2f3e4d5c6b7a8==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+    <style>
+        :root {
+            --primary: #008751;
+            --primary-dark: #00663d;
+            --accent: #ffc72c;
+            --bg: #f8fafc;
+            --card-bg: #ffffff;
+            --text: #1e293b;
+            --text-light: #64748b;
+            --border: #e2e8f0;
+            --danger: #ef4444;
+            --success: #22c55e;
+            --safe-bottom: env(safe-area-inset-bottom, 20px);
+        }
+
+        [data-theme="dark"] {
+            --primary: #00a86b;
+            --primary-dark: #008751;
+            --accent: #ffd700;
+            --bg: #0f172a;
+            --card-bg: #1e293b;
+            --text: #f1f5f9;
+            --text-light: #94a3b8;
+            --border: #334155;
+            --danger: #f87171;
+            --success: #4ade80;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            transition: background 0.3s, color 0.3s;
+        }
+
+        header {
+            background-color: var(--card-bg);
+            border-bottom: 1px solid var(--border);
+            padding: 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .logo {
+            font-size: 1.25rem;
+            font-weight: 800;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 0.75rem;
+            align-items: center;
+        }
+
+        .icon-btn {
+            background: var(--bg);
+            border: 1px solid var(--border);
+            color: var(--text);
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 1rem;
+        }
+
+        main {
+            flex: 1;
+            padding: 1rem 1rem calc(12rem + var(--safe-bottom)) 1rem;
+            max-width: 600px;
+            width: 100%;
+            margin: 0 auto;
+        }
+
+        .view {
+            display: none;
+        }
+
+        .view.active {
+            display: block;
+            animation: fadeIn 0.2s ease-in-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(4px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .card {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 1rem;
+            padding: 1.25rem;
+            margin-bottom: 1rem;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        }
+
+        h2 {
+            font-size: 1.25rem;
+            margin-bottom: 1rem;
+            font-weight: 700;
+        }
+
+        p {
+            color: var(--text-light);
+            font-size: 0.95rem;
+            line-height: 1.5;
+            margin-bottom: 1rem;
+        }
+
+        .form-group {
+            margin-bottom: 1rem;
+        }
+
+        label {
+            display: block;
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-bottom: 0.35rem;
+            color: var(--text);
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            border: 1px solid var(--border);
+            background: var(--bg);
+            color: var(--text);
+            border-radius: 0.75rem;
+            font-size: 1rem;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            border-color: var(--primary);
+        }
+
+        .btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            width: 100%;
+            padding: 0.85rem;
+            border-radius: 0.75rem;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            transition: background 0.2s;
+        }
+
+        .btn:active {
+            transform: scale(0.98);
+        }
+
+        .btn-accent {
+            background: var(--accent);
+            color: #1e293b;
+        }
+
+        .btn-outline {
+            background: transparent;
+            border: 1px solid var(--border);
+            color: var(--text);
+        }
+
+        .skills-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .skill-chip {
+            border: 1px solid var(--border);
+            padding: 0.65rem 0.75rem;
+            border-radius: 0.5rem;
+            font-size: 0.9rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: var(--bg);
+            user-select: none;
+        }
+
+        .skill-chip input {
+            width: auto;
+        }
+
+        .gig-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 1rem;
+            padding: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .gig-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 0.5rem;
+        }
+
+        .gig-title {
+            font-weight: 700;
+            font-size: 1.05rem;
+            color: var(--text);
+        }
+
+        .gig-budget {
+            background: rgba(0, 135, 81, 0.1);
+            color: var(--primary);
+            padding: 0.25rem 0.5rem;
+            border-radius: 0.35rem;
+            font-size: 0.85rem;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .gig-meta {
+            display: flex;
+            gap: 1rem;
+            font-size: 0.85rem;
+            color: var(--text-light);
+            margin-bottom: 0.75rem;
+            flex-wrap: wrap;
+        }
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.25rem;
+            font-size: 0.75rem;
+            padding: 0.15rem 0.5rem;
+            border-radius: 1rem;
+            font-weight: 600;
+        }
+
+        .badge-verified {
+            background: rgba(34, 197, 94, 0.15);
+            color: var(--success);
+        }
+
+        .badge-platform {
+            background: var(--border);
+            color: var(--text-light);
+        }
+
+        nav.bottom-bar {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: var(--card-bg);
+            border-top: 1px solid var(--border);
+            display: flex;
+            justify-content: space-around;
+            padding: 0.5rem 0.5rem calc(0.5rem + var(--safe-bottom)) 0.5rem;
+            z-index: 100;
+        }
+
+        .nav-item {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            background: none;
+            border: none;
+            color: var(--text-light);
+            font-size: 0.75rem;
+            gap: 0.2rem;
+            cursor: pointer;
+            padding: 0.25rem;
+        }
+
+        .nav-item.active {
+            color: var(--primary);
+            font-weight: 700;
+        }
+
+        .nav-item i {
+            font-size: 1.25rem;
+        }
+
+        .modal-overlay {
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0,0,0,0.6);
+            display: none;
+            justify-content: center;
+            align-items: flex-end;
+            z-index: 1000;
+        }
+
+        .modal-overlay.active {
+            display: flex;
+            animation: fadeInModal 0.2s ease-out;
+        }
+
+        @keyframes fadeInModal {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .modal-content {
+            background: var(--card-bg);
+            width: 100%;
+            max-width: 600px;
+            border-top-left-radius: 1.5rem;
+            border-top-right-radius: 1.5rem;
+            padding: 1.5rem 1.5rem calc(1.5rem + var(--safe-bottom)) 1.5rem;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .close-modal {
+            background: var(--bg);
+            border: none;
+            width: 32px; height: 32px;
+            border-radius: 50%;
+            cursor: pointer;
+            color: var(--text);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .alert {
+            padding: 0.75rem 1rem;
+            border-radius: 0.75rem;
+            font-size: 0.9rem;
+            margin-bottom: 1rem;
+            display: flex;
+            gap: 0.5rem;
+            align-items: center;
+        }
+
+        .alert-success {
+            background: rgba(34, 197, 94, 0.1);
+            color: var(--success);
+            border: 1px solid rgba(34, 197, 94, 0.2);
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="logo">
+            <span>🇳🇬</span> NaijaGigMatch
+        </div>
+        <div class="header-actions">
+            <button class="icon-btn" id="themeToggleBtn" aria-label="Toggle Theme">
+                <i class="fa-solid fa-moon" id="themeIcon"></i>
+            </button>
+        </div>
+    </header>
+
+    <main>
+        <!-- VIEW 1: MATCH FEED -->
+        <section id="view-feed" class="view active">
+            <div class="card" style="background: linear-gradient(135deg, var(--primary), var(--primary-dark)); color: white; border: none;">
+                <h1 style="color: white; margin-bottom: 0.5rem; font-size: 1.35rem;">Verified International Gigs</h1>
+                <p id="liveClockDisplay" style="color: rgba(255,255,255,0.9); margin-bottom: 0.5rem; font-size: 0.85rem; font-weight: 600;"></p>
+                <p style="color: rgba(255,255,255,0.8); margin-bottom: 1rem;">Matched to your Nigerian creative profile. Get paid in USD/GBP via referral partner links.</p>
+                <div style="display: flex; gap: 0.5rem;">
+                    <button class="btn btn-accent" id="goToProfileBtn" style="flex: 1; font-size: 0.9rem;">
+                        <i class="fa-solid fa-user-pen"></i> Update Profile
+                    </button>
+                    <button class="btn btn-outline" id="refreshGigsBtn" style="color: white; border-color: rgba(255,255,255,0.4); flex: 1; font-size: 0.9rem;">
+                        <i class="fa-solid fa-rotate"></i> Refresh Feed
+                    </button>
+                </div>
+            </div>
+
+            <div id="gigsListContainer">
+                <!-- Injected by JS -->
+            </div>
+        </section>
+
+        <!-- VIEW 2: PROFILE -->
+        <section id="view-profile" class="view">
+            <div class="card">
+                <h2>Freelancer Profile</h2>
+                <p>Keep your profile updated so our algorithm matches you accurately with top international gigs.</p>
+                
+                <form id="profileForm">
+                    <div class="form-group">
+                        <label for="profileName">Full Name / Creator Alias</label>
+                        <input type="text" id="profileName" placeholder="e.g. Chidi Okafor" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="profileEmail">Email Address</label>
+                        <input type="email" id="profileEmail" placeholder="chidi@example.com" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="profilePortfolio">Portfolio Link (Behance, Dribbble, Drive)</label>
+                        <input type="url" id="profilePortfolio" placeholder="https://behance.net/chidi" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Select Your Core Skills (Pick up to 4)</label>
+                        <div class="skills-grid" id="skillsGrid">
+                            <!-- Injected by JS -->
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn">
+                        <i class="fa-solid fa-floppy-disk"></i> Save Profile & Match Gigs
+                    </button>
+                </form>
+            </div>
+        </section>
+
+        <!-- VIEW 3: PREMIUM ALERTS -->
+        <section id="view-premium" class="view">
+            <div class="card" style="text-align: center; padding: 2rem 1.25rem;">
+                <div style="font-size: 3rem; margin-bottom: 1rem;">⚡</div>
+                <h2>VIP Gig Alerts</h2>
+                <p>Get instant WhatsApp & email notifications the moment a high-paying international micro-gig drops, before anyone else sees it.</p>
+                
+                <div style="background: var(--bg); padding: 1rem; border-radius: 0.75rem; margin-bottom: 1.5rem; text-align: left;">
+                    <div style="font-weight: 700; margin-bottom: 0.5rem; color: var(--primary);">What you get:</div>
+                    <ul style="padding-left: 1.25rem; font-size: 0.9rem; color: var(--text-light); display: flex; flex-direction: column; gap: 0.4rem;">
+                        <li>Instant WhatsApp broadcast alerts</li>
+                        <li>Priority matching algorithm rank</li>
+                        <li>Direct access to unlisted high-budget clients</li>
+                    </ul>
+                </div>
+
+                <div id="subscriptionStatusContainer">
+                    <!-- Dynamic status -->
+                </div>
+            </div>
+        </section>
+
+        <!-- VIEW 4: VERIFICATION BADGE -->
+        <section id="view-badge" class="view">
+            <div class="card">
+                <h2>Verified Skill Badge</h2>
+                <p>Stand out to international clients on Fiverr, Upwork & 99designs with our verified Nigerian creative badge.</p>
+
+                <div id="badgeStatusCard" style="background: var(--bg); padding: 1.25rem; border-radius: 0.75rem; margin-bottom: 1.25rem; text-align: center;">
+                    <!-- Dynamic badge status -->
+                </div>
+
+                <div class="form-group">
+                    <label for="badgeSkillSelect">Select Skill to Verify</label>
+                    <select id="badgeSkillSelect">
+                        <option value="UI/UX Design">UI/UX Design</option>
+                        <option value="Video Editing">Video Editing</option>
+                        <option value="Copywriting">Copywriting</option>
+                        <option value="Brand Identity">Brand Identity</option>
+                    </select>
+                </div>
+
+                <button class="btn btn-accent" id="applyBadgeBtn">
+                    <i class="fa-solid fa-certificate"></i> Request Verification (₦2,500)
+                </button>
+            </div>
+        </section>
+    </main>
+
+    <!-- BOTTOM NAVIGATION -->
+    <nav class="bottom-bar">
+        <button class="nav-item active" data-target="view-feed">
+            <i class="fa-solid fa-briefcase"></i>
+            <span>Gigs</span>
+        </button>
+        <button class="nav-item" data-target="view-profile">
+            <i class="fa-solid fa-user"></i>
+            <span>Profile</span>
+        </button>
+        <button class="nav-item" data-target="view-premium">
+            <i class="fa-solid fa-bolt"></i>
+            <span>VIP Alerts</span>
+        </button>
+        <button class="nav-item" data-target="view-badge">
+            <i class="fa-solid fa-shield-check"></i>
+            <span>Badge</span>
+        </button>
+    </nav>
+
+    <!-- MODAL: GIG APPLICATION / REFERRAL -->
+    <div class="modal-overlay" id="gigModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="modalGigTitle" style="font-size: 1.1rem; font-weight: 700;">Apply for Gig</h3>
+                <button class="close-modal" id="closeGigModal"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div id="modalGigBody">
+                <!-- Filled via JS -->
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: PAYMENT SIMULATION -->
+    <div class="modal-overlay" id="payModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="payModalTitle" style="font-size: 1.1rem; font-weight: 700;">Secure Checkout</h3>
+                <button class="close-modal" id="closePayModal"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div id="payModalBody">
+                <p id="payDescription">Complete your payment securely.</p>
+                <div class="form-group">
+                    <label>Simulated Payment Method</label>
+                    <select id="payMethodSelect">
+                        <option value="card">Bank Card / Transfer</option>
+                        <option value="ussd">USSD Code (*737#)</option>
+                    </select>
+                </div>
+                <button class="btn" id="confirmPaymentBtn">Authorize & Pay</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // DOM Elements
+        const themeToggleBtn = document.getElementById('themeToggleBtn');
+        const themeIcon = document.getElementById('themeIcon');
+        const navItems = document.querySelectorAll('.nav-item');
+        const views = document.querySelectorAll('.view');
+        
+        // Profile form
+        const profileForm = document.getElementById('profileForm');
+        const profileName = document.getElementById('profileName');
+        const profileEmail = document.getElementById('profileEmail');
+        const profilePortfolio = document.getElementById('profilePortfolio');
+        const skillsGrid = document.getElementById('skillsGrid');
+        const goToProfileBtn = document.getElementById('goToProfileBtn');
+        const refreshGigsBtn = document.getElementById('refreshGigsBtn');
+
+        // Feed & Gigs
+        const gigsListContainer = document.getElementById('gigsListContainer');
+        const gigModal = document.getElementById('gigModal');
+        const closeGigModal = document.getElementById('closeGigModal');
+        const modalGigTitle = document.getElementById('modalGigTitle');
+        const modalGigBody = document.getElementById('modalGigBody');
+        const liveClockDisplay = document.getElementById('liveClockDisplay');
+
+        // Premium & Badge
+        const subscriptionStatusContainer = document.getElementById('subscriptionStatusContainer');
+        const badgeStatusCard = document.getElementById('badgeStatusCard');
+        const applyBadgeBtn = document.getElementById('applyBadgeBtn');
+        const badgeSkillSelect = document.getElementById('badgeSkillSelect');
+
+        // Payment modal
+        const payModal = document.getElementById('payModal');
+        const closePayModal = document.getElementById('closePayModal');
+        const payModalTitle = document.getElementById('payModalTitle');
+        const payDescription = document.getElementById('payDescription');
+        const confirmPaymentBtn = document.getElementById('confirmPaymentBtn');
+
+        // Available Skills
+        const availableSkills = [
+            'UI/UX Design', 'Graphic Design', 'Video Editing', 
+            'Copywriting', 'Brand Identity', 'Motion Graphics', 
+            'Social Media Management', 'Voiceover'
+        ];
+
+        // Mock Gigs Data pool
+        const sampleGigs = [
+            {
+                id: 1,
+                title: 'SaaS Mobile App UI Redesign in Figma',
+                budget: '$450',
+                platform: 'Upwork',
+                skills: ['UI/UX Design', 'Graphic Design'],
+                verified: true,
+                refLink: 'https://www.upwork.com/nx/search/jobs/?q=UI%2FUX&ref=naijagigmatch',
+                posted: '2 hours ago',
+                desc: 'Looking for an expert UI/UX designer to revamp our fintech mobile application dashboard for global iOS & Android users.'
+            },
+            {
+                id: 2,
+                title: 'YouTube Creator Video Editor for Tech Channel',
+                budget: '$300 / video',
+                platform: 'Fiverr Pro',
+                skills: ['Video Editing', 'Motion Graphics'],
+                verified: true,
+                refLink: 'https://www.fiverr.com/search/gigs?query=video%20editing&ref=naijagigmatch',
+                posted: '4 hours ago',
+                desc: 'Need fast-paced, highly engaging edits with captions and sound effects for a 100k+ subscriber tech YouTube channel.'
+            },
+            {
+                id: 3,
+                title: 'High-Converting Landing Page Copywriter',
+                budget: '$250',
+                platform: '99designs',
+                skills: ['Copywriting'],
+                verified: false,
+                refLink: 'https://99designs.com/jobs?ref=naijagigmatch',
+                posted: '5 hours ago',
+                desc: 'Seeking a sharp copywriter who understands direct response marketing and SaaS product value propositions.'
+            },
+            {
+                id: 4,
+                title: 'Minimalist Tech Startup Brand Identity & Logo',
+                budget: '$400',
+                platform: 'Upwork',
+                skills: ['Brand Identity', 'Graphic Design'],
+                verified: true,
+                refLink: 'https://www.upwork.com/nx/search/jobs/?q=Brand+Identity&ref=naijagigmatch',
+                posted: '1 day ago',
+                desc: 'Complete brand kit needed including vector logo, color palette, typography guidelines, and social media templates.'
+            },
+            {
+                id: 5,
+                title: 'TikTok & Instagram Reels Short Video Editor',
+                budget: '$200 / week',
+                platform: 'Fiverr',
+                skills: ['Video Editing', 'Social Media Management'],
+                verified: false,
+                refLink: 'https://www.fiverr.com/search/gigs?query=reels%20editor&ref=naijagigmatch',
+                posted: '1 day ago',
+                desc: 'Turn 1 long podcast episode into 5 viral short-form clips per week with dynamic animated subtitles.'
+            }
+        ];
+
+        // State Management
+        let appState = {
+            theme: 'light',
+            profile: {
+                name: '',
+                email: '',
+                portfolio: '',
+                skills: ['UI/UX Design', 'Video Editing']
+            },
+            isSubscribed: false,
+            subscriptionExpiry: null,
+            isBadgeVerified: false,
+            verifiedSkill: '',
+            pendingAction: null
+        };
+
+        // Live Clock computation
+        function updateLiveClock() {
+            if (!liveClockDisplay) return;
+            const now = new Date();
+            const options = { weekday: 'short', year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit', second: '2-digit' };
+            liveClockDisplay.innerHTML = `<i class="fa-regular fa-clock"></i> Nigeria Time: ${now.toLocaleDateString('en-US', options)}`;
+        }
+        setInterval(updateLiveClock, 1000);
+        updateLiveClock();
+
+        // Load State from localStorage
+        function loadState() {
+            try {
+                const saved = localStorage.getItem('naija_gig_state');
+                if (saved) {
+                    appState = JSON.parse(saved);
+                }
+            } catch (e) {
+                console.error('Failed to load storage', e);
+            }
+        }
+
+        function saveState() {
+            try {
+                localStorage.setItem('naija_gig_state', JSON.stringify(appState));
+            } catch (e) {
+                console.error('Failed to save storage', e);
+            }
+        }
+
+        // Initialize Theme
+        function initTheme() {
+            if (appState.theme === 'dark') {
+                document.documentElement.setAttribute('data-theme', 'dark');
+                if (themeIcon) themeIcon.className = 'fa-solid fa-sun';
+            } else {
+                document.documentElement.removeAttribute('data-theme');
+                if (themeIcon) themeIcon.className = 'fa-solid fa-moon';
+            }
+        }
+
+        if (themeToggleBtn) {
+            themeToggleBtn.addEventListener('click', () => {
+                appState.theme = appState.theme === 'dark' ? 'light' : 'dark';
+                saveState();
+                initTheme();
+            });
+        }
+
+        // Navigation Switching
+        navItems.forEach(item => {
+            item.addEventListener('click', () => {
+                const targetViewId = item.getAttribute('data-target');
+                
+                navItems.forEach(nav => nav.classList.remove('active'));
+                item.classList.add('active');
+
+                views.forEach(view => {
+                    if (view.id === targetViewId) {
+                        view.classList.add('active');
+                    } else {
+                        view.classList.remove('active');
+                    }
+                });
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            });
+        });
+
+        if (goToProfileBtn) {
+            goToProfileBtn.addEventListener('click', () => {
+                const profileNav = document.querySelector('[data-target="view-profile"]');
+                if (profileNav) profileNav.click();
+            });
+        }
+
+        // Render Skills Checkbox Grid
+        function renderSkillsGrid() {
+            if (!skillsGrid) return;
+            skillsGrid.innerHTML = '';
+            availableSkills.forEach(skill => {
+                const isChecked = appState.profile.skills.includes(skill);
+                const chip = document.createElement('label');
+                chip.className = 'skill-chip';
+                chip.innerHTML = `
+                    <input type="checkbox" value="${skill}" ${isChecked ? 'checked' : ''}>
+                    <span>${skill}</span>
+                `;
+                skillsGrid.appendChild(chip);
+            });
+        }
+
+        // Populate Profile Form inputs
+        function populateProfileForm() {
+            if (profileName) profileName.value = appState.profile.name || '';
+            if (profileEmail) profileEmail.value = appState.profile.email || '';
+            if (profilePortfolio) profilePortfolio.value = appState.profile.portfolio || '';
+            renderSkillsGrid();
+        }
+
+        if (profileForm) {
+            profileForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                const checkedBoxes = skillsGrid.querySelectorAll('input[type="checkbox"]:checked');
+                const selectedSkills = Array.from(checkedBoxes).map(cb => cb.value);
+
+                if (selectedSkills.length === 0) {
+                    alert('Please select at least one skill to receive matching gigs.');
+                    return;
+                }
+
+                appState.profile.name = profileName.value.trim();
+                appState.profile.email = profileEmail.value.trim();
+                appState.profile.portfolio = profilePortfolio.value.trim();
+                appState.profile.skills = selectedSkills;
+
+                saveState();
+                renderGigs();
+
+                alert('Profile saved successfully! Gigs updated to match your skills.');
+                const feedNav = document.querySelector('[data-target="view-feed"]');
+                if (feedNav) feedNav.click();
+            });
+        }
+
+        // Render Gig Feed based on matching algorithm
+        function renderGigs() {
+            if (!gigsListContainer) return;
+            gigsListContainer.innerHTML = '';
+
+            const userSkills = appState.profile.skills || [];
+            const matchedGigs = sampleGigs.filter(gig => 
+                gig.skills.some(skill => userSkills.includes(skill))
+            );
+
+            const displayGigs = matchedGigs.length > 0 ? matchedGigs : sampleGigs;
+
+            if (displayGigs.length === 0) {
+                gigsListContainer.innerHTML = `<div class="card"><p>No gigs found at the moment. Check back soon!</p></div>`;
+                return;
+            }
+
+            displayGigs.forEach(gig => {
+                const isBadgeMatch = appState.isBadgeVerified && gig.skills.includes(appState.verifiedSkill);
+                const card = document.createElement('div');
+                card.className = 'gig-card';
+                card.innerHTML = `
+                    <div class="gig-header">
+                        <div class="gig-title">${gig.title}</div>
+                        <div class="gig-budget">${gig.budget}</div>
+                    </div>
+                    <div class="gig-meta">
+                        <span class="badge badge-platform">${gig.platform}</span>
+                        <span><i class="fa-regular fa-clock"></i> ${gig.posted}</span>
+                        ${isBadgeMatch ? '<span class="badge badge-verified"><i class="fa-solid fa-check"></i> Badge Boosted</span>' : ''}
+                    </div>
+                    <p style="margin-bottom: 0.75rem; font-size: 0.9rem;">${gig.desc}</p>
+                    <div style="display: flex; gap: 0.5rem; align-items: center;">
+                        <button class="btn apply-gig-btn" data-id="${gig.id}" style="padding: 0.6rem; font-size: 0.9rem;">
+                            <i class="fa-solid fa-arrow-up-right-from-square"></i> Apply via Partner Link
+                        </button>
+                    </div>
+                `;
+                gigsListContainer.appendChild(card);
+            });
+
+            document.querySelectorAll('.apply-gig-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const gigId = parseInt(btn.getAttribute('data-id'));
+                    const gig = sampleGigs.find(g => g.id === gigId);
+                    if (gig) openGigModal(gig);
+                });
+            });
+        }
+
+        if (refreshGigsBtn) {
+            refreshGigsBtn.addEventListener('click', () => {
+                renderGigs();
+                alert('Gig feed refreshed with latest international listings!');
+            });
+        }
+
+        // Gig Modal handler
+        function openGigModal(gig) {
+            if (!gigModal) return;
+            modalGigTitle.textContent = gig.title;
+            modalGigBody.innerHTML = `
+                <div class="alert alert-success">
+                    <i class="fa-solid fa-circle-check"></i>
+                    <span>Matched with your skills! Budget: <strong>${gig.budget}</strong></span>
+                </div>
+                <p>You are about to be redirected to our verified partner platform (${gig.platform}) to submit your proposal. NaijaGigMatch earns a referral commission when you secure this gig.</p>
+                <div style="background: var(--bg); padding: 1rem; border-radius: 0.75rem; margin-bottom: 1rem; font-size: 0.9rem;">
+                    <strong>Tip for Nigerian Freelancers:</strong> Ensure your portfolio link is updated and include a brief, punchy intro message.
+                </div>
+                <a href="${gig.refLink}" target="_blank" rel="noopener noreferrer" class="btn btn-accent" id="proceedRefBtn" style="text-decoration: none; text-align: center; display: block;">
+                    Open ${gig.platform} Application <i class="fa-solid fa-external-link"></i>
+                </a>
+            `;
+            gigModal.classList.add('active');
+        }
+
+        if (closeGigModal) {
+            closeGigModal.addEventListener('click', () => gigModal.classList.remove('active'));
+        }
+
+        // Render Premium / VIP Subscription UI
+        function renderSubscriptionUI() {
+            if (!subscriptionStatusContainer) return;
+            
+            if (appState.isSubscribed) {
+                const expiryDate = new Date(appState.subscriptionExpiry).toLocaleDateString();
+                subscriptionStatusContainer.innerHTML = `
+                    <div class="alert alert-success" style="justify-content: center; margin-bottom: 1rem;">
+                        <i class="fa-solid fa-crown"></i> VIP Membership Active until ${expiryDate}
+                    </div>
+                    <p style="font-size: 0.9rem;">You are receiving instant WhatsApp alert pushes for high-ticket gigs.</p>
+                `;
+            } else {
+                subscriptionStatusContainer.innerHTML = `
+                    <div style="font-size: 1.5rem; font-weight: 800; color: var(--primary); margin-bottom: 1rem;">₦1,500 <span style="font-size: 0.85rem; font-weight: normal; color: var(--text-light);">/ month</span></div>
+                    <button class="btn" id="subscribeBtn">
+                        <i class="fa-solid fa-bolt"></i> Upgrade to VIP Alerts
+                    </button>
+                `;
+                const subBtn = document.getElementById('subscribeBtn');
+                if (subBtn) {
+                    subBtn.addEventListener('click', () => {
+                        appState.pendingAction = 'subscription';
+                        openPayModal('VIP Gig Alerts Subscription', 'Monthly VIP subscription for instant gig alerts.', '1500');
+                    });
+                }
+            }
+        }
+
+        // Render Badge UI
+        function renderBadgeUI() {
+            if (!badgeStatusCard) return;
+
+            if (appState.isBadgeVerified) {
+                badgeStatusCard.innerHTML = `
+                    <div style="color: var(--success); font-size: 1.1rem; font-weight: 700; margin-bottom: 0.25rem;">
+                        <i class="fa-solid fa-shield-check"></i> Verified Creative Badge Active
+                    </div>
+                    <p style="margin: 0; font-size: 0.9rem;">Verified Skill: <strong>${appState.verifiedSkill}</strong></p>
+                `;
+                if (applyBadgeBtn) applyBadgeBtn.style.display = 'none';
+                if (badgeSkillSelect) badgeSkillSelect.style.display = 'none';
+            } else {
+                badgeStatusCard.innerHTML = `
+                    <div style="font-weight: 700; margin-bottom: 0.25rem;">No Active Verification Badge</div>
+                    <p style="margin: 0; font-size: 0.9rem;">Get tested and certified to earn client trust instantly.</p>
+                `;
+                if (applyBadgeBtn) applyBadgeBtn.style.display = 'block';
+                if (badgeSkillSelect) badgeSkillSelect.style.display = 'block';
+            }
+        }
+
+        if (applyBadgeBtn) {
+            applyBadgeBtn.addEventListener('click', () => {
+                const selectedSkill = badgeSkillSelect.value;
+                appState.pendingAction = { type: 'badge', skill: selectedSkill };
+                openPayModal('Verified Skill Badge', `Skill Verification Test & Badge for ${selectedSkill}`, '2500');
+            });
+        }
+
+        // Payment Simulation Modal
+        function openPayModal(title, desc, amount) {
+            if (!payModal) return;
+            payModalTitle.textContent = title;
+            payDescription.textContent = `${desc} Total: ₦${parseInt(amount).toLocaleString()}`;
+            payModal.classList.add('active');
+        }
+
+        if (closePayModal) {
+            closePayModal.addEventListener('click', () => payModal.classList.remove('active'));
+        }
+
+        if (confirmPaymentBtn) {
+            confirmPaymentBtn.addEventListener('click', () => {
+                const methodSelect = document.getElementById('payMethodSelect');
+                const method = methodSelect ? methodSelect.value : 'card';
+                
+                if (appState.pendingAction === 'subscription') {
+                    appState.isSubscribed = true;
+                    const expiry = new Date();
+                    expiry.setDate(expiry.getDate() + 30);
+                    appState.subscriptionExpiry = expiry.toISOString();
+                    alert(`Payment of ₦1,500 via ${method.toUpperCase()} confirmed successfully! VIP Alerts activated.`);
+                } else if (appState.pendingAction && appState.pendingAction.type === 'badge') {
+                    appState.isBadgeVerified = true;
+                    appState.verifiedSkill = appState.pendingAction.skill;
+                    alert(`Verification fee of ₦2,500 confirmed via ${method.toUpperCase()}! Your ${appState.verifiedSkill} badge is now active.`);
+                }
+
+                appState.pendingAction = null;
+                saveState();
+                payModal.classList.remove('active');
+                renderSubscriptionUI();
+                renderBadgeUI();
+                renderGigs();
+            });
+        }
+
+        // Initial Load execution
+        loadState();
+        initTheme();
+        populateProfileForm();
+        renderGigs();
+        renderSubscriptionUI();
+        renderBadgeUI();
+    </script>
+</body>
+</html>
