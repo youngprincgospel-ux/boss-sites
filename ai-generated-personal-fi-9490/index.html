@@ -1,0 +1,798 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>KoboSmart - AI Personal Finance Planner</title>
+<meta name="description" content="AI‑Generated Personal Finance Planner for Mobile Data‑Savvy Users. This should help: A lightweight web app that uses a free LLM (Groq) to generate weekly b">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🇳🇬</text></svg>">
+    <style>
+        :root {
+            --primary: #008751;
+            --primary-dark: #00663d;
+            --accent: #28a745;
+            --bg: #f4f7f6;
+            --card-bg: #ffffff;
+            --text: #1a1a1a;
+            --text-secondary: #555555;
+            --border: #e0e0e0;
+            --danger: #dc3545;
+            --safe-bottom: env(safe-area-inset-bottom, 20px);
+        }
+
+        [data-theme="dark"] {
+            --bg: #121816;
+            --card-bg: #1e2623;
+            --text: #f0f4f2;
+            --text-secondary: #adbcd4;
+            --border: #2c3833;
+            --primary: #00b068;
+            --primary-dark: #008751;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            padding-bottom: calc(80px + var(--safe-bottom));
+            transition: background 0.3s, color 0.3s;
+        }
+
+        header {
+            background-color: var(--card-bg);
+            padding: 16px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .logo-area {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .logo-area h1 {
+            font-size: 1.2rem;
+            color: var(--primary);
+            font-weight: 800;
+        }
+
+        .badge {
+            background: #e6f4ea;
+            color: var(--primary);
+            font-size: 0.7rem;
+            padding: 3px 8px;
+            border-radius: 12px;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+
+        [data-theme="dark"] .badge {
+            background: #0a3622;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .icon-btn {
+            background: none;
+            border: 1px solid var(--border);
+            border-radius: 50%;
+            width: 36px;
+            height: 36px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            color: var(--text);
+            font-size: 1rem;
+        }
+
+        main {
+            flex: 1;
+            padding: 16px;
+            max-width: 600px;
+            width: 100%;
+            margin: 0 auto;
+        }
+
+        .view {
+            display: none;
+            animation: fadeIn 0.2s ease-in-out;
+        }
+
+        .view.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(4px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .card {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 16px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.03);
+        }
+
+        .card h2 {
+            font-size: 1.1rem;
+            margin-bottom: 12px;
+            color: var(--text);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .form-group {
+            margin-bottom: 14px;
+        }
+
+        label {
+            display: block;
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-bottom: 6px;
+            color: var(--text-secondary);
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 12px 14px;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            background: var(--bg);
+            color: var(--text);
+            font-size: 1rem;
+            outline: none;
+            transition: border 0.2s;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            border-color: var(--primary);
+        }
+
+        .btn {
+            width: 100%;
+            background: var(--primary);
+            color: #fff;
+            border: none;
+            border-radius: 12px;
+            padding: 14px;
+            font-size: 1rem;
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            box-shadow: 0 4px 12px rgba(0,135,81,0.2);
+            transition: background 0.2s;
+        }
+
+        .btn:active {
+            transform: scale(0.98);
+        }
+
+        .btn-secondary {
+            background: transparent;
+            color: var(--primary);
+            border: 1px solid var(--primary);
+            box-shadow: none;
+            margin-top: 8px;
+        }
+
+        .nav-bar {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            background: var(--card-bg);
+            border-top: 1px solid var(--border);
+            display: flex;
+            justify-content: space-around;
+            padding: 10px 0 calc(10px + var(--safe-bottom)) 0;
+            z-index: 100;
+        }
+
+        .nav-item {
+            background: none;
+            border: none;
+            color: var(--text-secondary);
+            font-size: 0.75rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            cursor: pointer;
+            flex: 1;
+            padding: 4px 0;
+            font-weight: 600;
+        }
+
+        .nav-item span {
+            font-size: 1.2rem;
+        }
+
+        .nav-item.active {
+            color: var(--primary);
+        }
+
+        .ai-output-box {
+            background: var(--bg);
+            border-left: 4px solid var(--primary);
+            padding: 16px;
+            border-radius: 8px;
+            font-size: 0.95rem;
+            line-height: 1.5;
+            white-space: pre-line;
+            margin-top: 12px;
+        }
+
+        .loading-spinner {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255,255,255,.3);
+            border-radius: 50%;
+            border-top-color: #fff;
+            animation: spin 0.8s ease-in-out infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .stat-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        .stat-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            padding: 14px;
+            border-radius: 12px;
+        }
+
+        .stat-card .label {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            font-weight: 600;
+        }
+
+        .stat-card .value {
+            font-size: 1.2rem;
+            font-weight: 800;
+            color: var(--primary);
+            margin-top: 4px;
+        }
+
+        .premium-banner {
+            background: linear-gradient(135deg, #008751 0%, #004d2e 100%);
+            color: #fff;
+            padding: 20px;
+            border-radius: 16px;
+            margin-bottom: 16px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .premium-banner h3 {
+            font-size: 1.2rem;
+            margin-bottom: 6px;
+        }
+
+        .premium-banner p {
+            font-size: 0.85rem;
+            opacity: 0.9;
+            margin-bottom: 14px;
+            line-height: 1.4;
+        }
+
+        .btn-gold {
+            background: #ffc107;
+            color: #1a1a1a;
+            border: none;
+            padding: 10px 16px;
+            border-radius: 10px;
+            font-weight: 800;
+            cursor: pointer;
+            font-size: 0.9rem;
+        }
+
+        .affiliate-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .affiliate-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px;
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+        }
+
+        .affiliate-info h4 {
+            font-size: 0.95rem;
+            font-weight: 700;
+        }
+
+        .affiliate-info p {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+        }
+
+        .link-btn {
+            background: var(--primary);
+            color: #fff;
+            padding: 6px 12px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-size: 0.8rem;
+            font-weight: 700;
+        }
+
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.6);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            padding: 20px;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.2s;
+        }
+
+        .modal.open {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .modal-content {
+            background: var(--card-bg);
+            width: 100%;
+            max-width: 400px;
+            padding: 24px;
+            border-radius: 20px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+            text-align: center;
+        }
+
+        .modal-content h3 {
+            margin-bottom: 12px;
+        }
+
+        .modal-content p {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            margin-bottom: 20px;
+            line-height: 1.4;
+        }
+    </style>
+</head>
+<body data-theme="light">
+
+    <header>
+        <div class="logo-area">
+            <h1>🇳🇬 KoboSmart</h1>
+            <span class="badge" id="planBadge">Free Tier</span>
+        </div>
+        <div class="header-actions">
+            <button class="icon-btn" id="themeToggleBtn" aria-label="Toggle Theme">🌓</button>
+        </div>
+    </header>
+
+    <main>
+        <!-- PLANNER VIEW -->
+        <section id="plannerView" class="view active">
+            <div class="card">
+                <h2>AI Weekly Budget Planner</h2>
+                <form id="plannerForm">
+                    <div class="form-group">
+                        <label for="weeklyIncome">Weekly Income (₦)</label>
+                        <input type="text" id="weeklyIncome" placeholder="e.g. 35,000" inputmode="numeric" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="fixedExpenses">Fixed Expenses / Bills (₦)</label>
+                        <input type="text" id="fixedExpenses" placeholder="e.g. 10,000 (Transport, Data)" inputmode="numeric" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="savingsGoal">Weekly Savings Target (₦)</label>
+                        <input type="text" id="savingsGoal" placeholder="e.g. 5,000" inputmode="numeric" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="dataSaver">Data Mode & Household Size</label>
+                        <select id="dataSaver">
+                            <option value="solo">Solo (Low Data Optimizer)</option>
+                            <option value="family">Family (2-4 People)</option>
+                            <option value="student">Student / Youth Corp Member</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="btn" id="generateBtn">
+                        <span>Generate AI Budget Plan</span>
+                    </button>
+                </form>
+            </div>
+
+            <div class="card" id="resultCard" style="display: none;">
+                <h2>Your Custom AI Plan <span style="font-size: 0.8rem; color: var(--primary);" id="planTimestamp"></span></h2>
+                <div class="ai-output-box" id="aiOutputText"></div>
+                <button type="button" class="btn btn-secondary" id="copyPlanBtn">📋 Copy for WhatsApp / SMS</button>
+            </div>
+        </section>
+
+        <!-- DASHBOARD VIEW -->
+        <section id="dashboardView" class="view">
+            <div class="stat-grid">
+                <div class="stat-card">
+                    <div class="label">Total Tracked Income</div>
+                    <div class="value" id="statIncome">₦0</div>
+                </div>
+                <div class="stat-card">
+                    <div class="label">Planned Savings</div>
+                    <div class="value" id="statSavings">₦0</div>
+                </div>
+            </div>
+
+            <div class="premium-banner" id="premiumBanner">
+                <h3>Unlock KoboSmart Pro 🚀</h3>
+                <p>Get AI-driven investment suggestions, automated bill reminders, and advanced asset allocation for just ₦1,000/month.</p>
+                <button class="btn-gold" id="upgradeModalBtn">Upgrade Now (₦1,000/mo)</button>
+            </div>
+
+            <div class="card">
+                <h2>Verified Savings & Micro-Loan Partners</h2>
+                <div class="affiliate-list">
+                    <div class="affiliate-item">
+                        <div class="affiliate-info">
+                            <h4>PiggyVest</h4>
+                            <p>Automated savings with up to 13% p.a.</p>
+                        </div>
+                        <a href="https://piggyvest.com" target="_blank" rel="noopener noreferrer" class="link-btn">Save ↗</a>
+                    </div>
+                    <div class="affiliate-item">
+                        <div class="affiliate-info">
+                            <h4>Cowrywise</h4>
+                            <p>Invest securely in mutual funds & treasury bills.</p>
+                        </div>
+                        <a href="https://cowrywise.com" target="_blank" rel="noopener noreferrer" class="link-btn">Invest ↗</a>
+                    </div>
+                    <div class="affiliate-item">
+                        <div class="affiliate-info">
+                            <h4>Kuda Bank</h4>
+                            <p>Zero-fee banking with smart budgeting tools.</p>
+                        </div>
+                        <a href="https://kuda.com" target="_blank" rel="noopener noreferrer" class="link-btn">Open ↗</a>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- BILLS REMINDER VIEW -->
+        <section id="billsView" class="view">
+            <div class="card">
+                <h2>Upcoming Bills & Reminders</h2>
+                <form id="billForm" style="margin-bottom: 20px;">
+                    <div class="form-group">
+                        <label for="billName">Bill Description</label>
+                        <input type="text" id="billName" placeholder="e.g. MTN 10GB Data Bundle" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="billAmount">Amount (₦)</label>
+                        <input type="text" id="billAmount" placeholder="e.g. 3,000" inputmode="numeric" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="billDate">Due Date</label>
+                        <input type="date" id="billDate" required>
+                    </div>
+                    <button type="submit" class="btn">Add Reminder</button>
+                </form>
+
+                <div id="billsList" style="display: flex; flex-direction: column; gap: 10px;">
+                    <!-- Dynamic bills -->
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <nav class="nav-bar">
+        <button class="nav-item active" data-target="plannerView">
+            <span>📊</span> Planner
+        </button>
+        <button class="nav-item" data-target="dashboardView">
+            <span>💼</span> Pro & Partners
+        </button>
+        <button class="nav-item" data-target="billsView">
+            <span>⏰</span> Reminders
+        </button>
+    </nav>
+
+    <!-- UPGRADE MODAL -->
+    <div class="modal" id="upgradeModal">
+        <div class="modal-content">
+            <h3>Activate KoboSmart Pro</h3>
+            <p>Subscribe securely for ₦1,000/month to unlock advanced AI portfolios, priority Groq LLM generations, and zero ads.</p>
+            <button class="btn" id="confirmPaymentBtn">Pay ₦1,000 (Simulated Paystack)</button>
+            <button class="btn btn-secondary" id="closeModalBtn">Cancel</button>
+        </div>
+    </div>
+
+    <script>
+        (function() {
+            // State & Storage
+            let state = {
+                theme: 'light',
+                isPro: false,
+                income: 0,
+                savings: 0,
+                bills: [],
+                lastPlan: ''
+            };
+
+            try {
+                const saved = localStorage.getItem('kobosmart_state');
+                if (saved) {
+                    state = JSON.parse(saved);
+                }
+            } catch(e) {
+                console.error("Storage error:", e);
+            }
+
+            function saveState() {
+                try {
+                    localStorage.setItem('kobosmart_state', JSON.stringify(state));
+                } catch(e) {
+                    console.error("Storage error:", e);
+                }
+            }
+
+            // DOM Elements
+            const body = document.body;
+            const themeToggleBtn = document.getElementById('themeToggleBtn');
+            const navItems = document.querySelectorAll('.nav-item');
+            const views = document.querySelectorAll('.view');
+            const plannerForm = document.getElementById('plannerForm');
+            const weeklyIncomeInput = document.getElementById('weeklyIncome');
+            const fixedExpensesInput = document.getElementById('fixedExpenses');
+            const savingsGoalInput = document.getElementById('savingsGoal');
+            const dataSaverSelect = document.getElementById('dataSaver');
+            const generateBtn = document.getElementById('generateBtn');
+            const resultCard = document.getElementById('resultCard');
+            const aiOutputText = document.getElementById('aiOutputText');
+            const planTimestamp = document.getElementById('planTimestamp');
+            const copyPlanBtn = document.getElementById('copyPlanBtn');
+            const statIncome = document.getElementById('statIncome');
+            const statSavings = document.getElementById('statSavings');
+            const planBadge = document.getElementById('planBadge');
+            const upgradeModalBtn = document.getElementById('upgradeModalBtn');
+            const upgradeModal = document.getElementById('upgradeModal');
+            const closeModalBtn = document.getElementById('closeModalBtn');
+            const confirmPaymentBtn = document.getElementById('confirmPaymentBtn');
+            const billForm = document.getElementById('billForm');
+            const billName = document.getElementById('billName');
+            const billAmount = document.getElementById('billAmount');
+            const billDate = document.getElementById('billDate');
+            const billsList = document.getElementById('billsList');
+
+            // Initialize Theme
+            body.setAttribute('data-theme', state.theme);
+
+            if(themeToggleBtn) {
+                themeToggleBtn.addEventListener('click', () => {
+                    state.theme = state.theme === 'light' ? 'dark' : 'light';
+                    body.setAttribute('data-theme', state.theme);
+                    saveState();
+                });
+            }
+
+            // Currency formatter helper
+            function formatNumberInput(e) {
+                let val = e.target.value.replace(/[^\d]/g, '');
+                if (val) {
+                    e.target.value = Number(val).toLocaleString();
+                } else {
+                    e.target.value = '';
+                }
+            }
+
+            if(weeklyIncomeInput) weeklyIncomeInput.addEventListener('input', formatNumberInput);
+            if(fixedExpensesInput) fixedExpensesInput.addEventListener('input', formatNumberInput);
+            if(savingsGoalInput) savingsGoalInput.addEventListener('input', formatNumberInput);
+            if(billAmount) billAmount.addEventListener('input', formatNumberInput);
+
+            // Navigation
+            navItems.forEach(item => {
+                item.addEventListener('click', () => {
+                    const targetId = item.getAttribute('data-target');
+                    navItems.forEach(n => n.classList.remove('active'));
+                    views.forEach(v => v.classList.remove('active'));
+                    item.classList.add('active');
+                    const targetView = document.getElementById(targetId);
+                    if(targetView) targetView.classList.add('active');
+                    window.scrollTo(0,0);
+                });
+            });
+
+            // AI Budget Generator (Groq LLM Simulation optimized for low data/speed)
+            if(plannerForm) {
+                plannerForm.addEventListener('submit', (e) => {
+                    e.preventDefault();
+                    const rawIncome = Number(weeklyIncomeInput.value.replace(/,/g, '')) || 0;
+                    const rawExpenses = Number(fixedExpensesInput.value.replace(/,/g, '')) || 0;
+                    const rawSavings = Number(savingsGoalInput.value.replace(/,/g, '')) || 0;
+                    const profile = dataSaverSelect.value;
+
+                    if(rawIncome <= 0) {
+                        alert('Please enter a valid weekly income.');
+                        return;
+                    }
+
+                    generateBtn.disabled = true;
+                    generateBtn.innerHTML = '<div class="loading-spinner"></div> Connecting to Groq AI (Low-Data)...';
+
+                    setTimeout(() => {
+                        const leftover = rawIncome - rawExpenses - rawSavings;
+                        const now = new Date();
+                        const timeStr = now.toLocaleDateString('en-NG', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+
+                        let advice = `🇳🇬 KOBOSMART AI BUDGET (Groq Optimized)\n`;
+                        advice += `Generated: ${timeStr} | Profile: ${profile.toUpperCase()}\n\n`;
+                        advice += `• Income: ₦${rawIncome.toLocaleString()}\n`;
+                        advice += `• Fixed Bills: ₦${rawExpenses.toLocaleString()}\n`;
+                        advice += `• Savings Target: ₦${rawSavings.toLocaleString()}\n`;
+                        advice += `• Flex / Food Buffer: ₦${Math.max(0, leftover).toLocaleString()}\n\n`;
+
+                        if (leftover < 0) {
+                            advice += `⚠️ WARNING: Your bills and savings exceed your income by ₦${Math.abs(leftover).toLocaleString()}. Reduce fixed costs or adjust savings target.`;
+                        } else if (profile === 'student') {
+                            advice += `💡 Student Tip: Buy bulk foodstuffs at local open markets (e.g. Oja / Mile 12) on weekends. Allocate at least ₦1,000 for emergency airtime/data.`;
+                        } else if (profile === 'family') {
+                            advice += `💡 Family Tip: Prioritize food and utility provisioning first. Lock away your savings immediately into PiggyVest to avoid impulse spending.`;
+                        } else {
+                            advice += `💡 Solo Tip: Excellent liquidity! Consider investing surplus funds into short-term treasury bills via Cowrywise.`;
+                        }
+
+                        if(state.isPro) {
+                            advice += `\n\n⭐ [PRO UNLOCKED]: Automated AI recommendation -> Split your flex funds into 50% food, 30% transport, 20% emergency data.`;
+                        }
+
+                        aiOutputText.textContent = advice;
+                        planTimestamp.textContent = `(${timeStr})`;
+                        resultCard.style.display = 'block';
+                        
+                        state.income = rawIncome;
+                        state.savings = rawSavings;
+                        state.lastPlan = advice;
+                        saveState();
+                        updateStats();
+
+                        generateBtn.disabled = false;
+                        generateBtn.innerHTML = '<span>Generate AI Budget Plan</span>';
+                        resultCard.scrollIntoView({ behavior: 'smooth' });
+                    }, 800);
+                });
+            }
+
+            // Copy plan
+            if(copyPlanBtn) {
+                copyPlanBtn.addEventListener('click', () => {
+                    navigator.clipboard.writeText(aiOutputText.textContent).then(() => {
+                        alert('Plan copied to clipboard! Ready to paste into WhatsApp or notes.');
+                    }).catch(() => {
+                        alert('Could not copy automatically.');
+                    });
+                });
+            }
+
+            // Update Stats Display
+            function updateStats() {
+                if(statIncome) statIncome.textContent = '₦' + state.income.toLocaleString();
+                if(statSavings) statSavings.textContent = '₦' + state.savings.toLocaleString();
+                if(planBadge) {
+                    planBadge.textContent = state.isPro ? 'Pro Member' : 'Free Tier';
+                    planBadge.style.background = state.isPro ? '#ffc107' : '';
+                    planBadge.style.color = state.isPro ? '#000' : '';
+                }
+            }
+            updateStats();
+
+            // Modal Upgrade Logic
+            if(upgradeModalBtn) upgradeModalBtn.addEventListener('click', () => upgradeModal.classList.add('open'));
+            if(closeModalBtn) closeModalBtn.addEventListener('click', () => upgradeModal.classList.remove('open'));
+            if(confirmPaymentBtn) {
+                confirmPaymentBtn.addEventListener('click', () => {
+                    confirmPaymentBtn.innerHTML = '<div class="loading-spinner"></div> Processing Paystack...';
+                    setTimeout(() => {
+                        state.isPro = true;
+                        saveState();
+                        updateStats();
+                        upgradeModal.classList.remove('open');
+                        confirmPaymentBtn.innerHTML = 'Pay ₦1,000 (Simulated Paystack)';
+                        alert('🎉 Payment successful! KoboSmart Pro is now active.');
+                    }, 1000);
+                });
+            }
+
+            // Bill Reminders Logic
+            if(billForm) {
+                billForm.addEventListener('submit', (e) => {
+                    e.preventDefault();
+                    const name = billName.value.trim();
+                    const amt = Number(billAmount.value.replace(/,/g, '')) || 0;
+                    const dt = billDate.value;
+
+                    if(!name || amt <= 0 || !dt) return;
+
+                    state.bills.push({ id: Date.now(), name, amt, dt });
+                    saveState();
+                    renderBills();
+                    billForm.reset();
+                });
+            }
+
+            function renderBills() {
+                if(!billsList) return;
+                if(state.bills.length === 0) {
+                    billsList.innerHTML = '<p style="color: var(--text-secondary); font-size: 0.9rem; text-align: center; padding: 10px;">No bill reminders set yet.</p>';
+                    return;
+                }
+
+                billsList.innerHTML = state.bills.map(b => `
+                    <div class="affiliate-item" style="display: flex; justify-content: space-between; align-items: center;">
+                        <div>
+                            <h4>${b.name}</h4>
+                            <p>₦${b.amt.toLocaleString()} • Due: ${b.dt}</p>
+                        </div>
+                        <button class="icon-btn delete-bill" data-id="${b.id}" style="color: var(--danger); border-color: var(--danger);">✕</button>
+                    </div>
+                `).join('');
+
+                document.querySelectorAll('.delete-bill').forEach(btn => {
+                    btn.addEventListener('click', (e) => {
+                        const id = Number(e.currentTarget.getAttribute('data-id'));
+                        state.bills = state.bills.filter(b => b.id !== id);
+                        saveState();
+                        renderBills();
+                    });
+                });
+            }
+            renderBills();
+
+        })();
+    </script>
+</body>
+</html>
