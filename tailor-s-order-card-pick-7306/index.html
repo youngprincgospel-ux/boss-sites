@@ -1,0 +1,957 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>TailorTrack - Order Card & Pickup Reminder</title>
+<meta name="description" content="Tailor's Order Card & Pickup Reminder — a low-data web page where a tailor or fashion designer logs each job: client name and phone, measurements, style">
+<link rel="icon" href="👗">
+<style>
+:root {
+  --primary: #9333ea;
+  --primary-dark: #7e22ce;
+  --primary-light: #f3e8ff;
+  --accent: #10b981;
+  --danger: #ef4444;
+  --warning: #f59e0b;
+  --bg: #f8fafc;
+  --card-bg: #ffffff;
+  --text: #0f172a;
+  --text-muted: #64748b;
+  --border: #e2e8f0;
+  --safe-bottom: env(safe-area-inset-bottom, 16px);
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  background-color: var(--bg);
+  color: var(--text);
+  line-height: 1.5;
+  padding-bottom: calc(80px + var(--safe-bottom));
+}
+
+header {
+  background: var(--card-bg);
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.brand-icon {
+  font-size: 24px;
+  background: var(--primary-light);
+  width: 40px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 12px;
+}
+
+.brand h1 {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.brand p {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.badge-pro {
+  background: linear-gradient(135deg, #fbbf24, #f59e0b);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 20px;
+  cursor: pointer;
+  border: none;
+  box-shadow: 0 2px 4px rgba(245, 158, 11, 0.3);
+}
+
+.container {
+  max-width: 600px;
+  margin: 0 auto;
+  padding: 16px;
+}
+
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin-bottom: 20px;
+}
+
+.stat-card {
+  background: var(--card-bg);
+  padding: 12px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  text-align: center;
+}
+
+.stat-card h3 {
+  font-size: 11px;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.stat-card p {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--text);
+  margin-top: 4px;
+}
+
+.card {
+  background: var(--card-bg);
+  border-radius: 16px;
+  border: 1px solid var(--border);
+  padding: 20px;
+  margin-bottom: 20px;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.02);
+}
+
+.card-title {
+  font-size: 16px;
+  font-weight: 600;
+  margin-bottom: 16px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.form-group {
+  margin-bottom: 14px;
+}
+
+.form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+label {
+  display: block;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-muted);
+  margin-bottom: 6px;
+}
+
+input, select, textarea {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  font-size: 15px;
+  background: #fff;
+  color: var(--text);
+  outline: none;
+  transition: border-color 0.2s;
+}
+
+input:focus, select:focus, textarea:focus {
+  border-color: var(--primary);
+}
+
+.measurements-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  background: var(--bg);
+  padding: 12px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  margin-bottom: 14px;
+}
+
+.measurement-item label {
+  font-size: 11px;
+  margin-bottom: 2px;
+}
+
+.measurement-item input {
+  padding: 8px;
+  font-size: 14px;
+  text-align: center;
+}
+
+.btn {
+  background: var(--primary);
+  color: white;
+  border: none;
+  padding: 14px 20px;
+  border-radius: 12px;
+  font-size: 15px;
+  font-weight: 600;
+  width: 100%;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  transition: background 0.2s;
+}
+
+.btn:active {
+  transform: scale(0.98);
+}
+
+.btn-secondary {
+  background: var(--primary-light);
+  color: var(--primary-dark);
+}
+
+.btn-outline {
+  background: transparent;
+  border: 1px solid var(--border);
+  color: var(--text);
+}
+
+.orders-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 14px;
+}
+
+.search-box {
+  margin-bottom: 14px;
+}
+
+.order-card {
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 16px;
+  margin-bottom: 12px;
+  position: relative;
+  transition: transform 0.2s;
+}
+
+.order-card.urgent {
+  border-left: 4px solid var(--danger);
+}
+
+.order-card.ready {
+  border-left: 4px solid var(--accent);
+}
+
+.order-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 8px;
+}
+
+.client-name {
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.client-phone {
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.status-badge {
+  font-size: 11px;
+  padding: 4px 8px;
+  border-radius: 6px;
+  font-weight: 600;
+  text-transform: uppercase;
+}
+
+.status-pending { background: #fef3c7; color: #d97706; }
+.status-ready { background: #d1fae5; color: #065f46; }
+.status-delivered { background: #e2e8f0; color: #475569; }
+
+.order-details {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  font-size: 13px;
+  margin: 12px 0;
+  padding: 10px;
+  background: var(--bg);
+  border-radius: 8px;
+}
+
+.order-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.order-actions button {
+  flex: 1;
+  padding: 8px;
+  font-size: 13px;
+  border-radius: 8px;
+}
+
+.modal-overlay {
+  position: fixed;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: rgba(0,0,0,0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 100;
+  padding: 20px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s;
+}
+
+.modal-overlay.active {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.modal-content {
+  background: #fff;
+  width: 100%;
+  max-width: 450px;
+  border-radius: 20px;
+  padding: 24px;
+  max-height: 90vh;
+  overflow-y: auto;
+  position: relative;
+}
+
+.close-modal {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  background: var(--bg);
+  border: none;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  font-size: 16px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.receipt-card {
+  background: #fff;
+  border: 2px dashed var(--primary);
+  border-radius: 12px;
+  padding: 16px;
+  margin: 14px 0;
+  font-family: monospace;
+  font-size: 13px;
+}
+
+.receipt-header {
+  text-align: center;
+  border-bottom: 1px dashed var(--border);
+  padding-bottom: 8px;
+  margin-bottom: 8px;
+}
+
+.affiliate-banner {
+  background: linear-gradient(135deg, #f0fdf4, #dcfce7);
+  border: 1px solid #bbf7d0;
+  border-radius: 12px;
+  padding: 14px;
+  margin-top: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.affiliate-info h4 {
+  font-size: 13px;
+  color: #166534;
+  font-weight: 700;
+}
+
+.affiliate-info p {
+  font-size: 12px;
+  color: #15803d;
+}
+
+.affiliate-btn {
+  background: #15803d;
+  color: white;
+  border: none;
+  padding: 6px 12px;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.fixed-bottom-bar {
+  position: fixed;
+  bottom: 0; left: 0; right: 0;
+  background: #fff;
+  border-top: 1px solid var(--border);
+  padding: 12px 20px;
+  padding-bottom: calc(12px + var(--safe-bottom));
+  display: flex;
+  gap: 10px;
+  z-index: 10;
+}
+
+.empty-state {
+  text-align: center;
+  padding: 30px;
+  color: var(--text-muted);
+  font-size: 14px;
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <div class="brand-icon">👗</div>
+    <div>
+      <h1>TailorTrack</h1>
+      <p id="shopNameDisplay">My Fashion House</p>
+    </div>
+  </div>
+  <button class="badge-pro" id="proBtn">✨ Unlock Pro</button>
+</header>
+
+<div class="container">
+  
+  <div class="stats-grid">
+    <div class="stat-card">
+      <h3>Active Jobs</h3>
+      <p id="activeCount">0</p>
+    </div>
+    <div class="stat-card">
+      <h3>Balance Owed</h3>
+      <p id="balanceTotal">₦0</p>
+    </div>
+    <div class="stat-card">
+      <h3>Due This Week</h3>
+      <p id="dueWeekCount">0</p>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">
+      <span>➕ Record New Job</span>
+      <span id="limitNotice" style="font-size: 11px; color: var(--warning);">Free limit: 0/5</span>
+    </div>
+    
+    <form id="orderForm">
+      <div class="form-row">
+        <div class="form-group">
+          <label>Client Name *</label>
+          <input type="text" id="clientName" required placeholder="e.g. Mrs. Adebayo">
+        </div>
+        <div class="form-group">
+          <label>Phone Number *</label>
+          <input type="tel" id="clientPhone" required placeholder="08031234567">
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label>Style / Description *</label>
+          <input type="text" id="styleDesc" required placeholder="e.g. Ankara Buba & Wrapper">
+        </div>
+        <div class="form-group">
+          <label>Promised Pickup Date *</label>
+          <input type="date" id="pickupDate" required>
+        </div>
+      </div>
+
+      <label>Measurements (Inches)</label>
+      <div class="measurements-grid">
+        <div class="measurement-item">
+          <label>Burst/Chest</label>
+          <input type="number" step="0.5" id="mBurst" placeholder="0">
+        </div>
+        <div class="measurement-item">
+          <label>Waist</label>
+          <input type="number" step="0.5" id="mWaist" placeholder="0">
+        </div>
+        <div class="measurement-item">
+          <label>Hips</label>
+          <input type="number" step="0.5" id="mHips" placeholder="0">
+        </div>
+        <div class="measurement-item">
+          <label>Length</label>
+          <input type="number" step="0.5" id="mLength" placeholder="0">
+        </div>
+        <div class="measurement-item">
+          <label>Sleeve</label>
+          <input type="number" step="0.5" id="mSleeve" placeholder="0">
+        </div>
+        <div class="measurement-item">
+          <label>Shoulder</label>
+          <input type="number" step="0.5" id="mShoulder" placeholder="0">
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label>Total Cost (₦)</label>
+          <input type="number" id="totalCost" required placeholder="15000">
+        </div>
+        <div class="form-group">
+          <label>Deposit Paid (₦)</label>
+          <input type="number" id="depositPaid" required placeholder="10000">
+        </div>
+      </div>
+
+      <button type="submit" class="btn">Save Order Card</button>
+    </form>
+  </div>
+
+  <div class="card">
+    <div class="orders-header">
+      <h3 style="font-size: 16px; font-weight: 600;">Active Order Book</h3>
+      <span id="totalOrdersCount" style="font-size: 13px; color: var(--text-muted);">0 orders</span>
+    </div>
+
+    <div class="search-box">
+      <input type="text" id="searchInput" placeholder="Search by client name, phone or style...">
+    </div>
+
+    <div id="ordersContainer">
+      <!-- Orders rendered dynamically -->
+    </div>
+  </div>
+
+  <div class="affiliate-banner">
+    <div class="affiliate-info">
+      <h4>Aba & Lagos Fabric Direct</h4>
+      <p>Get premium Ankara, Duchesse & Laces delivered at wholesale prices.</p>
+    </div>
+    <button class="affiliate-btn" id="affiliateBtn">Order Fabrics</button>
+  </div>
+
+</div>
+
+<div class="fixed-bottom-bar">
+  <button class="btn btn-secondary" id="bulkReminderBtn">📢 Send Bulk WhatsApp Reminders</button>
+  <button class="btn btn-outline" id="settingsBtn" style="flex:0 0 50px;">⚙️</button>
+</div>
+
+<!-- Receipt Modal -->
+<div class="modal-overlay" id="receiptModal">
+  <div class="modal-content">
+    <button class="close-modal" id="closeReceipt">×</button>
+    <h3 style="font-size: 18px; font-weight: 700; margin-bottom: 10px;">Order Card & Receipt</h3>
+    <div class="receipt-card" id="receiptContent">
+      <!-- Generated receipt -->
+    </div>
+    <div style="display: flex; gap: 10px;">
+      <button class="btn" id="whatsappReceiptBtn">💬 Send via WhatsApp</button>
+      <button class="btn btn-secondary" id="copyReceiptBtn">📋 Copy</button>
+    </div>
+  </div>
+</div>
+
+<!-- Pro Unlock Modal -->
+<div class="modal-overlay" id="proModal">
+  <div class="modal-content">
+    <button class="close-modal" id="closePro">×</button>
+    <h3 style="font-size: 18px; font-weight: 700; margin-bottom: 8px;">Unlock TailorTrack Pro</h3>
+    <p style="font-size: 14px; color: var(--text-muted); margin-bottom: 16px;">Enjoy unlimited active orders, custom shop name & logo on digital receipts, and bulk reminder broadcast.</p>
+    
+    <div style="background: var(--primary-light); padding: 14px; border-radius: 12px; margin-bottom: 16px;">
+      <p style="font-weight: 700; color: var(--primary-dark); font-size: 15px;">₦1,500 / month or ₦10,000 lifetime</p>
+      <p style="font-size: 12px; color: var(--text-muted); margin-top: 2px;">Instant activation via Paystack simulation</p>
+    </div>
+
+    <button class="btn" id="payProBtn">Activate Pro Now</button>
+  </div>
+</div>
+
+<!-- Settings Modal -->
+<div class="modal-overlay" id="settingsModal">
+  <div class="modal-content">
+    <button class="close-modal" id="closeSettings">×</button>
+    <h3 style="font-size: 18px; font-weight: 700; margin-bottom: 16px;">Shop Settings</h3>
+    
+    <div class="form-group">
+      <label>Shop / Brand Name</label>
+      <input type="text" id="settingShopName" placeholder="e.g. Elegant Stitches">
+    </div>
+
+    <div class="form-group">
+      <label>Default Tailor Phone</label>
+      <input type="tel" id="settingPhone" placeholder="08031234567">
+    </div>
+
+    <button class="btn" id="saveSettingsBtn">Save Settings</button>
+  </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  // State
+  let orders = [];
+  let settings = {
+    shopName: 'My Fashion House',
+    phone: '08000000000',
+    isPro: false
+  };
+
+  try {
+    const savedOrders = localStorage.getItem('tailor_orders');
+    if (savedOrders) orders = JSON.parse(savedOrders);
+
+    const savedSettings = localStorage.getItem('tailor_settings');
+    if (savedSettings) settings = JSON.parse(savedSettings);
+  } catch (e) {
+    console.error('Storage error', e);
+  }
+
+  // Elements
+  const shopNameDisplay = document.getElementById('shopNameDisplay');
+  const activeCountEl = document.getElementById('activeCount');
+  const balanceTotalEl = document.getElementById('balanceTotal');
+  const dueWeekCountEl = document.getElementById('dueWeekCount');
+  const limitNotice = document.getElementById('limitNotice');
+  const totalOrdersCount = document.getElementById('totalOrdersCount');
+  
+  const orderForm = document.getElementById('orderForm');
+  const ordersContainer = document.getElementById('ordersContainer');
+  const searchInput = document.getElementById('searchInput');
+
+  const proBtn = document.getElementById('proBtn');
+  const bulkReminderBtn = document.getElementById('bulkReminderBtn');
+  const settingsBtn = document.getElementById('settingsBtn');
+  const affiliateBtn = document.getElementById('affiliateBtn');
+
+  // Modals
+  const receiptModal = document.getElementById('receiptModal');
+  const closeReceipt = document.getElementById('closeReceipt');
+  const receiptContent = document.getElementById('receiptContent');
+  const whatsappReceiptBtn = document.getElementById('whatsappReceiptBtn');
+  const copyReceiptBtn = document.getElementById('copyReceiptBtn');
+
+  const proModal = document.getElementById('proModal');
+  const closePro = document.getElementById('closePro');
+  const payProBtn = document.getElementById('payProBtn');
+
+  const settingsModal = document.getElementById('settingsModal');
+  const closeSettings = document.getElementById('closeSettings');
+  const settingShopName = document.getElementById('settingShopName');
+  const settingPhone = document.getElementById('settingPhone');
+  const saveSettingsBtn = document.getElementById('saveSettingsBtn');
+
+  // Init Date field min to today
+  const todayStr = new Date().toISOString().split('T')[0];
+  const pickupDateInput = document.getElementById('pickupDate');
+  if (pickupDateInput) pickupDateInput.min = todayStr;
+
+  function saveToStorage() {
+    try {
+      localStorage.setItem('tailor_orders', JSON.stringify(orders));
+      localStorage.setItem('tailor_settings', JSON.stringify(settings));
+    } catch(e) {}
+  }
+
+  // Robust phone sanitizer for WhatsApp integration
+  function formatWhatsAppNumber(phone) {
+    if (!phone) return '';
+    let cleaned = phone.replace(/\D/g, '');
+    if (cleaned.startsWith('234')) {
+      return cleaned;
+    }
+    if (cleaned.startsWith('0')) {
+      return '234' + cleaned.substring(1);
+    }
+    if (cleaned.length === 10) {
+      return '234' + cleaned;
+    }
+    return cleaned;
+  }
+
+  function render() {
+    if (shopNameDisplay) shopNameDisplay.textContent = settings.shopName;
+    if (settings.isPro) {
+      if (proBtn) {
+        proBtn.textContent = '⭐ PRO ACTIVE';
+        proBtn.style.background = '#10b981';
+      }
+      if (limitNotice) {
+        limitNotice.textContent = 'Unlimited Orders';
+        limitNotice.style.color = '#10b981';
+      }
+    } else {
+      if (proBtn) {
+        proBtn.textContent = '✨ Unlock Pro';
+        proBtn.style.background = '';
+      }
+      const activeCount = orders.filter(o => o.status !== 'Delivered').length;
+      if (limitNotice) {
+        limitNotice.textContent = `Free limit: ${activeCount}/5 active`;
+        limitNotice.style.color = '';
+      }
+    }
+
+    // Stats
+    const activeOrders = orders.filter(o => o.status !== 'Delivered');
+    if (activeCountEl) activeCountEl.textContent = activeOrders.length;
+
+    const totalBalance = activeOrders.reduce((acc, o) => acc + (o.totalCost - o.depositPaid), 0);
+    if (balanceTotalEl) balanceTotalEl.textContent = `₦${totalBalance.toLocaleString()}`;
+
+    const oneWeekFromNow = new Date();
+    oneWeekFromNow.setDate(oneWeekFromNow.getDate() + 7);
+    const dueWeek = activeOrders.filter(o => {
+      const pDate = new Date(o.pickupDate);
+      return pDate >= new Date() && pDate <= oneWeekFromNow;
+    });
+    if (dueWeekCountEl) dueWeekCountEl.textContent = dueWeek.length;
+    if (totalOrdersCount) totalOrdersCount.textContent = `${orders.length} total`;
+
+    // Render list
+    const query = searchInput ? searchInput.value.toLowerCase() : '';
+    const filtered = orders.filter(o => 
+      o.clientName.toLowerCase().includes(query) || 
+      o.clientPhone.includes(query) || 
+      o.styleDesc.toLowerCase().includes(query)
+    );
+
+    if (!ordersContainer) return;
+
+    if (filtered.length === 0) {
+      ordersContainer.innerHTML = `<div class="empty-state">No orders found. Add your first job above!</div>`;
+      return;
+    }
+
+    ordersContainer.innerHTML = filtered.map(o => {
+      const balance = o.totalCost - o.depositPaid;
+      const isUrgent = new Date(o.pickupDate) <= oneWeekFromNow && o.status !== 'Delivered';
+      const statusClass = o.status === 'Ready' ? 'status-ready' : (o.status === 'Delivered' ? 'status-delivered' : 'status-pending');
+      const cardClass = o.status === 'Ready' ? 'order-card ready' : (isUrgent ? 'order-card urgent' : 'order-card');
+
+      return `
+        <div class="${cardClass}">
+          <div class="order-top">
+            <div>
+              <div class="client-name">${escapeHtml(o.clientName)}</div>
+              <div class="client-phone">📞 ${escapeHtml(o.clientPhone)}</div>
+            </div>
+            <span class="status-badge ${statusClass}">${o.status}</span>
+          </div>
+          <div style="font-size: 14px; font-weight: 600; margin-top: 4px;">👗 ${escapeHtml(o.styleDesc)}</div>
+          <div class="order-details">
+            <div>Promised: <b>${o.pickupDate}</b></div>
+            <div>Balance: <b style="color:var(--danger)">₦${balance.toLocaleString()}</b></div>
+            <div>Total: ₦${o.totalCost.toLocaleString()}</div>
+            <div>Deposit: ₦${o.depositPaid.toLocaleString()}</div>
+          </div>
+          <div class="order-actions">
+            <button class="btn btn-secondary" onclick="window.viewReceipt('${o.id}')">Card & Receipt</button>
+            <button class="btn btn-outline" onclick="window.toggleStatus('${o.id}')">Toggle Status</button>
+            <button class="btn btn-outline" style="color:var(--danger); border-color:#fecaca;" onclick="window.deleteOrder('${o.id}')">🗑</button>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  function escapeHtml(str) {
+    if (!str) return '';
+    return String(str).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  }
+
+  // Form Submission
+  if (orderForm) {
+    orderForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const activeCount = orders.filter(o => o.status !== 'Delivered').length;
+      if (!settings.isPro && activeCount >= 5) {
+        if (proModal) proModal.classList.add('active');
+        return;
+      }
+
+      const clientNameEl = document.getElementById('clientName');
+      const clientPhoneEl = document.getElementById('clientPhone');
+      const styleDescEl = document.getElementById('styleDesc');
+      const pickupDateEl = document.getElementById('pickupDate');
+      const mBurstEl = document.getElementById('mBurst');
+      const mWaistEl = document.getElementById('mWaist');
+      const mHipsEl = document.getElementById('mHips');
+      const mLengthEl = document.getElementById('mLength');
+      const mSleeveEl = document.getElementById('mSleeve');
+      const mShoulderEl = document.getElementById('mShoulder');
+      const totalCostEl = document.getElementById('totalCost');
+      const depositPaidEl = document.getElementById('depositPaid');
+
+      const newOrder = {
+        id: 'ord_' + Date.now(),
+        clientName: clientNameEl ? clientNameEl.value.trim() : '',
+        clientPhone: clientPhoneEl ? clientPhoneEl.value.trim() : '',
+        styleDesc: styleDescEl ? styleDescEl.value.trim() : '',
+        pickupDate: pickupDateEl ? pickupDateEl.value : '',
+        measurements: {
+          burst: mBurstEl && mBurstEl.value ? mBurstEl.value : '-',
+          waist: mWaistEl && mWaistEl.value ? mWaistEl.value : '-',
+          hips: mHipsEl && mHipsEl.value ? mHipsEl.value : '-',
+          length: mLengthEl && mLengthEl.value ? mLengthEl.value : '-',
+          sleeve: mSleeveEl && mSleeveEl.value ? mSleeveEl.value : '-',
+          shoulder: mShoulderEl && mShoulderEl.value ? mShoulderEl.value : '-'
+        },
+        totalCost: totalCostEl ? parseFloat(totalCostEl.value) || 0 : 0,
+        depositPaid: depositPaidEl ? parseFloat(depositPaidEl.value) || 0 : 0,
+        status: 'Pending',
+        createdAt: new Date().toISOString()
+      };
+
+      orders.unshift(newOrder);
+      saveToStorage();
+      orderForm.reset();
+      render();
+    });
+  }
+
+  if (searchInput) {
+    searchInput.addEventListener('input', render);
+  }
+
+  // Global actions for onclick strings inside templates
+  window.viewReceipt = (id) => {
+    const o = orders.find(x => x.id === id);
+    if (!o) return;
+    const balance = o.totalCost - o.depositPaid;
+    const receiptHTML = `
+      <div class="receipt-header">
+        <b>${escapeHtml(settings.shopName)}</b><br>
+        <span style="font-size:11px">Official Order Card & Receipt</span>
+      </div>
+      <div>Client: ${escapeHtml(o.clientName)}</div>
+      <div>Phone: ${escapeHtml(o.clientPhone)}</div>
+      <div>Style: ${escapeHtml(o.styleDesc)}</div>
+      <div>Pickup: ${o.pickupDate}</div>
+      <hr style="border:0; border-top:1px dashed var(--border); margin:6px 0;">
+      <div>Burst: ${o.measurements.burst} | Waist: ${o.measurements.waist} | Hips: ${o.measurements.hips}</div>
+      <div>Length: ${o.measurements.length} | Sleeve: ${o.measurements.sleeve} | Shoulder: ${o.measurements.shoulder}</div>
+      <hr style="border:0; border-top:1px dashed var(--border); margin:6px 0;">
+      <div>Total Cost: ₦${o.totalCost.toLocaleString()}</div>
+      <div>Deposit Paid: ₦${o.depositPaid.toLocaleString()}</div>
+      <div><b>Balance Owed: ₦${balance.toLocaleString()}</b></div>
+      <div style="text-align:center; margin-top:8px; font-size:11px;">Thank you for your patronage!</div>
+    `;
+    if (receiptContent) receiptContent.innerHTML = receiptHTML;
+    if (receiptModal) receiptModal.classList.add('active');
+
+    if (whatsappReceiptBtn) {
+      whatsappReceiptBtn.onclick = () => {
+        const text = `Hello ${o.clientName}, here is your order receipt from *${settings.shopName}*:\n\nStyle: ${o.styleDesc}\nPickup Date: ${o.pickupDate}\nTotal: ₦${o.totalCost.toLocaleString()}\nDeposit Paid: ₦${o.depositPaid.toLocaleString()}\n*Balance Owed: ₦${balance.toLocaleString()}*\n\nThank you!`;
+        const formattedPhone = formatWhatsAppNumber(o.clientPhone);
+        window.open(`https://wa.me/${formattedPhone}?text=${encodeURIComponent(text)}`, '_blank');
+      };
+    }
+
+    if (copyReceiptBtn) {
+      copyReceiptBtn.onclick = () => {
+        const plainText = `${settings.shopName}\nOrder Card:\nClient: ${o.clientName}\nStyle: ${o.styleDesc}\nPickup: ${o.pickupDate}\nBalance: ₦${balance.toLocaleString()}`;
+        navigator.clipboard.writeText(plainText);
+        alert('Receipt copied to clipboard!');
+      };
+    }
+  };
+
+  window.toggleStatus = (id) => {
+    const o = orders.find(x => x.id === id);
+    if (!o) return;
+    if (o.status === 'Pending') o.status = 'Ready';
+    else if (o.status === 'Ready') o.status = 'Delivered';
+    else o.status = 'Pending';
+    saveToStorage();
+    render();
+  };
+
+  window.deleteOrder = (id) => {
+    if (confirm('Are you sure you want to delete this order card?')) {
+      orders = orders.filter(x => x.id !== id);
+      saveToStorage();
+      render();
+    }
+  };
+
+  // Buttons & Modals events
+  if (proBtn) proBtn.addEventListener('click', () => { if (proModal) proModal.classList.add('active'); });
+  if (closePro) closePro.addEventListener('click', () => { if (proModal) proModal.classList.remove('active'); });
+  
+  if (payProBtn) payProBtn.addEventListener('click', () => {
+    settings.isPro = true;
+    saveToStorage();
+    if (proModal) proModal.classList.remove('active');
+    render();
+    alert('🎉 Pro unlocked successfully!');
+  });
+
+  if (settingsBtn) settingsBtn.addEventListener('click', () => {
+    if (settingShopName) settingShopName.value = settings.shopName;
+    if (settingPhone) settingPhone.value = settings.phone;
+    if (settingsModal) settingsModal.classList.add('active');
+  });
+  if (closeSettings) closeSettings.addEventListener('click', () => { if (settingsModal) settingsModal.classList.remove('active'); });
+
+  if (saveSettingsBtn) saveSettingsBtn.addEventListener('click', () => {
+    if (settingShopName) settings.shopName = settingShopName.value.trim() || 'My Fashion House';
+    if (settingPhone) settings.phone = settingPhone.value.trim() || '08000000000';
+    saveToStorage();
+    if (settingsModal) settingsModal.classList.remove('active');
+    render();
+  });
+
+  if (closeReceipt) closeReceipt.addEventListener('click', () => { if (receiptModal) receiptModal.classList.remove('active'); });
+
+  if (bulkReminderBtn) bulkReminderBtn.addEventListener('click', () => {
+    const activeOrders = orders.filter(o => o.status !== 'Delivered');
+    if (activeOrders.length === 0) {
+      alert('No active orders to send reminders for.');
+      return;
+    }
+    const count = activeOrders.length;
+    if (confirm(`Send WhatsApp pickup reminder check to all ${count} active clients?`)) {
+      activeOrders.forEach(o => {
+        const balance = o.totalCost - o.depositPaid;
+        const msg = `Hello ${o.clientName}, friendly reminder from *${settings.shopName}* regarding your ${o.styleDesc}. Promised pickup date is ${o.pickupDate}. Outstanding balance is ₦${balance.toLocaleString()}. Thank you!`;
+        const formattedPhone = formatWhatsAppNumber(o.clientPhone);
+        window.open(`https://wa.me/${formattedPhone}?text=${encodeURIComponent(msg)}`, '_blank');
+      });
+    }
+  });
+
+  if (affiliateBtn) affiliateBtn.addEventListener('click', () => {
+    const affiliatePhone = formatWhatsAppNumber('2348000000000');
+    window.open('https://wa.me/' + affiliatePhone + '?text=' + encodeURIComponent('Hello, I want to order wholesale fabrics from your catalogue.'), '_blank');
+  });
+
+  render();
+});
+</script>
+</body>
+</html>
