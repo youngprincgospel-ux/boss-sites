@@ -1,0 +1,686 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>Market Whisperer NG</title>
+<meta name="description" content="Local Market Price Whisperer – a low‑data web app where small traders input a product name and location to receive crowd‑sourced average selling prices fro">
+<link rel="icon" href="📊">
+<style>
+:root {
+  --primary: #059669;
+  --primary-dark: #047857;
+  --accent: #d97706;
+  --bg: #f8fafc;
+  --surface: #ffffff;
+  --text: #0f172a;
+  --text-muted: #64748b;
+  --border: #e2e8f0;
+  --radius: 12px;
+  --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03);
+  --safe-bottom: env(safe-area-inset-bottom, 20px);
+}
+
+[data-theme="dark"] {
+  --bg: #0f172a;
+  --surface: #1e293b;
+  --text: #f8fafc;
+  --text-muted: #94a3b8;
+  --border: #334155;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  background-color: var(--bg);
+  color: var(--text);
+  line-height: 1.5;
+  padding-bottom: calc(80px + var(--safe-bottom));
+  min-height: 100vh;
+}
+
+header {
+  background-color: var(--surface);
+  border-bottom: 1px solid var(--border);
+  padding: 12px 16px;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 700;
+  font-size: 1.1rem;
+  color: var(--primary);
+}
+
+.header-actions {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.icon-btn {
+  background: none;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  width: 38px;
+  height: 38px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  color: var(--text);
+  font-size: 1rem;
+}
+
+.container {
+  max-width: 600px;
+  margin: 0 auto;
+  padding: 16px;
+}
+
+.card {
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px;
+  margin-bottom: 16px;
+  box-shadow: var(--shadow);
+}
+
+h2 {
+  font-size: 1.2rem;
+  margin-bottom: 12px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.form-group {
+  margin-bottom: 12px;
+}
+
+label {
+  display: block;
+  font-size: 0.85rem;
+  font-weight: 600;
+  margin-bottom: 6px;
+  color: var(--text-muted);
+}
+
+input, select {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg);
+  color: var(--text);
+  font-size: 1rem;
+}
+
+input:focus, select:focus {
+  outline: 2px solid var(--primary);
+}
+
+.btn {
+  width: 100%;
+  padding: 14px;
+  background-color: var(--primary);
+  color: white;
+  border: none;
+  border-radius: 8px;
+  font-weight: 600;
+  font-size: 1rem;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  transition: background 0.2s;
+}
+
+.btn:active {
+  background-color: var(--primary-dark);
+}
+
+.btn-accent {
+  background-color: var(--accent);
+}
+
+.price-result {
+  background: var(--bg);
+  border: 1px dashed var(--primary);
+  border-radius: 8px;
+  padding: 16px;
+  text-align: center;
+  margin-top: 16px;
+}
+
+.price-big {
+  font-size: 1.8rem;
+  font-weight: 800;
+  color: var(--primary);
+  margin: 4px 0;
+}
+
+.badge {
+  display: inline-block;
+  padding: 4px 8px;
+  border-radius: 20px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  background: #d1fae5;
+  color: #065f46;
+}
+
+.ad-banner {
+  background: linear-gradient(135deg, #1e293b, #0f172a);
+  color: white;
+  padding: 14px;
+  border-radius: var(--radius);
+  margin-bottom: 16px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.9rem;
+  border: 1px solid #334155;
+}
+
+.ad-banner a {
+  background: #38bdf8;
+  color: #0f172a;
+  padding: 6px 12px;
+  border-radius: 6px;
+  text-decoration: none;
+  font-weight: 700;
+  font-size: 0.8rem;
+  white-space: nowrap;
+}
+
+.nav-bar {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: var(--surface);
+  border-top: 1px solid var(--border);
+  display: flex;
+  justify-content: space-around;
+  padding: 8px 0 calc(8px + var(--safe-bottom)) 0;
+  z-index: 100;
+}
+
+.nav-item {
+  background: none;
+  border: none;
+  color: var(--text-muted);
+  font-size: 0.75rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  cursor: pointer;
+  flex: 1;
+}
+
+.nav-item.active {
+  color: var(--primary);
+  font-weight: 700;
+}
+
+.nav-item span.icon {
+  font-size: 1.3rem;
+}
+
+.view {
+  display: none;
+}
+
+.view.active {
+  display: block;
+}
+
+.market-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.market-item:last-child {
+  border-bottom: none;
+}
+
+.toast {
+  position: fixed;
+  top: 70px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #10b981;
+  color: white;
+  padding: 10px 20px;
+  border-radius: 30px;
+  font-size: 0.9rem;
+  box-shadow: var(--shadow);
+  z-index: 1000;
+  transition: opacity 0.3s;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.toast.show {
+  opacity: 1;
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <span>📊</span> Market Whisperer NG
+  </div>
+  <div class="header-actions">
+    <button class="icon-btn" id="themeToggleBtn" aria-label="Toggle Theme">🌙</button>
+  </div>
+</header>
+
+<div class="toast" id="toast">Action completed successfully</div>
+
+<div class="container">
+  <!-- ADVERTISEMENT BANNER -->
+  <div class="ad-banner" id="adBanner">
+    <div>
+      <strong>Moniepoint Business:</strong> Fast POS & reliable working capital loans for traders.
+    </div>
+    <a href="#" id="adLink" target="_blank" rel="noopener">Apply Now</a>
+  </div>
+
+  <!-- VIEW 1: PRICE CHECKER -->
+  <div class="view active" id="view-checker">
+    <div class="card">
+      <h1>🔍 Check Market Prices</h2>
+      <form id="priceForm">
+        <div class="form-group">
+          <label for="productSelect">Select Product / Commodity</label>
+          <select id="productSelect" required>
+            <option value="Garri (White) - 50kg bag">Garri (White) - 50kg bag</option>
+            <option value="Rice (Foreign) - 50kg bag">Rice (Foreign) - 50kg bag</option>
+            <option value="Beans (Oloyin) - 50kg bag">Beans (Oloyin) - 50kg bag</option>
+            <option value="Red Palm Oil - 25L jerrycan">Red Palm Oil - 25L jerrycan</option>
+            <option value="Yam Tuber (Large)">Yam Tuber (Large)</option>
+            <option value="Semovita - 10kg">Semovita - 10kg</option>
+            <option value="Onions - Basket">Onions - Basket</option>
+            <option value="Tomato - Basket">Tomato - Basket</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="locationSelect">Select Market / Location</label>
+          <select id="locationSelect" required>
+            <option value="Mile 12 Market, Lagos">Mile 12 Market, Lagos</option>
+            <option value="Alaba International, Lagos">Alaba International, Lagos</option>
+            <option value="Bodija Market, Ibadan">Bodija Market, Ibadan</option>
+            <option value="Wuse Market, Abuja">Wuse Market, Abuja</option>
+            <option value="Ariaria Market, Aba">Ariaria Market, Aba</option>
+            <option value="Kurmi Market, Kano">Kurmi Market, Kano</option>
+            <option value="Oyingbo Market, Lagos">Oyingbo Market, Lagos</option>
+          </select>
+        </div>
+        <button type="submit" class="btn">Calculate Average Price</button>
+      </form>
+
+      <div id="priceResultContainer" style="display: none;">
+        <div class="price-result">
+          <div style="font-size: 0.85rem; color: var(--text-muted);" id="resultMeta">Estimated average wholesale price</div>
+          <div class="price-big" id="resultPrice">₦0</div>
+          <div style="margin-top: 8px;">
+            <span class="badge" id="resultTrend">📈 Trending Up (+3.2%)</span>
+          </div>
+          <div style="font-size: 0.8rem; color: var(--text-muted); margin-top: 8px;" id="resultSampleCount">Based on 42 crowdsourced trader submissions today</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>📢 Submit Today's Price</h2>
+      <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 12px;">Help fellow traders by contributing current market rates from your stall.</p>
+      <form id="contributeForm">
+        <div class="form-group">
+          <label for="contribProduct">Product</label>
+          <select id="contribProduct" required>
+            <option value="Garri (White) - 50kg bag">Garri (White) - 50kg bag</option>
+            <option value="Rice (Foreign) - 50kg bag">Rice (Foreign) - 50kg bag</option>
+            <option value="Beans (Oloyin) - 50kg bag">Beans (Oloyin) - 50kg bag</option>
+            <option value="Red Palm Oil - 25L jerrycan">Red Palm Oil - 25L jerrycan</option>
+            <option value="Yam Tuber (Large)">Yam Tuber (Large)</option>
+            <option value="Semovita - 10kg">Semovita - 10kg</option>
+            <option value="Onions - Basket">Onions - Basket</option>
+            <option value="Tomato - Basket">Tomato - Basket</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="contribLocation">Market Location</label>
+          <select id="contribLocation" required>
+            <option value="Mile 12 Market, Lagos">Mile 12 Market, Lagos</option>
+            <option value="Alaba International, Lagos">Alaba International, Lagos</option>
+            <option value="Bodija Market, Ibadan">Bodija Market, Ibadan</option>
+            <option value="Wuse Market, Abuja">Wuse Market, Abuja</option>
+            <option value="Ariaria Market, Aba">Ariaria Market, Aba</option>
+            <option value="Kurmi Market, Kano">Kurmi Market, Kano</option>
+            <option value="Oyingbo Market, Lagos">Oyingbo Market, Lagos</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="contribPrice">Selling Price (₦)</label>
+          <input type="number" id="contribPrice" placeholder="e.g. 35000" min="100" required>
+        </div>
+        <button type="submit" class="btn btn-accent">Submit Market Rate</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- VIEW 2: TRENDS & ALERTS -->
+  <div class="view" id="view-trends">
+    <div class="card">
+      <h2>📈 Weekly Price Trends</h2>
+      <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 16px;">Track commodity fluctuations across major Nigerian hubs.</p>
+      <div id="trendsList">
+        <!-- populated by JS -->
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>🔔 Premium WhatsApp Alerts</h2>
+      <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 12px;">Get daily morning price alerts directly on your WhatsApp before heading to the market.</p>
+      <form id="subscribeForm">
+        <div class="form-group">
+          <label for="whatsappNumber">WhatsApp Phone Number</label>
+          <input type="tel" id="whatsappNumber" placeholder="08030000000" required pattern="0[789][01]\d{8}">
+        </div>
+        <div class="form-group">
+          <label for="planSelect">Subscription Plan</label>
+          <select id="planSelect">
+            <option value="500">₦500 / Weekly Plan</option>
+            <option value="1800" selected>₦1,800 / Monthly Plan (Save 10%)</option>
+          </select>
+        </div>
+        <button type="submit" class="btn">Pay with Paystack (Simulated)</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- VIEW 3: PARTNERS & LOANS -->
+  <div class="view" id="view-partners">
+    <div class="card">
+      <h2>🤝 Trader Financing & Logistics</h2>
+      <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 16px;">Partner services designed to grow your wholesale or retail business.</p>
+      
+      <div style="display: flex; flex-direction: column; gap: 12px;">
+        <div style="background: var(--bg); padding: 12px; border-radius: 8px; border: 1px solid var(--border);">
+          <strong>Moniepoint Working Capital</strong>
+          <p style="font-size: 0.85rem; color: var(--text-muted);">Access up to ₦2,000,000 instant inventory loan with zero collateral for active POS agents & traders.</p>
+          <a href="https://moniepoint.com" target="_blank" rel="noopener" style="display: inline-block; margin-top: 8px; color: var(--primary); font-weight: 700; font-size: 0.85rem; text-decoration: none;">Check Eligibility →</a>
+        </div>
+
+        <div style="background: var(--bg); padding: 12px; border-radius: 8px; border: 1px solid var(--border);">
+          <strong>Kobo360 Bulk Haulage</strong>
+          <p style="font-size: 0.85rem; color: var(--text-muted);">Transport goods inter-state securely. Get verified trucks from northern farms to southern markets.</p>
+          <a href="https://kobo360.com" target="_blank" rel="noopener" style="display: inline-block; margin-top: 8px; color: var(--primary); font-weight: 700; font-size: 0.85rem; text-decoration: none;">Book Truck →</a>
+        </div>
+
+        <div style="background: var(--bg); padding: 12px; border-radius: 8px; border: 1px solid var(--border);">
+          <strong>Opay Business Account</strong>
+          <p style="font-size: 0.85rem; color: var(--text-muted);">Zero maintenance fee business accounts with instant settlement on all customer transfers.</p>
+          <a href="https://opayweb.com" target="_blank" rel="noopener" style="display: inline-block; margin-top: 8px; color: var(--primary); font-weight: 700; font-size: 0.85rem; text-decoration: none;">Open Account →</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- NAVIGATION BAR -->
+<nav class="nav-bar">
+  <button class="nav-item active" data-target="view-checker">
+    <span class="icon">🔍</span>
+    <span>Prices</span>
+  </button>
+  <button class="nav-item" data-target="view-trends">
+    <span class="icon">📈</span>
+    <span>Trends & Alerts</span>
+  </button>
+  <button class="nav-item" data-target="view-partners">
+    <span class="icon">🤝</span>
+    <span>Partners & Loans</span>
+  </button>
+</nav>
+
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  // Elements
+  const themeToggleBtn = document.getElementById("themeToggleBtn");
+  const toast = document.getElementById("toast");
+  const navItems = document.querySelectorAll(".nav-item");
+  const views = document.querySelectorAll(".view");
+  
+  const priceForm = document.getElementById("priceForm");
+  const productSelect = document.getElementById("productSelect");
+  const locationSelect = document.getElementById("locationSelect");
+  const priceResultContainer = document.getElementById("priceResultContainer");
+  const resultPrice = document.getElementById("resultPrice");
+  const resultTrend = document.getElementById("resultTrend");
+  const resultSampleCount = document.getElementById("resultSampleCount");
+  
+  const contributeForm = document.getElementById("contributeForm");
+  const contribProduct = document.getElementById("contribProduct");
+  const contribLocation = document.getElementById("contribLocation");
+  const contribPrice = document.getElementById("contribPrice");
+  
+  const trendsList = document.getElementById("trendsList");
+  const subscribeForm = document.getElementById("subscribeForm");
+  const whatsappNumber = document.getElementById("whatsappNumber");
+  const planSelect = document.getElementById("planSelect");
+
+  const adBanner = document.getElementById("adBanner");
+  const adLink = document.getElementById("adLink");
+
+  // Rotating Ads
+  const ads = [
+    { title: "Moniepoint Business:", desc: "Fast POS & reliable working capital loans for traders.", link: "https://moniepoint.com", text: "Apply Now" },
+    { title: "Opay Business:", desc: "Get free POS and 0% transfer charges for your store.", link: "https://opayweb.com", text: "Get POS" },
+    { title: "Kobo360 Logistics:", desc: "Reliable inter-state trucks for bulk food items.", link: "https://kobo360.com", text: "Book Truck" }
+  ];
+  let currentAdIndex = 0;
+  setInterval(() => {
+    currentAdIndex = (currentAdIndex + 1) % ads.length;
+    const ad = ads[currentAdIndex];
+    if (adBanner && adLink) {
+      adBanner.querySelector("div").innerHTML = `<strong>${ad.title}</strong> ${ad.desc}`;
+      adLink.href = ad.link;
+      adLink.textContent = ad.text;
+    }
+  }, 8000);
+
+  // Theme toggle
+  const savedTheme = localStorage.getItem("mw_theme") || "light";
+  if (savedTheme === "dark") {
+    document.documentElement.setAttribute("data-theme", "dark");
+    if (themeToggleBtn) themeToggleBtn.textContent = "☀️";
+  }
+
+  if (themeToggleBtn) {
+    themeToggleBtn.addEventListener("click", () => {
+      const current = document.documentElement.getAttribute("data-theme");
+      if (current === "dark") {
+        document.documentElement.setAttribute("data-theme", "light");
+        localStorage.setItem("mw_theme", "light");
+        themeToggleBtn.textContent = "🌙";
+      } else {
+        document.documentElement.setAttribute("data-theme", "dark");
+        localStorage.setItem("mw_theme", "dark");
+        themeToggleBtn.textContent = "☀️";
+      }
+    });
+  }
+
+  // Toast Helper
+  function showToast(msg) {
+    if (!toast) return;
+    toast.textContent = msg;
+    toast.classList.add("show");
+    setTimeout(() => {
+      toast.classList.remove("show");
+    }, 3000);
+  }
+
+  // Navigation switching
+  navItems.forEach(item => {
+    item.addEventListener("click", () => {
+      const targetId = item.getAttribute("data-target");
+      navItems.forEach(n => n.classList.remove("active"));
+      views.forEach(v => v.classList.remove("active"));
+      
+      item.classList.add("active");
+      const targetView = document.getElementById(targetId);
+      if (targetView) targetView.classList.add("active");
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+  });
+
+  // Base mock prices database
+  const basePrices = {
+    "Garri (White) - 50kg bag": 32000,
+    "Rice (Foreign) - 50kg bag": 78000,
+    "Beans (Oloyin) - 50kg bag": 65000,
+    "Red Palm Oil - 25L jerrycan": 38000,
+    "Yam Tuber (Large)": 2500,
+    "Semovita - 10kg": 9500,
+    "Onions - Basket": 45000,
+    "Tomato - Basket": 55000
+  };
+
+  // Local storage submissions override
+  let customSubmissions = [];
+  try {
+    const saved = localStorage.getItem("mw_submissions");
+    if (saved) customSubmissions = JSON.parse(saved);
+  } catch(e) {
+    customSubmissions = [];
+  }
+
+  // Price Calculation
+  if (priceForm) {
+    priceForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const prod = productSelect.value;
+      const loc = locationSelect.value;
+
+      let base = basePrices[prod] || 30000;
+      // Add minor variance based on location string length
+      const variance = (loc.charCodeAt(0) % 10 - 5) * 500;
+      
+      // Check user contributions for this prod/loc
+      const matching = customSubmissions.filter(s => s.product === prod && s.location === loc);
+      let finalPrice = base + variance;
+      let count = 38 + matching.length;
+
+      if (matching.length > 0) {
+        const sumContrib = matching.reduce((acc, curr) => acc + curr.price, 0);
+        finalPrice = Math.round((finalPrice + (sumContrib / matching.length)) / 2);
+      }
+
+      if (resultPrice) resultPrice.textContent = "₦" + finalPrice.toLocaleString();
+      if (resultSampleCount) resultSampleCount.textContent = `Based on ${count} crowdsourced trader submissions`;
+      
+      if (priceResultContainer) priceResultContainer.style.display = "block";
+      showToast("Market price calculated!");
+    });
+  }
+
+  // Contribute Price
+  if (contributeForm) {
+    contributeForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const p = contribProduct.value;
+      const l = contribLocation.value;
+      const pr = parseFloat(contribPrice.value);
+
+      if (isNaN(pr) || pr <= 0) {
+        showToast("Please enter a valid price");
+        return;
+      }
+
+      customSubmissions.push({ product: p, location: l, price: pr, date: new Date().toISOString() });
+      try {
+        localStorage.setItem("mw_submissions", JSON.stringify(customSubmissions));
+      } catch(e) {}
+
+      showToast("Thank you! Price contributed successfully.");
+      contribPrice.value = "";
+    });
+  }
+
+  // Render Trends
+  function renderTrends() {
+    if (!trendsList) return;
+    const items = [
+      { name: "Rice (Foreign) - 50kg bag", trend: "up", val: "+4.5%", price: "₦78,000" },
+      { name: "Garri (White) - 50kg bag", trend: "down", val: "-2.1%", price: "₦32,000" },
+      { name: "Beans (Oloyin) - 50kg bag", trend: "up", val: "+6.8%", price: "₦65,000" },
+      { name: "Tomato - Basket", trend: "down", val: "-12.5%", price: "₦55,000" },
+      { name: "Red Palm Oil - 25L jerrycan", trend: "up", val: "+1.2%", price: "₦38,000" }
+    ];
+
+    trendsList.innerHTML = items.map(i => `
+      <div class="market-item">
+        <div>
+          <strong>${i.name}</strong>
+          <div style="font-size: 0.8rem; color: var(--text-muted);">Avg: ${i.price}</div>
+        </div>
+        <div style="text-align: right;">
+          <span class="badge" style="background: ${i.trend === 'up' ? '#fee2e2' : '#d1fae5'}; color: ${i.trend === 'up' ? '#991b1b' : '#065f46'};">
+            ${i.trend === 'up' ? '📈' : '📉'} ${i.val}
+          </span>
+        </div>
+      </div>
+    `).join('');
+  }
+  renderTrends();
+
+  // Subscription form
+  if (subscribeForm) {
+    subscribeForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const phone = whatsappNumber.value.trim();
+      const plan = planSelect.value;
+
+      const phoneRegex = /^0[789][01]\d{8}$/;
+      if (!phoneRegex.test(phone)) {
+        showToast("Enter a valid Nigerian phone (e.g. 08030000000)");
+        return;
+      }
+
+      // Simulate Paystack payment popup modal
+      const confirmed = window.confirm(`Simulating Paystack Secure Checkout\n\nPlan: WhatsApp Price Alerts\nAmount: ₦${parseInt(plan).toLocaleString()}\nPhone: ${phone}\n\nClick OK to simulate successful payment.`);
+      if (confirmed) {
+        showToast("Payment confirmed! WhatsApp alerts activated.");
+        whatsappNumber.value = "";
+      }
+    });
+  }
+});
+</script>
+</body>
+</html>
