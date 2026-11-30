@@ -1,0 +1,1110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>HandmadeCraft Naija - Low-Data P2P Marketplace</title>
+<meta name="description" content="Low‑Data Mobile Marketplace for Handmade Crafts (P2P). This should help: Connects local artisans with buyers via a lightweight progressive web app that wor">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🧶</text></svg>">
+    <style>
+        :root {
+            --primary: #c2410c;
+            --primary-dark: #9a3412;
+            --primary-light: #ffedd5;
+            --accent: #d97706;
+            --bg: #fdfaf6;
+            --surface: #ffffff;
+            --text: #1c1917;
+            --text-muted: #78716c;
+            --border: #e7e5e4;
+            --success: #15803d;
+            --danger: #b91c1c;
+            --safe-bottom: env(safe-area-inset-bottom, 0px);
+            --font: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: var(--font);
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            font-size: 16px;
+            line-height: 1.5;
+            padding-bottom: calc(80px + var(--safe-bottom));
+        }
+
+        header {
+            background-color: var(--surface);
+            border-bottom: 1px solid var(--border);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            padding: 12px 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo-area {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .logo-icon {
+            font-size: 24px;
+        }
+
+        .logo-text h1 {
+            font-size: 18px;
+            font-weight: 800;
+            color: var(--primary);
+            line-height: 1.2;
+        }
+
+        .logo-text span {
+            font-size: 11px;
+            color: var(--text-muted);
+            font-weight: 500;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .badge-pill {
+            background: var(--primary-light);
+            color: var(--primary-dark);
+            font-size: 11px;
+            font-weight: 700;
+            padding: 4px 8px;
+            border-radius: 12px;
+        }
+
+        /* Views Container */
+        .view {
+            display: none;
+            padding: 16px;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .view.active {
+            display: block;
+        }
+
+        /* Cards & UI */
+        .card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 16px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.02);
+        }
+
+        .ad-card {
+            background: linear-gradient(135deg, #fff7ed 0%, #ffedd5 100%);
+            border: 1px dashed var(--accent);
+            border-radius: 12px;
+            padding: 12px 16px;
+            margin-bottom: 16px;
+            font-size: 13px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .ad-card span {
+            color: var(--accent);
+            font-weight: 700;
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        h2 {
+            font-size: 20px;
+            font-weight: 700;
+            margin-bottom: 12px;
+            color: var(--text);
+        }
+
+        h3 {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        p {
+            color: var(--text-muted);
+            font-size: 14px;
+            margin-bottom: 12px;
+        }
+
+        /* Forms */
+        .form-group {
+            margin-bottom: 14px;
+        }
+
+        label {
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 6px;
+            color: var(--text);
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-size: 15px;
+            background: var(--surface);
+            color: var(--text);
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            border-color: var(--primary);
+        }
+
+        .btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            padding: 12px 20px;
+            font-size: 15px;
+            font-weight: 600;
+            width: 100%;
+            cursor: pointer;
+            display: inline-flex;
+            justify-content: center;
+            align-items: center;
+            gap: 8px;
+            transition: background 0.2s;
+        }
+
+        .btn:active {
+            transform: scale(0.98);
+        }
+
+        .btn-secondary {
+            background: var(--border);
+            color: var(--text);
+        }
+
+        .btn-accent {
+            background: var(--accent);
+        }
+
+        .btn-sm {
+            padding: 8px 12px;
+            font-size: 13px;
+            width: auto;
+        }
+
+        /* Marketplace Grid */
+        .filters {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 16px;
+            overflow-x: auto;
+            padding-bottom: 4px;
+        }
+
+        .filter-chip {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 13px;
+            white-space: nowrap;
+            cursor: pointer;
+            font-weight: 500;
+        }
+
+        .filter-chip.active {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+
+        .product-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+        }
+
+        @media(min-width: 500px) {
+            .product-grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+
+        .product-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .product-thumb {
+            width: 100%;
+            height: 120px;
+            background: #f3f4f6;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 40px;
+            border-bottom: 1px solid var(--border);
+            position: relative;
+        }
+
+        .product-content {
+            padding: 10px;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .product-title {
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 4px;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .product-artisan {
+            font-size: 11px;
+            color: var(--text-muted);
+            margin-bottom: 6px;
+        }
+
+        .product-footer {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .product-price {
+            font-size: 15px;
+            font-weight: 700;
+            color: var(--primary-dark);
+        }
+
+        /* Bottom Nav Bar */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: var(--surface);
+            border-top: 1px solid var(--border);
+            display: flex;
+            justify-content: space-around;
+            padding: 8px 0 calc(8px + var(--safe-bottom)) 0;
+            z-index: 1000;
+        }
+
+        .nav-item {
+            background: none;
+            border: none;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            color: var(--text-muted);
+            font-size: 11px;
+            font-weight: 600;
+            cursor: pointer;
+            flex: 1;
+            padding: 4px;
+        }
+
+        .nav-item span.nav-icon {
+            font-size: 20px;
+            margin-bottom: 2px;
+        }
+
+        .nav-item.active {
+            color: var(--primary);
+        }
+
+        /* Modal Overlay */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.5);
+            z-index: 2000;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+        }
+
+        .modal-overlay.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: var(--surface);
+            width: 100%;
+            max-width: 450px;
+            border-radius: 16px;
+            padding: 20px;
+            max-height: 90vh;
+            overflow-y: auto;
+            position: relative;
+        }
+
+        .modal-close {
+            position: absolute;
+            top: 16px;
+            right: 16px;
+            background: var(--border);
+            border: none;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            margin-bottom: 16px;
+        }
+
+        .stat-box {
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 12px;
+            text-align: center;
+        }
+
+        .stat-box h4 {
+            font-size: 12px;
+            color: var(--text-muted);
+            margin-bottom: 4px;
+        }
+
+        .stat-box .val {
+            font-size: 18px;
+            font-weight: 800;
+            color: var(--primary);
+        }
+
+        .toast {
+            position: fixed;
+            top: 70px;
+            left: 50%;
+            transform: translateX(-50%) translateY(-20px);
+            background: #1c1917;
+            color: white;
+            padding: 10px 16px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 500;
+            opacity: 0;
+            pointer-events: none;
+            transition: all 0.3s ease;
+            z-index: 3000;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            text-align: center;
+            max-width: 90%;
+        }
+
+        .toast.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="logo-area">
+            <span class="logo-icon">🧶</span>
+            <div class="logo-text">
+                <h1>CraftNaija</h1>
+                <span>Low-Data P2P Market</span>
+            </div>
+        </div>
+        <div class="header-actions">
+            <span class="badge-pill" id="dataSaverIndicator">⚡ 2G Lite Mode</span>
+        </div>
+    </header>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="toast">Action completed successfully</div>
+
+    <!-- MAIN VIEWS -->
+
+    <!-- VIEW 1: EXPLORE / MARKETPLACE -->
+    <section id="view-explore" class="view active">
+        <div class="ad-card">
+            <div>
+                <span>Sponsored Ad</span>
+                <p style="margin: 2px 0 0 0; font-weight: 600; color: var(--text);">Need Quality Ankara & Beads? Call Mama Nkechi @ Alaba: 08031234567</p>
+            </div>
+        </div>
+
+        <div class="form-group" style="margin-bottom: 12px;">
+            <input type="text" id="searchInput" placeholder="Search crafts, beads, leather shoes, pottery...">
+        </div>
+
+        <div class="filters" id="categoryFilters">
+            <div class="filter-chip active" data-cat="all">All Crafts</div>
+            <div class="filter-chip" data-cat="Ankara & Textiles">Ankara</div>
+            <div class="filter-chip" data-cat="Beads & Jewelry">Beads</div>
+            <div class="filter-chip" data-cat="Leather & Shoes">Leather</div>
+            <div class="filter-chip" data-cat="Pottery & Decor">Decor</div>
+        </div>
+
+        <div class="product-grid" id="productGrid">
+            <!-- Dynamically populated -->
+        </div>
+    </section>
+
+    <!-- VIEW 2: SELL / ARTISAN DASHBOARD -->
+    <section id="view-sell" class="view">
+        <div class="card">
+            <h2>Artisan Hub & Inventory</h2>
+            <p>List your handmade crafts for buyers across Nigeria. Orders route directly to your WhatsApp.</p>
+            <button class="btn" id="openAddProductModalBtn">➕ List New Craft Item</button>
+        </div>
+
+        <div class="card">
+            <h3>Storefront Plan & Commission</h3>
+            <div class="stats-grid" style="margin-top: 12px;">
+                <div class="stat-box">
+                    <h4>Current Tier</h4>
+                    <div class="val" id="storeTierDisplay">Free Starter</div>
+                </div>
+                <div class="stat-box">
+                    <h4>Est. Commission (5-10%)</h4>
+                    <div class="val" id="commissionDisplay">₦0</div>
+                </div>
+            </div>
+            <div id="upgradeSection">
+                <button class="btn btn-accent btn-sm" id="upgradeStoreBtn">✨ Upgrade Storefront (₦2,000/mo)</button>
+            </div>
+        </div>
+
+        <div class="card">
+            <h3>Your Listed Inventory</h3>
+            <div id="myProductList" style="margin-top: 10px;">
+                <!-- Populate user items -->
+            </div>
+        </div>
+    </section>
+
+    <!-- VIEW 3: ORDERS -->
+    <section id="view-orders" class="view">
+        <div class="card">
+            <h2>P2P Orders & WhatsApp Logs</h2>
+            <p>Track orders initiated through the platform. Coordinate delivery & payment directly via WhatsApp.</p>
+        </div>
+
+        <div id="ordersListContainer">
+            <!-- Populated orders -->
+        </div>
+    </section>
+
+    <!-- VIEW 4: DATA SAVER SETTINGS -->
+    <section id="view-settings" class="view">
+        <div class="card">
+            <h2>Low-Data & Offline Settings</h2>
+            <p>CraftNaija is optimized for 2G/3G networks with minimal data usage.</p>
+            
+            <div class="form-group" style="margin-top: 16px;">
+                <label>Network Quality Mode</label>
+                <select id="dataModeSelect">
+                    <option value="ultra">Ultra-Lite (Text & Emoji only, 0 image load)</option>
+                    <option value="standard" selected>Standard Lite (Icons & Compressed Data)</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>Saved Data Cache</label>
+                <button class="btn btn-secondary btn-sm" id="clearCacheBtn">Clear Local Storage Cache</button>
+            </div>
+        </div>
+
+        <div class="card">
+            <h3>About CraftNaija P2P</h3>
+            <p>Connecting Nigerian artisans directly with buyers. Built with zero bloat, lightning speed, and instant WhatsApp integration.</p>
+        </div>
+    </section>
+
+    <!-- BOTTOM NAVIGATION -->
+    <nav class="bottom-nav">
+        <button class="nav-item active" data-target="view-explore">
+            <span class="nav-icon">🛍️</span>
+            Explore
+        </button>
+        <button class="nav-item" data-target="view-sell">
+            <span class="nav-icon">🔨</span>
+            Artisan Hub
+        </button>
+        <button class="nav-item" data-target="view-orders">
+            <span class="nav-icon">📦</span>
+            Orders
+        </button>
+        <button class="nav-item" data-target="view-settings">
+            <span class="nav-icon">⚙️</span>
+            Settings
+        </button>
+    </nav>
+
+    <!-- PRODUCT DETAIL / ORDER MODAL -->
+    <div class="modal-overlay" id="productModal">
+        <div class="modal-content">
+            <button class="modal-close" id="closeProductModal">&times;</button>
+            <div id="modalProductDetails">
+                <!-- Dynamically populated -->
+            </div>
+        </div>
+    </div>
+
+    <!-- ADD PRODUCT MODAL -->
+    <div class="modal-overlay" id="addProductModal">
+        <div class="modal-content">
+            <button class="modal-close" id="closeAddModal">&times;</button>
+            <h2>List a Handmade Item</h2>
+            <form id="addProductForm">
+                <div class="form-group">
+                    <label>Craft Title</label>
+                    <input type="text" id="newTitle" required placeholder="e.g. Handwoven Aso Oke Cap">
+                </div>
+                <div class="form-group">
+                    <label>Category</label>
+                    <select id="newCategory">
+                        <option value="Ankara & Textiles">Ankara & Textiles</option>
+                        <option value="Beads & Jewelry">Beads & Jewelry</option>
+                        <option value="Leather & Shoes">Leather & Shoes</option>
+                        <option value="Pottery & Decor">Pottery & Decor</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Price (₦)</label>
+                    <input type="number" id="newPrice" required placeholder="5000">
+                </div>
+                <div class="form-group">
+                    <label>Artisan / Business Name</label>
+                    <input type="text" id="newArtisan" required placeholder="Tunde Crafts Lagos">
+                </div>
+                <div class="form-group">
+                    <label>WhatsApp Number (for orders)</label>
+                    <input type="text" id="newWhatsapp" required placeholder="2348012345678">
+                </div>
+                <div class="form-group">
+                    <label>Emoji Icon (Data-saving visual)</label>
+                    <select id="newEmoji">
+                        <option value="🧶">🧶 Yarn / Fabrics</option>
+                        <option value="📿">📿 Beads / Jewelry</option>
+                        <option value="👞">👞 Leather / Shoes</option>
+                        <option value="🏺">🏺 Pottery / Decor</option>
+                        <option value="🧺">🧺 Woven Baskets</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Description</label>
+                    <textarea id="newDesc" rows="3" placeholder="Handmade with pure local materials..."></textarea>
+                </div>
+                <button type="submit" class="btn">Publish to Marketplace</button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // Data & State Management
+        const DEFAULT_PRODUCTS = [
+            {
+                id: 1,
+                title: "Handwoven Ankara Tote Bag",
+                category: "Ankara & Textiles",
+                price: 7500,
+                artisan: "Mama Ejiro Lagos",
+                whatsapp: "2348011112222",
+                emoji: "🧺",
+                desc: "Durable handmade tote bag crafted from authentic Ankara prints with leather handles."
+            },
+            {
+                id: 2,
+                title: "Traditional Coral Bead Necklace",
+                category: "Beads & Jewelry",
+                price: 15000,
+                artisan: "Benin Royal Beads",
+                whatsapp: "2348022223333",
+                emoji: "📿",
+                desc: "Classic wedding and traditional ceremony coral bead set, handcrafted to perfection."
+            },
+            {
+                id: 3,
+                title: "Handmade Pure Leather Slippers",
+                category: "Leather & Shoes",
+                price: 6000,
+                artisan: "Aba Leatherworks",
+                whatsapp: "2348033334444",
+                emoji: "👞",
+                desc: "Sturdy, comfortable unisex leather sandals made by skilled artisans in Aba."
+            },
+            {
+                id: 4,
+                title: "Terracotta Clay Flower Vase",
+                category: "Pottery & Decor",
+                price: 4500,
+                artisan: "Ikorodu Pottery Hub",
+                whatsapp: "2348044445555",
+                emoji: "🏺",
+                desc: "Hand-moulded clay vase fired locally, perfect for home and office interior decor."
+            }
+        ];
+
+        let state = {
+            products: [],
+            orders: [],
+            storeTier: 'Free Starter',
+            commissionTotal: 0,
+            activeCategory: 'all',
+            searchQuery: '',
+            dataMode: 'standard'
+        };
+
+        // LocalStorage Init
+        function loadState() {
+            try {
+                const savedProducts = localStorage.getItem('craft_products');
+                const savedOrders = localStorage.getItem('craft_orders');
+                const savedTier = localStorage.getItem('craft_tier');
+                const savedComm = localStorage.getItem('craft_comm');
+                const savedMode = localStorage.getItem('craft_mode');
+
+                if (savedProducts) state.products = JSON.parse(savedProducts);
+                else state.products = DEFAULT_PRODUCTS;
+
+                if (savedOrders) state.orders = JSON.parse(savedOrders);
+                if (savedTier) state.storeTier = savedTier;
+                if (savedComm) state.commissionTotal = parseFloat(savedComm);
+                if (savedMode) state.dataMode = savedMode;
+            } catch (e) {
+                state.products = DEFAULT_PRODUCTS;
+            }
+        }
+
+        function saveState() {
+            try {
+                localStorage.setItem('craft_products', JSON.stringify(state.products));
+                localStorage.setItem('craft_orders', JSON.stringify(state.orders));
+                localStorage.setItem('craft_tier', state.storeTier);
+                localStorage.setItem('craft_comm', state.commissionTotal);
+                localStorage.setItem('craft_mode', state.dataMode);
+            } catch (e) {
+                console.error("Storage error", e);
+            }
+        }
+
+        // DOM Elements
+        const views = document.querySelectorAll('.view');
+        const navItems = document.querySelectorAll('.nav-item');
+        const productGrid = document.getElementById('productGrid');
+        const searchInput = document.getElementById('searchInput');
+        const categoryFilters = document.getElementById('categoryFilters');
+        const toast = document.getElementById('toast');
+        
+        const productModal = document.getElementById('productModal');
+        const closeProductModal = document.getElementById('closeProductModal');
+        const modalProductDetails = document.getElementById('modalProductDetails');
+
+        const addProductModal = document.getElementById('addProductModal');
+        const openAddProductModalBtn = document.getElementById('openAddProductModalBtn');
+        const closeAddModal = document.getElementById('closeAddModal');
+        const addProductForm = document.getElementById('addProductForm');
+
+        const myProductList = document.getElementById('myProductList');
+        const ordersListContainer = document.getElementById('ordersListContainer');
+        const storeTierDisplay = document.getElementById('storeTierDisplay');
+        const commissionDisplay = document.getElementById('commissionDisplay');
+        const upgradeStoreBtn = document.getElementById('upgradeStoreBtn');
+        const dataModeSelect = document.getElementById('dataModeSelect');
+        const clearCacheBtn = document.getElementById('clearCacheBtn');
+        const dataSaverIndicator = document.getElementById('dataSaverIndicator');
+
+        // Utility Functions
+        function showToast(message) {
+            if (!toast) return;
+            toast.textContent = message;
+            toast.classList.add('show');
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 2500);
+        }
+
+        function formatNaira(amount) {
+            return '₦' + Number(amount).toLocaleString();
+        }
+
+        // Navigation Handler
+        navItems.forEach(item => {
+            item.addEventListener('click', () => {
+                const targetViewId = item.getAttribute('data-target');
+                
+                navItems.forEach(nav => nav.classList.remove('active'));
+                item.classList.add('active');
+
+                views.forEach(view => view.classList.remove('active'));
+                const targetView = document.getElementById(targetViewId);
+                if (targetView) targetView.classList.add('active');
+
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            });
+        });
+
+        // Render Marketplace Products
+        function renderProducts() {
+            if (!productGrid) return;
+            
+            let filtered = state.products.filter(p => {
+                const matchesCat = state.activeCategory === 'all' || p.category === state.activeCategory;
+                const matchesSearch = p.title.toLowerCase().includes(state.searchQuery.toLowerCase()) || 
+                                      p.artisan.toLowerCase().includes(state.searchQuery.toLowerCase()) ||
+                                      p.category.toLowerCase().includes(state.searchQuery.toLowerCase());
+                return matchesCat && matchesSearch;
+            });
+
+            if (filtered.length === 0) {
+                productGrid.innerHTML = `<div style="grid-column: span 2; text-align: center; padding: 30px; color: var(--text-muted);">No craft items found matching your query.</div>`;
+                return;
+            }
+
+            productGrid.innerHTML = filtered.map(p => `
+                <div class="product-card" data-id="${p.id}">
+                    <div class="product-thumb">${p.emoji || '🧶'}</div>
+                    <div class="product-content">
+                        <div>
+                            <div class="product-title">${escapeHtml(p.title)}</div>
+                            <div class="product-artisan">by ${escapeHtml(p.artisan)}</div>
+                        </div>
+                        <div class="product-footer">
+                            <div class="product-price">${formatNaira(p.price)}</div>
+                            <button class="btn btn-sm order-trigger-btn" data-id="${p.id}">Order via WhatsApp</button>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+
+            // Bind click handlers to product cards and buttons
+            document.querySelectorAll('.order-trigger-btn').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    const id = parseInt(btn.getAttribute('data-id'));
+                    openProductDetails(id);
+                });
+            });
+
+            document.querySelectorAll('.product-card').forEach(card => {
+                card.addEventListener('click', () => {
+                    const id = parseInt(card.getAttribute('data-id'));
+                    openProductDetails(id);
+                });
+            });
+        }
+
+        function escapeHtml(str) {
+            return str.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#039;");
+        }
+
+        // Search & Filter Listeners
+        if (searchInput) {
+            searchInput.addEventListener('input', (e) => {
+                state.searchQuery = e.target.value.trim();
+                renderProducts();
+            });
+        }
+
+        const chips = categoryFilters ? categoryFilters.querySelectorAll('.filter-chip') : [];
+        chips.forEach(chip => {
+            chip.addEventListener('click', () => {
+                chips.forEach(c => c.classList.remove('active'));
+                chip.classList.add('active');
+                state.activeCategory = chip.getAttribute('data-cat');
+                renderProducts();
+            });
+        });
+
+        // Product Details Modal & WhatsApp Order Trigger
+        function openProductDetails(id) {
+            const product = state.products.find(p => p.id === id);
+            if (!product || !modalProductDetails || !productModal) return;
+
+            const commissionRate = 0.08; // 8% avg commission
+            const estimatedCommission = Math.round(product.price * commissionRate);
+
+            modalProductDetails.innerHTML = `
+                <div style="font-size: 50px; text-align: center; margin-bottom: 10px;">${product.emoji || '🧶'}</div>
+                <h2 style="margin-bottom: 6px;">${escapeHtml(product.title)}</h2>
+                <p style="margin-bottom: 4px;"><strong>Artisan:</strong> ${escapeHtml(product.artisan)}</p>
+                <p style="margin-bottom: 4px;"><strong>Category:</strong> ${escapeHtml(product.category)}</p>
+                <p style="font-size: 18px; font-weight: 700; color: var(--primary-dark); margin: 10px 0;">${formatNaira(product.price)}</p>
+                <p style="margin-bottom: 16px; background: var(--bg); padding: 10px; border-radius: 8px;">${escapeHtml(product.desc || 'No description provided.')}</p>
+                
+                <div style="background: var(--primary-light); padding: 12px; border-radius: 8px; margin-bottom: 16px; font-size: 13px;">
+                    💡 <strong>Low-Data P2P Ordering:</strong> Clicking below opens WhatsApp directly with the artisan. No heavy checkout forms needed!
+                </div>
+
+                <button class="btn" id="confirmWhatsAppOrderBtn" data-id="${product.id}">
+                    💬 Send Order to Artisan on WhatsApp
+                </button>
+            `;
+
+            productModal.classList.add('active');
+
+            const confirmBtn = document.getElementById('confirmWhatsAppOrderBtn');
+            if (confirmBtn) {
+                confirmBtn.addEventListener('click', () => {
+                    triggerWhatsAppOrder(product, estimatedCommission);
+                });
+            }
+        }
+
+        function triggerWhatsAppOrder(product, commission) {
+            // Record order in state
+            const newOrder = {
+                id: Date.now(),
+                productTitle: product.title,
+                price: product.price,
+                artisan: product.artisan,
+                whatsapp: product.whatsapp,
+                date: new Date().toLocaleDateString() + ' ' + new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})
+            };
+
+            state.orders.unshift(newOrder);
+            state.commissionTotal += commission;
+            saveState();
+
+            renderOrders();
+            renderArtisanHub();
+
+            productModal.classList.remove('active');
+            showToast('Order logged! Opening WhatsApp...');
+
+            // Open WhatsApp link
+            const message = encodeURIComponent(`Hello ${product.artisan}, I want to order your craft item: *${product.title}* (${formatNaira(product.price)}) via CraftNaija P2P Marketplace.`);
+            const waUrl = `https://wa.me/${product.whatsapp}?text=${message}`;
+            
+            setTimeout(() => {
+                window.open(waUrl, '_blank');
+            }, 500);
+        }
+
+        if (closeProductModal && productModal) {
+            closeProductModal.addEventListener('click', () => {
+                productModal.classList.remove('active');
+            });
+            productModal.addEventListener('click', (e) => {
+                if (e.target === productModal) productModal.classList.remove('active');
+            });
+        }
+
+        // Artisan Hub & Inventory Management
+        if (openAddProductModalBtn && addProductModal) {
+            openAddProductModalBtn.addEventListener('click', () => {
+                addProductModal.classList.add('active');
+            });
+        }
+
+        if (closeAddModal && addProductModal) {
+            closeAddModal.addEventListener('click', () => {
+                addProductModal.classList.remove('active');
+            });
+            addProductModal.addEventListener('click', (e) => {
+                if (e.target === addProductModal) addProductModal.classList.remove('active');
+            });
+        }
+
+        if (addProductForm) {
+            addProductForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                const title = document.getElementById('newTitle').value.trim();
+                const category = document.getElementById('newCategory').value;
+                const price = parseFloat(document.getElementById('newPrice').value);
+                const artisan = document.getElementById('newArtisan').value.trim();
+                const whatsapp = document.getElementById('newWhatsapp').value.trim();
+                const emoji = document.getElementById('newEmoji').value;
+                const desc = document.getElementById('newDesc').value.trim();
+
+                if (!title || isNaN(price) || !artisan || !whatsapp) {
+                    showToast('Please fill all required fields correctly.');
+                    return;
+                }
+
+                const newProduct = {
+                    id: Date.now(),
+                    title,
+                    category,
+                    price,
+                    artisan,
+                    whatsapp,
+                    emoji,
+                    desc
+                };
+
+                state.products.unshift(newProduct);
+                saveState();
+                renderProducts();
+                renderArtisanHub();
+
+                addProductModal.classList.remove('active');
+                addProductForm.reset();
+                showToast('Craft listed successfully!');
+            });
+        }
+
+        function renderArtisanHub() {
+            if (storeTierDisplay) storeTierDisplay.textContent = state.storeTier;
+            if (commissionDisplay) commissionDisplay.textContent = formatNaira(state.commissionTotal);
+
+            if (myProductList) {
+                if (state.products.length === 0) {
+                    myProductList.innerHTML = `<p>No items listed yet.</p>`;
+                    return;
+                }
+
+                myProductList.innerHTML = state.products.map(p => `
+                    <div style="display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--border);">
+                        <div>
+                            <strong>${escapeHtml(p.emoji)} ${escapeHtml(p.title)}</strong>
+                            <div style="font-size: 12px; color: var(--text-muted);">${formatNaira(p.price)} • ${escapeHtml(p.category)}</div>
+                        </div>
+                        <button class="btn btn-secondary btn-sm delete-prod-btn" data-id="${p.id}">Delete</button>
+                    </div>
+                `).join('');
+
+                document.querySelectorAll('.delete-prod-btn').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        const id = parseInt(btn.getAttribute('data-id'));
+                        state.products = state.products.filter(p => p.id !== id);
+                        saveState();
+                        renderProducts();
+                        renderArtisanHub();
+                        showToast('Item removed.');
+                    });
+                });
+            }
+        }
+
+        if (upgradeStoreBtn) {
+            upgradeStoreBtn.addEventListener('click', () => {
+                state.storeTier = 'Pro Verified Storefront';
+                saveState();
+                renderArtisanHub();
+                showToast('Storefront upgraded to Pro (₦2,000/mo billed via mobile carrier/ussd)!');
+            });
+        }
+
+        // Render Orders View
+        function renderOrders() {
+            if (!ordersListContainer) return;
+
+            if (state.orders.length === 0) {
+                ordersListContainer.innerHTML = `
+                    <div class="card" style="text-align: center; padding: 30px;">
+                        <p>No orders logged yet. Explore crafts and place an order via WhatsApp to see logs here.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            ordersListContainer.innerHTML = state.orders.map(o => `
+                <div class="card">
+                    <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 8px;">
+                        <div>
+                            <strong>${escapeHtml(o.productTitle)}</strong>
+                            <div style="font-size: 12px; color: var(--text-muted);">Artisan: ${escapeHtml(o.artisan)}</div>
+                        </div>
+                        <span class="badge-pill">WhatsApp P2P</span>
+                    </div>
+                    <div style="font-size: 15px; font-weight: 700; color: var(--primary); margin-bottom: 6px;">${formatNaira(o.price)}</div>
+                    <div style="font-size: 12px; color: var(--text-muted);">Initiated: ${o.date}</div>
+                    <div style="margin-top: 10px;">
+                        <a href="https://wa.me/${o.whatsapp}" target="_blank" class="btn btn-secondary btn-sm" style="text-decoration: none; display: inline-block;">Re-open WhatsApp Chat</a>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Settings / Data Mode
+        if (dataModeSelect) {
+            dataModeSelect.value = state.dataMode;
+            dataModeSelect.addEventListener('change', (e) => {
+                state.dataMode = e.target.value;
+                saveState();
+                updateDataModeUI();
+                showToast('Data mode updated.');
+            });
+        }
+
+        function updateDataModeUI() {
+            if (dataSaverIndicator) {
+                if (state.dataMode === 'ultra') {
+                    dataSaverIndicator.textContent = '⚡ Ultra-Lite Mode (0 Images)';
+                } else {
+                    dataSaverIndicator.textContent = '⚡ 2G Lite Mode';
+                }
+            }
+        }
+
+        if (clearCacheBtn) {
+            clearCacheBtn.addEventListener('click', () => {
+                try {
+                    localStorage.clear();
+                    state.products = DEFAULT_PRODUCTS;
+                    state.orders = [];
+                    state.storeTier = 'Free Starter';
+                    state.commissionTotal = 0;
+                    saveState();
+                    renderProducts();
+                    renderArtisanHub();
+                    renderOrders();
+                    showToast('Cache cleared & reset to defaults.');
+                } catch (e) {
+                    showToast('Error clearing cache.');
+                }
+            });
+        }
+
+        // Initial Boot
+        loadState();
+        renderProducts();
+        renderArtisanHub();
+        renderOrders();
+        updateDataModeUI();
+
+    </script>
+</body>
+</html>
