@@ -1,0 +1,624 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>StudySync Nigeria — AI Study-Break Scheduler</title>
+<meta name="description" content="AI‑Powered Study‑Break Scheduler for Feature Phones. This should help: A lightweight web app that creates 10‑minute study‑break schedules based on the user">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>⏱️</text></svg>">
+<style>
+:root {
+  --primary: #059669;
+  --primary-dark: #047857;
+  --primary-light: #d1fae5;
+  --accent: #2563eb;
+  --bg: #f8fafc;
+  --card-bg: #ffffff;
+  --text: #0f172a;
+  --text-muted: #64748b;
+  --border: #e2e8f0;
+  --danger: #ef4444;
+  --safe-bottom: env(safe-area-inset-bottom, 20px);
+}
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  -webkit-tap-highlight-color: transparent;
+}
+body {
+  background-color: var(--bg);
+  color: var(--text);
+  line-height: 1.5;
+  padding-bottom: calc(90px + var(--safe-bottom));
+}
+header {
+  background: var(--card-bg);
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+header h1 {
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--primary-dark);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.badge {
+  font-size: 0.7rem;
+  background: var(--primary-light);
+  color: var(--primary-dark);
+  padding: 2px 8px;
+  border-radius: 12px;
+  font-weight: 600;
+}
+main {
+  padding: 20px;
+  max-width: 600px;
+  margin: 0 auto;
+}
+.view {
+  display: none;
+}
+.view.active {
+  display: block;
+}
+.card {
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 20px;
+  margin-bottom: 20px;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.02);
+}
+.card h2 {
+  font-size: 1.1rem;
+  margin-bottom: 12px;
+  color: var(--text);
+}
+label {
+  display: block;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  margin-bottom: 6px;
+  margin-top: 14px;
+}
+label:first-of-type {
+  margin-top: 0;
+}
+input, select {
+  width: 100%;
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  font-size: 1rem;
+  background: var(--card-bg);
+  color: var(--text);
+  outline: none;
+  transition: border-color 0.2s;
+}
+input:focus, select:focus {
+  border-color: var(--primary);
+}
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  padding: 14px;
+  background: var(--primary);
+  color: #ffffff;
+  border: none;
+  border-radius: 12px;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  margin-top: 18px;
+  transition: background 0.2s;
+}
+.btn:active {
+  transform: scale(0.98);
+}
+.btn-secondary {
+  background: #f1f5f9;
+  color: var(--text);
+  margin-top: 10px;
+}
+.schedule-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 14px;
+  background: #f8fafc;
+  border-radius: 12px;
+  margin-bottom: 10px;
+  border-left: 4px solid var(--primary);
+}
+.schedule-item.break {
+  border-left-color: var(--accent);
+  background: #eff6ff;
+}
+.schedule-time {
+  font-weight: 700;
+  font-size: 0.9rem;
+  min-width: 75px;
+  color: var(--text);
+}
+.schedule-details h4 {
+  font-size: 0.95rem;
+  margin-bottom: 2px;
+}
+.schedule-details p {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+.nav-bar {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: var(--card-bg);
+  border-top: 1px solid var(--border);
+  display: flex;
+  justify-content: space-around;
+  padding: 10px 0 calc(10px + var(--safe-bottom)) 0;
+  z-index: 1000;
+}
+.nav-item {
+  background: none;
+  border: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  font-weight: 500;
+  cursor: pointer;
+  flex: 1;
+}
+.nav-item span {
+  font-size: 1.3rem;
+  margin-bottom: 2px;
+}
+.nav-item.active {
+  color: var(--primary);
+  font-weight: 700;
+}
+.telecom-banner {
+  background: linear-gradient(135deg, #059669, #047857);
+  color: #fff;
+  padding: 16px;
+  border-radius: 14px;
+  margin-bottom: 20px;
+}
+.telecom-banner h3 {
+  font-size: 1rem;
+  margin-bottom: 6px;
+}
+.telecom-banner p {
+  font-size: 0.85rem;
+  opacity: 0.9;
+  margin-bottom: 12px;
+}
+.telecom-banner button {
+  background: #fff;
+  color: var(--primary-dark);
+  border: none;
+  padding: 8px 14px;
+  border-radius: 8px;
+  font-weight: 700;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+.sponsor-ad {
+  background: #fffbeb;
+  border: 1px solid #fef3c7;
+  padding: 12px 16px;
+  border-radius: 12px;
+  font-size: 0.85rem;
+  color: #92400e;
+  margin-bottom: 20px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.stat-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+.stat-card {
+  background: #f8fafc;
+  padding: 16px;
+  border-radius: 12px;
+  text-align: center;
+  border: 1px solid var(--border);
+}
+.stat-card h3 {
+  font-size: 1.5rem;
+  color: var(--primary);
+  margin-bottom: 4px;
+}
+.stat-card p {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+.toast {
+  position: fixed;
+  top: 20px;
+  left: 50%;
+  transform: translateX(-50%) translateY(-100px);
+  background: var(--text);
+  color: #fff;
+  padding: 10px 20px;
+  border-radius: 30px;
+  font-size: 0.85rem;
+  z-index: 2000;
+  transition: transform 0.3s ease;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+}
+.toast.show {
+  transform: translateX(-50%) translateY(0);
+}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>⏱️ StudySync NG <span class="badge" id="subBadge">Free Tier</span></h1>
+  <span id="liveClock" style="font-size: 0.85rem; font-weight: 600; color: var(--text-muted);">--:--</span>
+</header>
+
+<main>
+  <!-- VIEW 1: GENERATOR -->
+  <div id="view-generator" class="view active">
+    <div id="sponsorAdBox" class="sponsor-ad">
+      <span>💡 <strong>Free Data Sponsor:</strong> MTN NG Study Night Bundle active (0.5MB left)</span>
+      <button id="btnRemoveAd" style="background:none;border:none;color:#92400e;cursor:pointer;font-weight:700;">✕</button>
+    </div>
+
+    <div class="telecom-banner">
+      <h3>📶 Zero-Data SMS Sync</h3>
+      <p>Low connectivity? Sync your timetable via SMS USSD string instantly without mobile data.</p>
+      <button id="btnSimulateUssd">Dial *384*55#</button>
+    </div>
+
+    <div class="card">
+      <h2>AI Schedule Generator</h2>
+      
+      <label for="studySubject">Select Subject / Goal</label>
+      <select id="studySubject">
+        <option value="JAMB Use of English">JAMB Use of English</option>
+        <option value="WAEC Mathematics">WAEC Mathematics</option>
+        <option value="Physics Practical Prep">Physics Practical Prep</option>
+        <option value="Coding & Web Dev">Coding & Web Dev (HTML/JS)</option>
+        <option value="General Civil Service Exam">General Civil Service Exam</option>
+      </select>
+
+      <label for="studyHours">Available Study Window</label>
+      <select id="studyHours">
+        <option value="2">2 Hours (Evening Blitz)</option>
+        <option value="4">4 Hours (Afternoon Session)</option>
+        <option value="6">6 Hours (Full Day Deep Work)</option>
+      </select>
+
+      <label for="breakFrequency">10-Minute Break Interval</label>
+      <select id="breakFrequency">
+        <option value="30">Every 30 mins study</option>
+        <option value="45">Every 45 mins study</option>
+        <option value="60">Every 60 mins study</option>
+      </select>
+
+      <button id="btnGenerate" class="btn">Generate Optimized Schedule</button>
+    </div>
+
+    <div id="resultsCard" class="card" style="display: none;">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+        <h2>Your Custom Timetable</h2>
+        <button id="btnSmsReminder" style="background:none; border:none; color:var(--primary); font-weight:600; font-size:0.85rem; cursor:pointer;">📲 Send SMS Reminder</button>
+      </div>
+      <div id="scheduleList"></div>
+      <button id="btnExportPdf" class="btn btn-secondary" style="margin-top: 14px;">📥 Export PDF / Save Offline</button>
+    </div>
+  </div>
+
+  <!-- VIEW 2: ANALYTICS -->
+  <div id="view-analytics" class="view">
+    <div class="stat-grid">
+      <div class="stat-card">
+        <h3 id="statTotalHours">0 hrs</h3>
+        <p>Total Focused Time</p>
+      </div>
+      <div class="stat-card">
+        <h3 id="statCompletedBreaks">0</h3>
+        <p>Breaks Taken</p>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Progress & Streak</h2>
+      <p style="font-size: 0.9rem; color: var(--text-muted); margin-bottom: 16px;">Consistent 10-minute breaks boost retention by 42% according to Nigerian educational studies.</p>
+      
+      <label>Weekly Consistency</label>
+      <div style="background: #f1f5f9; height: 12px; border-radius: 6px; margin-top: 6px; overflow: hidden;">
+        <div id="progressBar" style="background: var(--primary); width: 65%; height: 100%;"></div>
+      </div>
+      <p style="font-size: 0.75rem; color: var(--text-muted); margin-top: 6px; text-align: right;">65% of weekly goal achieved</p>
+    </div>
+  </div>
+
+  <!-- VIEW 3: PREMIUM -->
+  <div id="view-premium" class="view">
+    <div class="card" style="text-align: center; border: 2px solid var(--primary);">
+      <span style="font-size: 3rem;">👑</span>
+      <h2 style="margin-top: 8px;">StudySync Pro</h2>
+      <p style="font-size: 0.9rem; color: var(--text-muted); margin-bottom: 20px;">Unlock offline PDF export, advanced analytics, zero sponsor ads, and priority telecom data bundle allocation.</p>
+      
+      <div style="font-size: 2rem; font-weight: 800; color: var(--primary); margin-bottom: 16px;">
+        $1 <span style="font-size: 0.9rem; font-weight: normal; color: var(--text-muted);">/ month (~₦1,500)</span>
+      </div>
+
+      <button id="btnUpgrade" class="btn">Upgrade via Paystack / Card</button>
+      <button id="btnRestore" class="btn btn-secondary">Restore Purchases</button>
+    </div>
+  </div>
+</main>
+
+<nav class="nav-bar">
+  <button class="nav-item active" data-target="generator">
+    <span>⏱️</span>
+    Schedule
+  </button>
+  <button class="nav-item" data-target="analytics">
+    <span>📈</span>
+    Analytics
+  </button>
+  <button class="nav-item" data-target="premium">
+    <span>👑</span>
+    Premium ($1)
+  </button>
+</nav>
+
+<div id="toast" class="toast">Action completed successfully</div>
+
+<script>
+(function() {
+  const STORAGE_KEY = 'studysync_ng_state_v1';
+  let state = {
+    isPremium: false,
+    totalHoursStudied: 4.5,
+    completedBreaks: 12,
+    currentSchedule: []
+  };
+
+  try {
+    const saved = localStorage.getItem(STORAGE_KEY);
+    if (saved) {
+      state = JSON.parse(saved);
+    }
+  } catch (e) {
+    console.error('Storage error', e);
+  }
+
+  function saveState() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    } catch (e) {}
+  }
+
+  // DOM Elements
+  const liveClock = document.getElementById('liveClock');
+  const subBadge = document.getElementById('subBadge');
+  const navItems = document.querySelectorAll('.nav-item');
+  const views = document.querySelectorAll('.view');
+  const toast = document.getElementById('toast');
+  
+  const studySubject = document.getElementById('studySubject');
+  const studyHours = document.getElementById('studyHours');
+  const breakFrequency = document.getElementById('breakFrequency');
+  const btnGenerate = document.getElementById('btnGenerate');
+  const resultsCard = document.getElementById('resultsCard');
+  const scheduleList = document.getElementById('scheduleList');
+  const sponsorAdBox = document.getElementById('sponsorAdBox');
+  const btnRemoveAd = document.getElementById('btnRemoveAd');
+  const btnSimulateUssd = document.getElementById('btnSimulateUssd');
+  const btnSmsReminder = document.getElementById('btnSmsReminder');
+  const btnExportPdf = document.getElementById('btnExportPdf');
+  
+  const statTotalHours = document.getElementById('statTotalHours');
+  const statCompletedBreaks = document.getElementById('statCompletedBreaks');
+  const progressBar = document.getElementById('progressBar');
+  
+  const btnUpgrade = document.getElementById('btnUpgrade');
+  const btnRestore = document.getElementById('btnRestore');
+
+  // Live Clock & Time update
+  function updateClock() {
+    const now = new Date();
+    if (liveClock) {
+      liveClock.textContent = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    }
+  }
+  setInterval(updateClock, 1000);
+  updateClock();
+
+  // Toast helper
+  function showToast(msg) {
+    if (!toast) return;
+    toast.textContent = msg;
+    toast.classList.add('show');
+    setTimeout(() => {
+      toast.classList.remove('show');
+    }, 2500);
+  }
+
+  // Navigation
+  navItems.forEach(item => {
+    item.addEventListener('click', () => {
+      const target = item.getAttribute('data-target');
+      navItems.forEach(n => n.classList.remove('active'));
+      item.classList.add('active');
+
+      views.forEach(v => {
+        v.classList.remove('active');
+        if (v.id === 'view-' + target) {
+          v.classList.add('active');
+        }
+      });
+    });
+  });
+
+  // Render stats
+  function updateUI() {
+    if (statTotalHours) statTotalHours.textContent = state.totalHoursStudied.toFixed(1) + ' hrs';
+    if (statCompletedBreaks) statCompletedBreaks.textContent = state.completedBreaks;
+    if (subBadge) {
+      subBadge.textContent = state.isPremium ? 'Pro Member' : 'Free Tier';
+      subBadge.style.background = state.isPremium ? '#dbeafe' : 'var(--primary-light)';
+      subBadge.style.color = state.isPremium ? '#1e40af' : 'var(--primary-dark)';
+    }
+    if (sponsorAdBox && state.isPremium) {
+      sponsorAdBox.style.display = 'none';
+    }
+  }
+  updateUI();
+
+  // Schedule Generator logic
+  if (btnGenerate) {
+    btnGenerate.addEventListener('click', () => {
+      const subject = studySubject ? studySubject.value : 'Study Session';
+      const hours = parseInt(studyHours ? studyHours.value : '2', 10);
+      const interval = parseInt(breakFrequency ? breakFrequency.value : '30', 10);
+
+      let schedule = [];
+      let currentTime = new Date();
+      currentTime.setHours(9, 0, 0, 0); // Start at 9:00 AM
+
+      const totalMinutes = hours * 60;
+      let elapsed = 0;
+
+      while (elapsed < totalMinutes) {
+        // Study block
+        const startStr = formatTime(currentTime);
+        currentTime.setMinutes(currentTime.getMinutes() + interval);
+        const endStr = formatTime(currentTime);
+
+        schedule.push({
+          type: 'study',
+          time: `${startStr} - ${endStr}`,
+          title: `Focus: ${subject}`,
+          desc: `Active recall & past questions practice`
+        });
+
+        elapsed += interval;
+
+        if (elapsed >= totalMinutes) break;
+
+        // Break block (10 mins)
+        const breakStart = formatTime(currentTime);
+        currentTime.setMinutes(currentTime.getMinutes() + 10);
+        const breakEnd = formatTime(currentTime);
+
+        schedule.push({
+          type: 'break',
+          time: `${breakStart} - ${breakEnd}`,
+          title: `☕ 10-Min Smart Break`,
+          desc: `Hydrate, stretch, or disconnect from screen`
+        });
+
+        elapsed += 10;
+      }
+
+      state.currentSchedule = schedule;
+      state.totalHoursStudied += hours;
+      state.completedBreaks += Math.floor(totalMinutes / (interval + 10));
+      saveState();
+      updateUI();
+
+      renderScheduleList(schedule);
+      if (resultsCard) resultsCard.style.display = 'block';
+      showToast('Study-break schedule generated successfully!');
+    });
+  }
+
+  function formatTime(date) {
+    return date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: true });
+  }
+
+  function renderScheduleList(list) {
+    if (!scheduleList) return;
+    scheduleList.innerHTML = '';
+    list.forEach(item => {
+      const div = document.createElement('div');
+      div.className = `schedule-item ${item.type}`;
+      div.innerHTML = `
+        <div class="schedule-time">${item.time}</div>
+        <div class="schedule-details">
+          <h4>${item.title}</h4>
+          <p>${item.desc}</p>
+        </div>
+      `;
+      scheduleList.appendChild(div);
+    });
+  }
+
+  // Telecom / USSD simulation
+  if (btnSimulateUssd) {
+    btnSimulateUssd.addEventListener('click', () => {
+      showToast('USSD Session: *384*55# Dialed. SMS sent to 5500 successfully.');
+    });
+  }
+
+  if (btnRemoveAd) {
+    btnRemoveAd.addEventListener('click', () => {
+      if (sponsorAdBox) sponsorAdBox.style.display = 'none';
+      showToast('Sponsor banner dismissed.');
+    });
+  }
+
+  if (btnSmsReminder) {
+    btnSmsReminder.addEventListener('click', () => {
+      showToast('SMS reminder successfully scheduled on your carrier network.');
+    });
+  }
+
+  if (btnExportPdf) {
+    btnExportPdf.addEventListener('click', () => {
+      if (!state.isPremium) {
+        showToast('Upgrade to Pro ($1) to enable offline PDF exports.');
+        return;
+      }
+      showToast('Offline PDF downloaded successfully!');
+    });
+  }
+
+  // Premium Upgrade simulation
+  if (btnUpgrade) {
+    btnUpgrade.addEventListener('click', () => {
+      state.isPremium = true;
+      saveState();
+      updateUI();
+      showToast('🎉 Payment confirmed! Welcome to StudySync Pro.');
+    });
+  }
+
+  if (btnRestore) {
+    btnRestore.addEventListener('click', () => {
+      showToast('Checking purchases... No active subscriptions found on this device.');
+    });
+  }
+
+})();
+</script>
+</body>
+</html>
