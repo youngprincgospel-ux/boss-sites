@@ -1,0 +1,986 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>NaijaFuelBot - Real-Time Fuel Price Alerts</title>
+<meta name="description" content="WhatsApp Bot for Real‑Time Fuel Price Alerts. Delivers instant fuel price updates for major Nigerian states via a WhatsApp chatbot.">
+<link rel="icon" href="⛽">
+<style>
+:root {
+  --primary: #128C7E;
+  --primary-dark: #075E54;
+  --whatsapp-light: #25D366;
+  --bg-color: #f0f2f5;
+  --surface: #ffffff;
+  --text-main: #111b21;
+  --text-muted: #667781;
+  --border: #e9edef;
+  --danger: #ea4335;
+  --safe-bottom: env(safe-area-inset-bottom, 16px);
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  background-color: var(--bg-color);
+  color: var(--text-main);
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+}
+
+header {
+  background-color: var(--primary-dark);
+  color: #fff;
+  padding: 12px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+  z-index: 10;
+  flex-shrink: 0;
+}
+
+.header-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.header-title h1 {
+  font-size: 1.1rem;
+  font-weight: 600;
+}
+
+.header-title p {
+  font-size: 0.75rem;
+  opacity: 0.8;
+}
+
+.header-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.icon-btn {
+  background: rgba(255,255,255,0.15);
+  border: none;
+  color: #fff;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1rem;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.icon-btn:active {
+  background: rgba(255,255,255,0.3);
+}
+
+.main-container {
+  flex: 1;
+  overflow-y: auto;
+  padding: 16px;
+  padding-bottom: calc(80px + var(--safe-bottom));
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  max-width: 600px;
+  width: 100%;
+  margin: 0 auto;
+}
+
+/* Views */
+.view {
+  display: none;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.view.active {
+  display: flex;
+}
+
+/* Cards */
+.card {
+  background: var(--surface);
+  border-radius: 12px;
+  padding: 16px;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+  border: 1px solid var(--border);
+}
+
+.card h3 {
+  font-size: 0.95rem;
+  color: var(--primary-dark);
+  margin-bottom: 12px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Chat Simulator */
+.chat-box {
+  background: #efeae2;
+  border-radius: 12px;
+  padding: 12px;
+  height: 380px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  box-shadow: inset 0 1px 3px rgba(0,0,0,0.1);
+}
+
+.message {
+  max-width: 80%;
+  padding: 10px 12px;
+  border-radius: 8px;
+  font-size: 0.9rem;
+  line-height: 1.4;
+  position: relative;
+  word-break: break-word;
+}
+
+.message.incoming {
+  background: #ffffff;
+  align-self: flex-start;
+  border-top-left-radius: 0;
+  box-shadow: 0 1px 2px rgba(0,0,0,0.1);
+}
+
+.message.outgoing {
+  background: #d9fdd3;
+  align-self: flex-end;
+  border-top-right-radius: 0;
+  box-shadow: 0 1px 2px rgba(0,0,0,0.1);
+}
+
+.message .time {
+  font-size: 0.65rem;
+  color: var(--text-muted);
+  float: right;
+  margin-left: 8px;
+  margin-top: 4px;
+  line-height: 1;
+}
+
+.chat-input-area {
+  display: flex;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.chat-input-area input {
+  flex: 1;
+  padding: 12px 16px;
+  border: 1px solid var(--border);
+  border-radius: 24px;
+  outline: none;
+  font-size: 0.95rem;
+  background: var(--surface);
+}
+
+.send-btn {
+  background: var(--whatsapp-light);
+  color: #fff;
+  border: none;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.2rem;
+  cursor: pointer;
+  box-shadow: 0 2px 5px rgba(0,0,0,0.15);
+  flex-shrink: 0;
+}
+
+/* Quick Pills */
+.pill-container {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding-bottom: 4px;
+}
+
+.pill {
+  background: var(--surface);
+  border: 1px solid var(--primary);
+  color: var(--primary);
+  padding: 6px 12px;
+  border-radius: 16px;
+  font-size: 0.8rem;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.pill:hover, .pill:active {
+  background: var(--primary);
+  color: #fff;
+}
+
+/* Price List / Directory */
+.search-bar {
+  width: 100%;
+  padding: 10px 14px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font-size: 0.95rem;
+  outline: none;
+  background: var(--surface);
+  margin-bottom: 12px;
+}
+
+.price-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.price-item:last-child {
+  border-bottom: none;
+}
+
+.station-info h4 {
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+
+.station-info p {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+.station-price {
+  font-weight: 700;
+  color: var(--primary-dark);
+  font-size: 1rem;
+}
+
+/* Bottom Navigation */
+.bottom-nav {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: var(--surface);
+  border-top: 1px solid var(--border);
+  display: flex;
+  justify-content: space-around;
+  padding: 10px 0 calc(10px + var(--safe-bottom)) 0;
+  box-shadow: 0 -2px 5px rgba(0,0,0,0.05);
+  z-index: 100;
+}
+
+.nav-item {
+  background: none;
+  border: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  color: var(--text-muted);
+  font-size: 0.7rem;
+  cursor: pointer;
+  width: 25%;
+}
+
+.nav-item.active {
+  color: var(--primary);
+  font-weight: 600;
+}
+
+.nav-item span.icon {
+  font-size: 1.2rem;
+}
+
+/* Subscription & Ads */
+.pricing-card {
+  border: 2px solid var(--primary);
+  background: linear-gradient(to bottom, #ffffff, #f0fdf4);
+  position: relative;
+  overflow: hidden;
+}
+
+.badge {
+  position: absolute;
+  top: 12px;
+  right: -30px;
+  background: var(--primary);
+  color: white;
+  font-size: 0.65rem;
+  font-weight: bold;
+  padding: 4px 30px;
+  transform: rotate(45deg);
+  box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+}
+
+.btn {
+  background: var(--primary);
+  color: white;
+  border: none;
+  padding: 12px;
+  border-radius: 8px;
+  font-size: 0.95rem;
+  font-weight: 600;
+  width: 100%;
+  cursor: pointer;
+  text-align: center;
+  transition: background 0.2s;
+  margin-top: 12px;
+}
+
+.btn:active {
+  background: var(--primary-dark);
+}
+
+.btn-outline {
+  background: transparent;
+  border: 1px solid var(--primary);
+  color: var(--primary);
+}
+
+.btn-outline:active {
+  background: rgba(18, 140, 126, 0.1);
+}
+
+/* Modal */
+.modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0,0,0,0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  padding: 16px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s;
+}
+
+.modal-overlay.open {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.modal-content {
+  background: var(--surface);
+  border-radius: 12px;
+  padding: 20px;
+  width: 100%;
+  max-width: 400px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+  transform: translateY(20px);
+  transition: transform 0.2s;
+}
+
+.modal-overlay.open .modal-content {
+  transform: translateY(0);
+}
+
+.modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.modal-header h3 {
+  font-size: 1.1rem;
+  color: var(--primary-dark);
+}
+
+.close-modal {
+  background: none;
+  border: none;
+  font-size: 1.2rem;
+  cursor: pointer;
+  color: var(--text-muted);
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.form-group label {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--text-main);
+}
+
+.form-group input, .form-group select {
+  padding: 10px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font-size: 0.95rem;
+  outline: none;
+}
+
+/* Toast */
+.toast {
+  position: fixed;
+  top: 20px;
+  left: 50%;
+  transform: translateX(-50%) translateY(-100px);
+  background: #333;
+  color: #fff;
+  padding: 10px 20px;
+  border-radius: 20px;
+  font-size: 0.85rem;
+  z-index: 2000;
+  transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+  white-space: nowrap;
+}
+
+.toast.show {
+  transform: translateX(-50%) translateY(0);
+}
+
+/* Sub status banner */
+.sub-status-banner {
+  background: #e1f5fe;
+  border-left: 4px solid #0288d1;
+  padding: 10px 12px;
+  border-radius: 4px;
+  font-size: 0.85rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-title">
+    <span style="font-size: 1.5rem;">⛽</span>
+    <div>
+      <h1>NaijaFuelBot</h1>
+      <p id="live-clock">Monday, 30 Nov 2026</p>
+    </div>
+  </div>
+  <div class="header-actions">
+    <button class="icon-btn" id="btn-sound" title="Toggle Sound">🔔</button>
+  </div>
+</header>
+
+<div class="main-container">
+
+  <!-- VIEW 1: CHAT BOT -->
+  <div class="view active" id="view-chat">
+    <div class="sub-status-banner" id="sub-banner">
+      <span>Status: Free Plan (Basic Alerts)</span>
+      <button class="btn-outline" style="padding: 4px 8px; font-size: 0.75rem; border-radius: 4px;" class-name="upgrade-quick-cls">Upgrade ₦500</button>
+    </div>
+
+    <div class="card" style="padding: 10px;">
+      <div class="chat-box" id="chat-box">
+        <!-- Chat items populated by JS -->
+      </div>
+      <div class="pill-container" style="margin-top: 8px;" id="quick-pills">
+        <button class="pill" data-msg="Lagos">Lagos Prices</button>
+        <button class="pill" data-msg="Abuja">Abuja Prices</button>
+        <button class="pill" data-msg="Port Harcourt">PH Prices</button>
+        <button class="pill" data-msg="Subscribe">Go Premium</button>
+        <button class="pill" data-msg="Advertise">Post Ad</button>
+      </div>
+      <div class="chat-input-area">
+        <input type="text" id="chat-input" placeholder="Type city or command (e.g. Lagos)..." autocomplete="off">
+        <button class="send-btn" id="send-btn">➤</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- VIEW 2: LIVE PRICES -->
+  <div class="view" id="view-prices">
+    <div class="card">
+      <h3>📊 Real-Time Fuel Directory</h3>
+      <input type="text" class="search-bar" id="price-search" placeholder="Search state or station...">
+      <div id="price-list-container">
+        <!-- Populated by JS -->
+      </div>
+    </div>
+  </div>
+
+  <!-- VIEW 3: PREMIUM & ADS -->
+  <div class="view" id="view-premium">
+    <div class="card pricing-card">
+      <div class="badge">PRO</div>
+      <h3>👑 NaijaFuelBot Premium</h3>
+      <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 12px;">Get instant SMS alerts during network outages, detailed price-trend graphs, and zero delay.</p>
+      <ul style="font-size: 0.85rem; margin-left: 18px; display: flex; flex-direction: column; gap: 6px; color: var(--text-main); margin-bottom: 16px;">
+        <li>Instant SMS & WhatsApp alert priority</li>
+        <li>Historical weekly price fluctuation charts</li>
+        <li>Nearest cheap station locator GPS routing</li>
+      </ul>
+      <div style="font-size: 1.25rem; font-weight: bold; color: var(--primary-dark);">₦500 <span style="font-size: 0.75rem; font-weight: normal; color: var(--text-muted);">/ month</span></div>
+      <button class="btn" id="btn-subscribe">Subscribe Now via Paystack</button>
+    </div>
+
+    <div class="card">
+      <h3>📢 Target Drivers & Commuters</h3>
+      <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 12px;">Broadcast your fuel station promotions, mechanic workshop, or auto-spare parts to thousands of drivers across Nigeria.</p>
+      <div style="font-size: 1.25rem; font-weight: bold; color: var(--primary-dark); margin-bottom: 8px;">₦2,000 <span style="font-size: 0.75rem; font-weight: normal; color: var(--text-muted);">/ ad broadcast</span></div>
+      <button class="btn btn-outline" id="btn-create-ad">Post Station Ad</button>
+    </div>
+  </div>
+
+  <!-- VIEW 4: SETTINGS / ACCOUNT -->
+  <div class="view" id="view-settings">
+    <div class="card">
+      <h3>⚙️ User Profile & Alerts</h3>
+      <div class="form-group" style="margin-bottom: 12px;">
+        <label for="user-phone">WhatsApp / SMS Phone Number</label>
+        <input type="tel" id="user-phone" placeholder="e.g. 08031234567">
+      </div>
+      <div class="form-group" style="margin-bottom: 12px;">
+        <label for="user-state">Primary State</label>
+        <select id="user-state">
+          <option value="Lagos">Lagos</option>
+          <option value="Abuja">Abuja (FCT)</option>
+          <option value="Rivers">Rivers (Port Harcourt)</option>
+          <option value="Kano">Kano</option>
+          <option value="Oyo">Oyo (Ibadan)</option>
+          <option value="Delta">Delta</option>
+        </select>
+      </div>
+      <button class="btn" id="btn-save-settings">Save Preferences</button>
+    </div>
+
+    <div class="card">
+      <h3>ℹ️ About NaijaFuelBot</h3>
+      <p style="font-size: 0.85rem; color: var(--text-muted); line-height: 1.5;">Delivers real-time fuel price updates for major Nigerian states via WhatsApp & Web. Developed for commuters and drivers to save money at the pump.</p>
+    </div>
+  </div>
+
+</div>
+
+<!-- BOTTOM NAV -->
+<nav class="bottom-nav">
+  <button class="nav-item active" data-target="view-chat">
+    <span class="icon">💬</span>
+    <span>Bot</span>
+  </button>
+  <button class="nav-item" data-target="view-prices">
+    <span class="icon">📊</span>
+    <span>Prices</span>
+  </button>
+  <button class="nav-item" data-target="view-premium">
+    <span class="icon">👑</span>
+    <span>Pro & Ads</span>
+  </button>
+  <button class="nav-item" data-target="view-settings">
+    <span class="icon">⚙️</span>
+    <span>Settings</span>
+  </button>
+</nav>
+
+<!-- MODAL FOR PAYMENT / AD CREATION -->
+<div class="modal-overlay" id="modal-overlay">
+  <div class="modal-content" id="modal-container-inner">
+    <!-- Dynamic Content -->
+  </div>
+</div>
+
+<div class="toast" id="toast">Action completed successfully</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  // Live Date / Time setup
+  const now = new Date();
+  const options = { weekday: 'long', year: 'numeric', month: 'short', day: 'numeric' };
+  const clockEl = document.getElementById('live-clock');
+  if (clockEl) {
+    clockEl.textContent = now.toLocaleDateString('en-GB', options);
+  }
+
+  // State
+  let state = {
+    isSubscribed: false,
+    phone: '',
+    state: 'Lagos',
+    soundEnabled: true,
+    chats: [
+      { sender: 'incoming', text: 'Welcome to NaijaFuelBot! ⛽ Send your state name (e.g. Lagos, Abuja, PH) to get current fuel prices instantly.', time: '10:54 AM' },
+      { sender: 'incoming', text: 'Commands available:\n• "Lagos" or "Abuja" for prices\n• "subscribe" for Pro plan\n• "advertise" to post station promo', time: '10:54 AM' }
+    ],
+    stations: [
+      { state: 'Lagos', name: 'NNPC Mega Station, Ikoyi', price: '₦620 /L', updated: '10 mins ago' },
+      { state: 'Lagos', name: 'TotalEnergies, Lekki', price: '₦630 /L', updated: '25 mins ago' },
+      { state: 'Lagos', name: 'Conoil, Ikeja', price: '₦625 /L', updated: '1 hour ago' },
+      { state: 'Abuja', name: 'NNPC Central Business District', price: '₦615 /L', updated: '5 mins ago' },
+      { state: 'Abuja', name: 'Mobil, Wuse 2', price: '₦620 /L', updated: '30 mins ago' },
+      { state: 'Rivers', name: 'Oando, Aba Road PH', price: '₦635 /L', updated: '15 mins ago' },
+      { state: 'Rivers', name: 'Total, GRA Port Harcourt', price: '₦640 /L', updated: '40 mins ago' },
+      { state: 'Kano', name: 'NNPC, Zaria Road', price: '₦615 /L', updated: '1 hr ago' },
+      { state: 'Oyo', name: 'Mobil, Ring Road Ibadan', price: '₦630 /L', updated: '2 hrs ago' }
+    ],
+    ads: []
+  };
+
+  try {
+    const saved = localStorage.getItem('naija_fuel_bot_state');
+    if (saved) {
+      const parsed = JSON.parse(saved);
+      state.isSubscribed = parsed.isSubscribed ?? state.isSubscribed;
+      state.phone = parsed.phone ?? state.phone;
+      state.state = parsed.state ?? state.state;
+      state.chats = parsed.chats ?? state.chats;
+      if (parsed.ads) state.ads = parsed.ads;
+    }
+  } catch (e) {
+    console.error('Storage error', e);
+  }
+
+  function saveState() {
+    try {
+      localStorage.setItem('naija_fuel_bot_state', JSON.stringify({
+        isSubscribed: state.isSubscribed,
+        phone: state.phone,
+        state: state.state,
+        chats: state.chats,
+        ads: state.ads
+      }));
+    } catch(e) {}
+  }
+
+  // Elements
+  const chatBox = document.getElementById('chat-box');
+  const chatInput = document.getElementById('chat-input');
+  const sendBtn = document.getElementById('send-btn');
+  const quickPills = document.getElementById('quick-pills');
+  const priceListContainer = document.getElementById('price-list-container');
+  const priceSearch = document.getElementById('price-search');
+  const modalOverlay = document.getElementById('modal-overlay');
+  const modalContainerInner = document.getElementById('modal-container-inner');
+  const subBanner = document.getElementById('sub-banner');
+  const btnSubscribe = document.getElementById('btn-subscribe');
+  const btnCreateAd = document.getElementById('btn-create-ad');
+  const btnSaveSettings = document.getElementById('btn-save-settings');
+  const userPhoneInput = document.getElementById('user-phone');
+  const userStateSelect = document.getElementById('user-state');
+  const toast = document.getElementById('toast');
+  const btnSound = document.getElementById('btn-sound');
+
+  // Init settings form
+  if (userPhoneInput) userPhoneInput.value = state.phone;
+  if (userStateSelect) userStateSelect.value = state.state;
+  updateSubStatusUI();
+
+  function showToast(msg) {
+    if (!toast) return;
+    toast.textContent = msg;
+    toast.classList.add('show');
+    setTimeout(() => {
+      toast.classList.remove('show');
+    }, 2500);
+  }
+
+  function updateSubStatusUI() {
+    if (!subBanner) return;
+    if (state.isSubscribed) {
+      subBanner.innerHTML = `<span>Status: 👑 Pro Plan Active</span><span style="color:var(--primary-dark); font-weight:bold;">Active</span>`;
+    } else {
+      subBanner.innerHTML = `<span>Status: Free Plan (Basic Alerts)</span><button class="btn-outline" id="upgrade-quick-btn-dynamic" style="padding: 4px 8px; font-size: 0.75rem; border-radius: 4px;">Upgrade ₦500</button>`;
+      const upBtn = document.getElementById('upgrade-quick-btn-dynamic');
+      if (upBtn) {
+        upBtn.addEventListener('click', openSubscriptionModal);
+      }
+    }
+  }
+
+  // Navigation logic
+  const navItems = document.querySelectorAll('.nav-item');
+  const views = document.querySelectorAll('.view');
+
+  navItems.forEach(item => {
+    item.addEventListener('click', () => {
+      const target = item.getAttribute('data-target');
+      navItems.forEach(nav => nav.classList.remove('active'));
+      item.classList.add('active');
+      views.forEach(v => v.classList.remove('active'));
+      const targetView = document.getElementById(target);
+      if (targetView) targetView.classList.add('active');
+    });
+  });
+
+  // Render Chat
+  function renderChat() {
+    if (!chatBox) return;
+    chatBox.innerHTML = '';
+    state.chats.forEach(c => {
+      const div = document.createElement('div');
+      div.className = `message ${c.sender}`;
+      div.innerHTML = `${c.text.replace(/\n/g, '<br>')}<span class="time">${c.time}</span>`;
+      chatBox.appendChild(div);
+    });
+    chatBox.scrollTop = chatBox.scrollHeight;
+  }
+  renderChat();
+
+  function handleUserMessage(txt) {
+    if (!txt.trim()) return;
+    const timeStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    state.chats.push({ sender: 'outgoing', text: txt, time: timeStr });
+    renderChat();
+    saveState();
+
+    setTimeout(() => {
+      let reply = "";
+      const lower = txt.toLowerCase();
+      if (lower.includes('lagos')) {
+        const items = state.stations.filter(s => s.state.toLowerCase() === 'lagos');
+        reply = `⛽ *Lagos Fuel Prices:*\n` + items.map(i => `• ${i.name}: ${i.price}`).join('\n');
+      } else if (lower.includes('abuja')) {
+        const items = state.stations.filter(s => s.state.toLowerCase() === 'abuja');
+        reply = `⛽ *Abuja Fuel Prices:*\n` + items.map(i => `• ${i.name}: ${i.price}`).join('\n');
+      } else if (lower.includes('ph') || lower.includes('rivers')) {
+        const items = state.stations.filter(s => s.state.toLowerCase() === 'rivers');
+        reply = `⛽ *Port Harcourt Prices:*\n` + items.map(i => `• ${i.name}: ${i.price}`).join('\n');
+      } else if (lower.includes('subscribe') || lower.includes('pro')) {
+        openSubscriptionModal();
+        reply = `👑 Please complete your Pro subscription securely via our modal gateway to unlock all features.`;
+      } else if (lower.includes('advertise') || lower.includes('ad')) {
+        openAdModal();
+        reply = `📢 Fill out the form in the modal to broadcast your station ad to thousands of drivers.`;
+      } else if (lower === 'z' || lower === 'zeus' || lower === 'who are you' || lower === 'what is your name') {
+        reply = `🤖 My name is Zeus, sir! At your service.`;
+      } else {
+        reply = `🤖 I received: "${txt}". Try typing "Lagos", "Abuja", "Rivers", "subscribe", or "advertise".`;
+      }
+
+      state.chats.push({ sender: 'incoming', text: reply, time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) });
+      renderChat();
+      saveState();
+    }, 500);
+  }
+
+  if (sendBtn && chatInput) {
+    sendBtn.addEventListener('click', () => {
+      handleUserMessage(chatInput.value);
+      chatInput.value = '';
+    });
+    chatInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        handleUserMessage(chatInput.value);
+        chatInput.value = '';
+      }
+    });
+  }
+
+  if (quickPills) {
+    quickPills.addEventListener('click', (e) => {
+      if (e.target.classList.contains('pill')) {
+        const msg = e.target.getAttribute('data-msg');
+        handleUserMessage(msg);
+      }
+    });
+  }
+
+  // Render Prices Directory
+  function renderPrices(filter = '') {
+    if (!priceListContainer) return;
+    priceListContainer.innerHTML = '';
+    const filtered = state.stations.filter(s => 
+      s.name.toLowerCase().includes(filter.toLowerCase()) || 
+      s.state.toLowerCase().includes(filter.toLowerCase()) ||
+      s.price.toLowerCase().includes(filter.toLowerCase())
+    );
+
+    if (filtered.length === 0) {
+      priceListContainer.innerHTML = `<p style="text-align:center; color:var(--text-muted); padding:20px;">No stations found matching "${filter}".</p>`;
+      return;
+    }
+
+    filtered.forEach(st => {
+      const div = document.createElement('div');
+      div.className = 'price-item';
+      div.innerHTML = `
+        <div class="station-info">
+          <h4>${st.name}</h4>
+          <p>${st.state} State • Updated ${st.updated}</p>
+        </div>
+        <div class="station-price">${st.price}</div>
+      `;
+      priceListContainer.appendChild(div);
+    });
+  }
+  renderPrices();
+
+  if (priceSearch) {
+    priceSearch.addEventListener('input', (e) => {
+      renderPrices(e.target.value);
+    });
+  }
+
+  // Modals
+  function closeModal() {
+    if (modalOverlay) modalOverlay.classList.remove('open');
+  }
+
+  function openSubscriptionModal() {
+    if (!modalOverlay || !modalContainerInner) return;
+    modalContainerInner.innerHTML = `
+      <div class="modal-header">
+        <h3>👑 Upgrade to Pro (₦500/mo)</h3>
+        <button class="close-modal" id="modal-close-btn-sub">&times;</button>
+      </div>
+      <p style="font-size: 0.85rem; color: var(--text-muted);">Secure payment powered by Paystack simulation.</p>
+      <div class="form-group">
+        <label>Email Address for Receipt</label>
+        <input type="email" id="sub-email" placeholder="driver@example.com">
+      </div>
+      <div class="form-group">
+        <label>Phone Number (WhatsApp/SMS)</label>
+        <input type="tel" id="sub-phone" value="${state.phone}" placeholder="08031234567">
+      </div>
+      <button class="btn" id="confirm-pay-btn">Pay ₦500 Now</button>
+    `;
+    modalOverlay.classList.add('open');
+
+    const closeBtnSub = document.getElementById('modal-close-btn-sub');
+    if (closeBtnSub) {
+      closeBtnSub.addEventListener('click', closeModal);
+    }
+    const confirmPayBtn = document.getElementById('confirm-pay-btn');
+    if (confirmPayBtn) {
+      confirmPayBtn.addEventListener('click', () => {
+        const phoneInput = document.getElementById('sub-phone').value;
+        if (!phoneInput || phoneInput.length < 10) {
+          showToast('Please enter a valid phone number');
+          return;
+        }
+        state.isSubscribed = true;
+        state.phone = phoneInput;
+        saveState();
+        updateSubStatusUI();
+        closeModal();
+        showToast('Payment successful! Pro plan activated.');
+        handleUserMessage('Subscription confirmed successfully.');
+      });
+    }
+  }
+
+  function openAdModal() {
+    if (!modalOverlay || !modalContainerInner) return;
+    modalContainerInner.innerHTML = `
+      <div class="modal-header">
+        <h3>📢 Post Station Ad (₦2,000)</h3>
+        <button class="close-modal" id="modal-close-btn-ad">&times;</button>
+      </div>
+      <p style="font-size: 0.85rem; color: var(--text-muted);">Reach verified drivers and vehicle owners instantly.</p>
+      <div class="form-group">
+        <label>Station / Business Name</label>
+        <input type="text" id="ad-name" placeholder="e.g. Swift Oil Lekki">
+      </div>
+      <div class="form-group">
+        <label>Promo Text / Price Offer</label>
+        <input type="text" id="ad-text" placeholder="e.g. Special promo: ₦610/L today only!">
+      </div>
+      <div class="form-group">
+        <label>State / Location</label>
+        <select id="ad-state">
+          <option value="Lagos">Lagos</option>
+          <option value="Abuja">Abuja</option>
+          <option value="Rivers">Rivers</option>
+          <option value="Kano">Kano</option>
+          <option value="Oyo">Oyo</option>
+        </select>
+      </div>
+      <button class="btn" id="confirm-ad-btn">Pay ₦2,000 & Broadcast</button>
+    `;
+    modalOverlay.classList.add('open');
+
+    const closeBtnAd = document.getElementById('modal-close-btn-ad');
+    if (closeBtnAd) {
+      closeBtnAd.addEventListener('click', closeModal);
+    }
+    const confirmAdBtn = document.getElementById('confirm-ad-btn');
+    if (confirmAdBtn) {
+      confirmAdBtn.addEventListener('click', () => {
+        const name = document.getElementById('ad-name').value;
+        const adText = document.getElementById('ad-text').value;
+        const adState = document.getElementById('ad-state').value;
+        if (!name || !adText) {
+          showToast('Please fill out all ad details');
+          return;
+        }
+        state.stations.unshift({ state: adState, name: `[AD] ${name}`, price: adText, updated: 'Just now' });
+        saveState();
+        renderPrices();
+        closeModal();
+        showToast('Ad broadcasted successfully across WhatsApp & Web!');
+        handleUserMessage(`New Ad Broadcasted: ${name} - ${adText}`);
+      });
+    }
+  }
+
+  if (btnSubscribe) {
+    btnSubscribe.addEventListener('click', openSubscriptionModal);
+  }
+
+  if (btnCreateAd) {
+    btnCreateAd.addEventListener('click', openAdModal);
+  }
+
+  if (modalOverlay) {
+    modalOverlay.addEventListener('click', (e) => {
+      if (e.target === modalOverlay) closeModal();
+    });
+  }
+
+  // Settings Save
+  if (btnSaveSettings) {
+    btnSaveSettings.addEventListener('click', () => {
+      const p = userPhoneInput ? userPhoneInput.value : '';
+      const s = userStateSelect ? userStateSelect.value : 'Lagos';
+      if (!p || p.length < 10) {
+        showToast('Please enter a valid phone number');
+        return;
+      }
+      state.phone = p;
+      state.state = s;
+      saveState();
+      showToast('Preferences saved successfully!');
+    });
+  }
+
+  if (btnSound) {
+    btnSound.addEventListener('click', () => {
+      state.soundEnabled = !state.soundEnabled;
+      btnSound.textContent = state.soundEnabled ? '🔔' : '🔕';
+      showToast(state.soundEnabled ? 'Sound alerts enabled' : 'Sound alerts muted');
+    });
+  }
+});
+</script>
+
+</body>
+</html>
