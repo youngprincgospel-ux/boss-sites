@@ -1,0 +1,1306 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>KoboSave OPay Micro-Investment Round-Up</title>
+<meta name="description" content="Micro‑Investment Round‑Up Savings App Integrated with OPay. This should help: Rounds up every OPay transaction to the nearest N100, aggregates the spare ch">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>💚</text></svg>">
+    <style>
+        :root {
+            --opay-green: #00B140;
+            --opay-green-dark: #008f33;
+            --opay-green-light: #e6f7ec;
+            --bg-color: #f4f6f8;
+            --card-bg: #ffffff;
+            --text-primary: #1a1a1a;
+            --text-secondary: #666666;
+            --border-color: #e2e8f0;
+            --danger: #ef4444;
+            --safe-area-bottom: env(safe-area-inset-bottom, 20px);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-primary);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .app-container {
+            width: 100%;
+            max-width: 480px;
+            height: 100vh;
+            max-height: 100vh;
+            background-color: var(--card-bg);
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.05);
+            overflow: hidden;
+        }
+
+        @media (min-width: 481px) {
+            .app-container {
+                height: 90vh;
+                max-height: 850px;
+                border-radius: 24px;
+            }
+        }
+
+        /* Header */
+        header {
+            background: linear-gradient(135deg, var(--opay-green), var(--opay-green-dark));
+            color: white;
+            padding: 16px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-shrink: 0;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .brand-logo {
+            background: white;
+            color: var(--opay-green);
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 18px;
+        }
+
+        .brand-text h1 {
+            font-size: 16px;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+        }
+
+        .brand-text p {
+            font-size: 11px;
+            opacity: 0.9;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .icon-btn {
+            background: rgba(255,255,255,0.2);
+            border: none;
+            color: white;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 16px;
+        }
+
+        /* Main Scrollable Content */
+        .content {
+            flex: 1;
+            overflow-y: auto;
+            padding: 16px;
+            padding-bottom: calc(90px + var(--safe-area-bottom));
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .view {
+            display: none;
+        }
+
+        .view.active {
+            display: block;
+            animation: fadeIn 0.2s ease-in-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(4px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Cards & UI Elements */
+        .card {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 16px;
+            margin-bottom: 16px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.02);
+        }
+
+        .hero-card {
+            background: linear-gradient(145deg, #111827, #1f2937);
+            color: white;
+            border: none;
+        }
+
+        .hero-card .label {
+            font-size: 12px;
+            color: #9ca3af;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 4px;
+        }
+
+        .hero-card .amount {
+            font-size: 28px;
+            font-weight: 800;
+            margin-bottom: 12px;
+            letter-spacing: -0.5px;
+        }
+
+        .hero-stats {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            border-top: 1px solid rgba(255,255,255,0.1);
+            padding-top: 12px;
+        }
+
+        .stat-item .stat-label {
+            font-size: 11px;
+            color: #9ca3af;
+        }
+
+        .stat-item .stat-val {
+            font-size: 15px;
+            font-weight: 600;
+            color: #ffffff;
+        }
+
+        /* Quick Settings & Toggles */
+        .settings-grid {
+            display: grid;
+            gap: 12px;
+        }
+
+        .setting-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 0;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .setting-row:last-child {
+            border-bottom: none;
+            padding-bottom: 0;
+        }
+
+        .setting-info h4 {
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 2px;
+        }
+
+        .setting-info p {
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+
+        /* Switch */
+        .switch {
+            position: relative;
+            display: inline-block;
+            width: 48px;
+            height: 26px;
+            flex-shrink: 0;
+        }
+
+        .switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background-color: #cbd5e1;
+            transition: .3s;
+            border-radius: 26px;
+        }
+
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 20px;
+            width: 20px;
+            left: 3px;
+            bottom: 3px;
+            background-color: white;
+            transition: .3s;
+            border-radius: 50%;
+        }
+
+        input:checked + .slider {
+            background-color: var(--opay-green);
+        }
+
+        input:checked + .slider:before {
+            transform: translateX(22px);
+        }
+
+        /* Portfolio Selector */
+        .portfolio-options {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 10px;
+            margin-top: 12px;
+        }
+
+        .portfolio-option {
+            border: 2px solid var(--border-color);
+            border-radius: 12px;
+            padding: 14px;
+            cursor: pointer;
+            transition: all 0.2s;
+            background: white;
+        }
+
+        .portfolio-option.selected {
+            border-color: var(--opay-green);
+            background-color: var(--opay-green-light);
+        }
+
+        .portfolio-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 6px;
+        }
+
+        .portfolio-title {
+            font-weight: 700;
+            font-size: 14px;
+        }
+
+        .portfolio-badge {
+            background: var(--opay-green);
+            color: white;
+            font-size: 10px;
+            padding: 2px 8px;
+            border-radius: 10px;
+            font-weight: 600;
+        }
+
+        .portfolio-desc {
+            font-size: 12px;
+            color: var(--text-secondary);
+            margin-bottom: 8px;
+        }
+
+        .portfolio-return {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--opay-green-dark);
+        }
+
+        /* Buttons */
+        .btn {
+            background-color: var(--opay-green);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            padding: 12px 20px;
+            font-size: 14px;
+            font-weight: 600;
+            width: 100%;
+            cursor: pointer;
+            text-align: center;
+            transition: background 0.2s;
+        }
+
+        .btn:active {
+            transform: scale(0.98);
+        }
+
+        .btn-secondary {
+            background-color: #e2e8f0;
+            color: var(--text-primary);
+        }
+
+        .btn-outline {
+            background-color: transparent;
+            border: 1px solid var(--opay-green);
+            color: var(--opay-green);
+        }
+
+        /* Transaction & Log Feeds */
+        .section-title {
+            font-size: 15px;
+            font-weight: 700;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .tx-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .tx-item {
+            background: white;
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .tx-info h5 {
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 2px;
+        }
+
+        .tx-info p {
+            font-size: 11px;
+            color: var(--text-secondary);
+        }
+
+        .tx-amounts {
+            text-align: right;
+        }
+
+        .tx-spend {
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .tx-roundup {
+            font-size: 11px;
+            color: var(--opay-green);
+            font-weight: 700;
+        }
+
+        /* Simulation Controls */
+        .sim-box {
+            background: #f8fafc;
+            border: 1px dashed #cbd5e1;
+            border-radius: 14px;
+            padding: 14px;
+            margin-bottom: 16px;
+        }
+
+        .sim-box h4 {
+            font-size: 13px;
+            font-weight: 700;
+            margin-bottom: 8px;
+            color: #475569;
+        }
+
+        .sim-buttons {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+        }
+
+        .sim-btn {
+            background: white;
+            border: 1px solid var(--border-color);
+            padding: 10px;
+            border-radius: 10px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            text-align: left;
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+
+        .sim-btn span {
+            font-size: 10px;
+            color: var(--text-secondary);
+            font-weight: normal;
+        }
+
+        .sim-btn:hover {
+            border-color: var(--opay-green);
+            background: var(--opay-green-light);
+        }
+
+        /* Fixed Bottom Navigation */
+        .bottom-nav {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: white;
+            border-top: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-around;
+            padding: 8px 0 calc(8px + var(--safe-area-bottom)) 0;
+            z-index: 100;
+        }
+
+        .nav-item {
+            background: none;
+            border: none;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            color: var(--text-secondary);
+            font-size: 11px;
+            font-weight: 500;
+            cursor: pointer;
+            width: 25%;
+        }
+
+        .nav-item.active {
+            color: var(--opay-green);
+            font-weight: 700;
+        }
+
+        .nav-icon {
+            font-size: 20px;
+        }
+
+        /* Modal Overlays */
+        .modal-overlay {
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0,0,0,0.5);
+            display: flex;
+            justify-content: center;
+            align-items: flex-end;
+            z-index: 1000;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.2s;
+        }
+
+        .modal-overlay.open {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .modal-sheet {
+            background: white;
+            width: 100%;
+            max-width: 480px;
+            border-radius: 24px 24px 0 0;
+            padding: 24px;
+            max-height: 85vh;
+            overflow-y: auto;
+            transform: translateY(100%);
+            transition: transform 0.3s cubic-bezier(0.1, 1, 0.1, 1);
+        }
+
+        .modal-overlay.open .modal-sheet {
+            transform: translateY(0);
+        }
+
+        .modal-title {
+            font-size: 18px;
+            font-weight: 700;
+            margin-bottom: 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .close-modal {
+            background: none;
+            border: none;
+            font-size: 20px;
+            cursor: pointer;
+            color: var(--text-secondary);
+        }
+
+        /* Forms */
+        .form-group {
+            margin-bottom: 14px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 12px;
+            font-weight: 600;
+            margin-bottom: 6px;
+            color: var(--text-primary);
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            font-size: 14px;
+            outline: none;
+            background: #f8fafc;
+        }
+
+        .form-control:focus {
+            border-color: var(--opay-green);
+            background: white;
+        }
+
+        /* Toast notifications */
+        .toast-container {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 2000;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            width: 90%;
+            max-width: 400px;
+            pointer-events: none;
+        }
+
+        .toast {
+            background: #1e293b;
+            color: white;
+            padding: 12px 16px;
+            border-radius: 12px;
+            font-size: 13px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            animation: slideDown 0.3s ease forwards;
+            pointer-events: auto;
+        }
+
+        @keyframes slideDown {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 30px 20px;
+            color: var(--text-secondary);
+        }
+
+        .empty-state p {
+            font-size: 13px;
+        }
+
+        .flex-row {
+            display: flex;
+            gap: 10px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="toast-container" id="toastContainer"></div>
+
+    <div class="app-container">
+        <!-- Header -->
+        <header>
+            <div class="brand">
+                <div class="brand-logo">💚</div>
+                <div class="brand-text">
+                    <h1>KoboSave</h1>
+                    <p>Powered by OPay Round-Up</p>
+                </div>
+            </div>
+            <div class="header-actions">
+                <button class="icon-btn" id="btnProToggle" title="Upgrade / Status">⭐</button>
+                <button class="icon-btn" id="btnReset" title="Reset Data">🔄</button>
+            </div>
+        </header>
+
+        <!-- Main Content Area -->
+        <div class="content">
+
+            <!-- DASHBOARD VIEW -->
+            <div class="view active" id="viewDashboard">
+                <!-- Hero Balance Card -->
+                <div class="card hero-card">
+                    <div class="label">Total Invested Savings</div>
+                    <div class="amount" id="lblTotalInvested">₦0.00</div>
+                    <div class="hero-stats">
+                        <div class="stat-item">
+                            <div class="stat-label">Spare Change Saved</div>
+                            <div class="stat-val" id="lblSpareChange">₦0.00</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-label">Estimated Returns</div>
+                            <div class="stat-val" id="lblReturns">₦0.00</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Simulation Quick-Box -->
+                <div class="sim-box">
+                    <h4>⚡ Simulate OPay Transaction</h4>
+                    <p style="font-size:11px; color:var(--text-secondary); margin-bottom:10px;">Test your round-up rules instantly by triggering simulated OPay spending.</p>
+                    <div class="sim-buttons">
+                        <button class="sim-btn" data-spend="3400" data-merchant="Airtime Recharge">
+                            ₦3,400 Airtime <span>Rounds to ₦4,000 (+₦600)</span>
+                        </button>
+                        <button class="sim-btn" data-spend="1850" data-merchant="Electricity (IKEDC)">
+                            ₦1,850 Electricity <span>Rounds to ₦2,000 (+₦150)</span>
+                        </button>
+                        <button class="sim-btn" data-spend="7250" data-merchant="Food & Groceries">
+                            ₦7,250 Groceries <span>Rounds to ₦8,000 (+₦750)</span>
+                        </button>
+                        <button class="sim-btn" id="btnCustomTx">
+                            Custom OPay Transfer <span>Enter any amount</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Active Portfolio Overview -->
+                <div class="card">
+                    <div class="section-title">
+                        <span>Current Portfolio</span>
+                        <button class="btn-outline" style="font-size:11px; padding:4px 8px; border-radius:6px;" id="btnSwitchPortfolio">Change</button>
+                    </div>
+                    <div id="activePortfolioDisplay" style="font-size: 13px;">
+                        <strong id="lblActivePortName">FGN Savings Bond (Low Risk)</strong>
+                        <p id="lblActivePortDesc" style="color:var(--text-secondary); margin-top:4px; font-size:12px;">Backed by Federal Government securities with steady guaranteed yield.</p>
+                        <div style="margin-top:10px; font-weight:600; color:var(--opay-green);" id="lblActivePortYield">Est. 14.5% p.a.</div>
+                    </div>
+                </div>
+
+                <!-- Recent Round-ups -->
+                <div class="card" style="margin-bottom:0;">
+                    <div class="section-title">
+                        <span>Recent Round-Ups</span>
+                        <button class="btn-outline" style="font-size:11px; padding:4px 8px; border-radius:6px;" id="btnViewAllTx">View All</button>
+                    </div>
+                    <div class="tx-list" id="dashboardTxList">
+                        <div class="empty-state">
+                            <p>No round-ups yet. Simulate an OPay payment above!</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- PORTFOLIO VIEW -->
+            <div class="view" id="viewPortfolio">
+                <div class="card">
+                    <div class="section-title">Select Investment Fund</div>
+                    <p style="font-size: 12px; color: var(--text-secondary); margin-bottom: 14px;">Choose where your spare change is automatically deployed to generate daily returns.</p>
+                    
+                    <div class="portfolio-options" id="portfolioOptionsContainer">
+                        <!-- Populated by JS -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- AUTOMATION SETTINGS VIEW -->
+            <div class="view" id="viewSettings">
+                <div class="card">
+                    <div class="section-title">Round-Up Engine Settings</div>
+                    <div class="settings-grid">
+                        <div class="setting-row">
+                            <div class="setting-info">
+                                <h4>Enable OPay Auto Round-Up</h4>
+                                <p>Automatically round up every debit to nearest ₦100</p>
+                            </div>
+                            <label class="switch">
+                                <input type="checkbox" id="toggleAutoRoundup" checked>
+                                <span class="slider"></span>
+                            </label>
+                        </div>
+                        <div class="setting-row">
+                            <div class="setting-info">
+                                <h4>Multiplier Boost</h4>
+                                <p>Save double or triple the spare change</p>
+                            </div>
+                            <select id="selectMultiplier" class="form-control" style="width: 100px; padding: 6px;">
+                                <option value="1">1x (Standard)</option>
+                                <option value="2">2x (Double)</option>
+                                <option value="3">3x (Triple)</option>
+                            </select>
+                        </div>
+                        <div class="setting-row">
+                            <div class="setting-info">
+                                <h4>Auto-Withdrawal Bank</h4>
+                                <p>Linked OPay / Bank Account for payouts</p>
+                            </div>
+                            <button class="btn-secondary" style="width: auto; padding: 6px 12px; font-size: 12px;" id="btnLinkBank">Change</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="section-title">Manual Cash-In / Cash-Out</div>
+                    <p style="font-size: 12px; color: var(--text-secondary); margin-bottom: 12px;">Instantly deposit extra funds or withdraw your savings back to your OPay wallet.</p>
+                    <div class="flex-row">
+                        <button class="btn" id="btnDepositModal">Deposit Funds</button>
+                        <button class="btn btn-secondary" id="btnWithdrawModal">Withdraw</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ACTIVITY / HISTORY VIEW -->
+            <div class="view" id="viewHistory">
+                <div class="card" style="margin-bottom:0;">
+                    <div class="section-title">
+                        <span>All Round-Up Transactions</span>
+                        <span id="lblTxCount" style="font-size:12px; color:var(--text-secondary);">0 items</span>
+                    </div>
+                    <div style="margin-bottom: 12px;">
+                        <input type="text" id="inputSearchTx" class="form-control" placeholder="Search merchant or date...">
+                    </div>
+                    <div class="tx-list" id="fullTxList">
+                        <div class="empty-state">
+                            <p>No transaction history found.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Fixed Bottom Navigation Bar -->
+        <nav class="bottom-nav">
+            <button class="nav-item active" data-target="viewDashboard">
+                <span class="nav-icon">📊</span>
+                <span>Dashboard</span>
+            </button>
+            <button class="nav-item" data-target="viewPortfolio">
+                <span class="nav-icon">💼</span>
+                <span>Portfolios</span>
+            </button>
+            <button class="nav-item" data-target="viewSettings">
+                <span class="nav-icon">⚙️</span>
+                <span>Automation</span>
+            </button>
+            <button class="nav-item" data-target="viewHistory">
+                <span class="nav-icon">📜</span>
+                <span>History</span>
+            </button>
+        </nav>
+    </div>
+
+    <!-- MODAL: Custom Simulation -->
+    <div class="modal-overlay" id="modalCustomTx">
+        <div class="modal-sheet">
+            <div class="modal-title">
+                <span>Simulate OPay Purchase</span>
+                <button class="close-modal" data-close="modalCustomTx">&times;</button>
+            </div>
+            <div class="form-group">
+                <label>Merchant / Description</label>
+                <input type="text" id="customMerchant" class="form-control" value="Supermarket Shopping">
+            </div>
+            <div class="form-group">
+                <label>Transaction Amount (₦)</label>
+                <input type="number" id="customAmount" class="form-control" value="4650">
+            </div>
+            <button class="btn" id="btnRunCustomTx">Process OPay Payment & Round-Up</button>
+        </div>
+    </div>
+
+    <!-- MODAL: Deposit / Withdraw -->
+    <div class="modal-overlay" id="modalAction">
+        <div class="modal-sheet">
+            <div class="modal-title">
+                <span id="actionModalTitle">Deposit Funds</span>
+                <button class="close-modal" data-close="modalAction">&times;</button>
+            </div>
+            <div class="form-group">
+                <label>Amount (₦)</label>
+                <input type="number" id="actionAmount" class="form-control" value="5000">
+            </div>
+            <button class="btn" id="btnConfirmAction">Proceed</button>
+        </div>
+    </div>
+
+    <!-- MODAL: Pro Tier Upgrade -->
+    <div class="modal-overlay" id="modalPro">
+        <div class="modal-sheet">
+            <div class="modal-title">
+                <span>⭐ KoboSave Premium</span>
+                <button class="close-modal" data-close="modalPro">&times;</button>
+            </div>
+            <p style="font-size: 13px; color: var(--text-secondary); margin-bottom: 16px;">
+                Upgrade to unlock high-yield Eurobond & Agro-Commodities portfolios (up to 21% p.a.), advanced analytics, and zero management fees.
+            </p>
+            <div style="background: var(--opay-green-light); padding: 14px; border-radius: 12px; margin-bottom: 16px;">
+                <div style="font-weight: 700; color: var(--opay-green-dark); margin-bottom: 4px;">Partner Tier Perks</div>
+                <ul style="font-size: 12px; padding-left: 18px; color: var(--text-primary); display: grid; gap: 4px;">
+                    <li>3x & 5x Round-Up Multipliers</li>
+                    <li>Priority FGN Bond Allocation</li>
+                    <li>Detailed CSV/PDF Export for Tax & Auditing</li>
+                </ul>
+            </div>
+            <button class="btn" id="btnUpgradePro">Activate Premium (₦500/mo)</button>
+        </div>
+    </div>
+
+    <script>
+        // Application State & Storage
+        const STORAGE_KEY = 'kobosave_opay_data_v1';
+
+        const portfolios = [
+            { id: 'fgn_bond', name: 'FGN Savings Bond', desc: 'Backed by Federal Government securities with steady guaranteed yield.', yield: '14.5% p.a.', risk: 'Low Risk', badge: 'Popular', isPro: false },
+            { id: 'money_market', name: 'OPay Ultra Cash Fund', desc: 'Invested in high-quality commercial papers and Treasury bills.', yield: '17.2% p.a.', risk: 'Very Low', badge: 'Stable', isPro: false },
+            { id: 'agro_fund', name: 'Agro-Export Micro-Fund', desc: 'Directly finances smallholder export farming cooperatives in Nigeria.', yield: '21.0% p.a.', risk: 'Moderate', badge: 'High Yield', isPro: true }
+        ];
+
+        let state = {
+            balance: 14500,
+            spareChangeTotal: 3200,
+            returnsTotal: 480,
+            activePortfolio: 'fgn_bond',
+            autoRoundup: true,
+            multiplier: 1,
+            isPro: false,
+            transactions: [
+                { id: 1, merchant: 'MTN Airtime VTU', spend: 1450, roundup: 50, date: new Date(Date.now() - 3600000*2).toISOString() },
+                { id: 2, merchant: 'Bolt Nigeria Ride', spend: 3200, roundup: 800, date: new Date(Date.now() - 3600000*8).toISOString() },
+                { id: 3, merchant: 'Supermarket POS', spend: 6750, roundup: 250, date: new Date(Date.now() - 3600000*24).toISOString() }
+            ],
+            bankLinked: 'OPay Digital Services - 803***1294'
+        };
+
+        function loadState() {
+            try {
+                const saved = localStorage.getItem(STORAGE_KEY);
+                if (saved) {
+                    state = JSON.parse(saved);
+                }
+            } catch (e) {
+                console.error("Failed to load state", e);
+            }
+        }
+
+        function saveState() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+            } catch (e) {
+                console.error("Failed to save state", e);
+            }
+        }
+
+        // Utility formatting
+        function formatNaira(amount) {
+            return '₦' + Number(amount).toLocaleString('en-NG', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        }
+
+        // Toast Notifications
+        function showToast(message) {
+            const container = document.getElementById('toastContainer');
+            if (!container) return;
+            const toast = document.createElement('div');
+            toast.className = 'toast';
+            toast.innerHTML = `<span>💚</span> <span>${message}</span>`;
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                setTimeout(() => toast.remove(), 300);
+            }, 3500);
+        }
+
+        // DOM Elements & Rendering
+        function renderAll() {
+            // Stats
+            const totalInv = state.balance + state.spareChangeTotal;
+            setElemText('lblTotalInvested', formatNaira(totalInv));
+            setElemText('lblSpareChange', formatNaira(state.spareChangeTotal));
+            setElemText('lblReturns', formatNaira(state.returnsTotal));
+
+            // Active Portfolio info
+            const activePort = portfolios.find(p => p.id === state.activePortfolio) || portfolios[0];
+            setElemText('lblActivePortName', activePort.name);
+            setElemText('lblActivePortDesc', activePort.desc);
+            setElemText('lblActivePortYield', `Est. ${activePort.yield}`);
+
+            // Settings toggles
+            const toggleAuto = document.getElementById('toggleAutoRoundup');
+            if (toggleAuto) toggleAuto.checked = state.autoRoundup;
+            const selMult = document.getElementById('selectMultiplier');
+            if (selMult) selMult.value = state.multiplier;
+
+            // Render Portfolios View
+            renderPortfolios();
+
+            // Render Transactions
+            renderTransactions();
+        }
+
+        function setElemText(id, text) {
+            const el = document.getElementById(id);
+            if (el) el.textContent = text;
+        }
+
+        function renderPortfolios() {
+            const container = document.getElementById('portfolioOptionsContainer');
+            if (!container) return;
+            container.innerHTML = '';
+
+            portfolios.forEach(port => {
+                const isSelected = port.id === state.activePortfolio;
+                const div = document.createElement('div');
+                div.className = `portfolio-option ${isSelected ? 'selected' : ''}`;
+                div.innerHTML = `
+                    <div class="portfolio-header">
+                        <span class="portfolio-title">${port.name}</span>
+                        <span class="portfolio-badge">${port.badge}</span>
+                    </div>
+                    <div class="portfolio-desc">${port.desc}</div>
+                    <div style="display:flex; justify-content:space-between; align-items:center;">
+                        <span class="portfolio-return">${port.yield} (${port.risk})</span>
+                        <button class="btn btn-secondary" style="width:auto; padding:4px 10px; font-size:11px;">${isSelected ? 'Active' : 'Select'}</button>
+                    </div>
+                `;
+                div.addEventListener('click', () => {
+                    if (port.isPro && !state.isPro) {
+                        openModal('modalPro');
+                        return;
+                    }
+                    state.activePortfolio = port.id;
+                    saveState();
+                    renderAll();
+                    showToast(`Switched portfolio to ${port.name}`);
+                });
+                container.appendChild(div);
+            });
+        }
+
+        function renderTransactions() {
+            const dashList = document.getElementById('dashboardTxList');
+            const fullList = document.getElementById('fullTxList');
+            const searchInput = document.getElementById('inputSearchTx');
+            const searchTerm = searchInput ? searchInput.value.toLowerCase() : '';
+
+            const filtered = state.transactions.filter(tx => 
+                tx.merchant.toLowerCase().includes(searchTerm) || 
+                new Date(tx.date).toLocaleDateString().includes(searchTerm)
+            );
+
+            setElemText('lblTxCount', `${state.transactions.length} items`);
+
+            // Dashboard list (top 3)
+            if (dashList) {
+                if (state.transactions.length === 0) {
+                    dashList.innerHTML = `<div class="empty-state"><p>No round-ups yet. Simulate an OPay payment above!</p></div>`;
+                } else {
+                    dashList.innerHTML = '';
+                    state.transactions.slice(0, 3).forEach(tx => {
+                        dashList.appendChild(createTxElement(tx));
+                    });
+                }
+            }
+
+            // Full History list
+            if (fullList) {
+                if (filtered.length === 0) {
+                    fullList.innerHTML = `<div class="empty-state"><p>No matching transactions found.</p></div>`;
+                } else {
+                    fullList.innerHTML = '';
+                    filtered.forEach(tx => {
+                        fullList.appendChild(createTxElement(tx));
+                    });
+                }
+            }
+        }
+
+        function createTxElement(tx) {
+            const div = document.createElement('div');
+            div.className = 'tx-item';
+            const dateStr = new Date(tx.date).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) + ' - ' + new Date(tx.date).toLocaleDateString();
+            div.innerHTML = `
+                <div class="tx-info">
+                    <h5>${tx.merchant}</h5>
+                    <p>${dateStr}</p>
+                </div>
+                <div class="tx-amounts">
+                    <div class="tx-spend">Spent ${formatNaira(tx.spend)}</div>
+                    <div class="tx-roundup">+${formatNaira(tx.roundup)} saved</div>
+                </div>
+            `;
+            return div;
+        }
+
+        // Process Round-Up Transaction
+        function processRoundup(merchant, spendAmount) {
+            if (!state.autoRoundup) {
+                showToast("Auto round-up is currently disabled in settings.");
+                return;
+            }
+
+            // Calculate round up to nearest 100
+            const remainder = spendAmount % 100;
+            let roundup = remainder === 0 ? 0 : (100 - remainder);
+            roundup = roundup * state.multiplier;
+
+            if (roundup === 0) roundup = 100 * state.multiplier; // if exact, add full 100 unit
+
+            const newTx = {
+                id: Date.now(),
+                merchant: merchant,
+                spend: spendAmount,
+                roundup: roundup,
+                date: new Date().toISOString()
+            };
+
+            state.transactions.unshift(newTx);
+            state.spareChangeTotal += roundup;
+            
+            // Small simulated organic return boost
+            state.returnsTotal += Math.round(roundup * 0.05 * 100) / 100;
+
+            saveState();
+            renderAll();
+            showToast(`OPay payment of ${formatNaira(spendAmount)} processed! Saved ${formatNaira(roundup)} spare change.`);
+        }
+
+        // Navigation Setup
+        function setupNavigation() {
+            const navItems = document.querySelectorAll('.nav-item');
+            const views = document.querySelectorAll('.view');
+
+            navItems.forEach(item => {
+                item.addEventListener('click', () => {
+                    const targetViewId = item.getAttribute('data-target');
+                    
+                    navItems.forEach(nav => nav.classList.remove('active'));
+                    item.classList.add('active');
+
+                    views.forEach(view => {
+                        view.classList.remove('active');
+                        if (view.id === targetViewId) {
+                            view.classList.add('active');
+                        }
+                    });
+
+                    // Scroll content container to top
+                    const contentContainer = document.querySelector('.content');
+                    if (contentContainer) contentContainer.scrollTop = 0;
+                });
+            });
+        }
+
+        // Modals Management
+        function openModal(modalId) {
+            const modal = document.getElementById(modalId);
+            if (modal) modal.classList.add('open');
+        }
+
+        function closeModal(modalId) {
+            const modal = document.getElementById(modalId);
+            if (modal) modal.classList.remove('open');
+        }
+
+        function setupModals() {
+            document.querySelectorAll('[data-close]').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const modalId = e.currentTarget.getAttribute('data-close');
+                    closeModal(modalId);
+                });
+            });
+
+            document.querySelectorAll('.modal-overlay').forEach(overlay => {
+                overlay.addEventListener('click', (e) => {
+                    if (e.target === overlay) {
+                        overlay.classList.remove('open');
+                    }
+                });
+            });
+        }
+
+        // Event Listeners Wireup
+        document.addEventListener('DOMContentLoaded', () => {
+            loadState();
+            renderAll();
+            setupNavigation();
+            setupModals();
+
+            // Simulation Buttons
+            document.querySelectorAll('.sim-btn[data-spend]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const spend = parseFloat(btn.getAttribute('data-spend'));
+                    const merchant = btn.getAttribute('data-merchant');
+                    processRoundup(merchant, spend);
+                });
+            });
+
+            const btnCustomTx = document.getElementById('btnCustomTx');
+            if (btnCustomTx) {
+                btnCustomTx.addEventListener('click', () => openModal('modalCustomTx'));
+            }
+
+            const btnRunCustomTx = document.getElementById('btnRunCustomTx');
+            if (btnRunCustomTx) {
+                btnRunCustomTx.addEventListener('click', () => {
+                    const merchantInput = document.getElementById('customMerchant');
+                    const amountInput = document.getElementById('customAmount');
+                    const merchant = merchantInput ? merchantInput.value : 'OPay Transfer';
+                    const amount = parseFloat(amountInput ? amountInput.value : 1000);
+
+                    if (isNaN(amount) || amount <= 0) {
+                        showToast('Please enter a valid amount.');
+                        return;
+                    }
+
+                    processRoundup(merchant, amount);
+                    closeModal('modalCustomTx');
+                });
+            }
+
+            // View All Transaction jump
+            const btnViewAllTx = document.getElementById('btnViewAllTx');
+            if (btnViewAllTx) {
+                btnViewAllTx.addEventListener('click', () => {
+                    document.querySelector('.nav-item[data-target="viewHistory"]').click();
+                });
+            }
+
+            // Switch Portfolio Button in Dashboard
+            const btnSwitchPortfolio = document.getElementById('btnSwitchPortfolio');
+            if (btnSwitchPortfolio) {
+                btnSwitchPortfolio.addEventListener('click', () => {
+                    document.querySelector('.nav-item[data-target="viewPortfolio"]').click();
+                });
+            }
+
+            // Search filter in history
+            const inputSearchTx = document.getElementById('inputSearchTx');
+            if (inputSearchTx) {
+                inputSearchTx.addEventListener('input', () => {
+                    renderTransactions();
+                });
+            }
+
+            // Settings Controls
+            const toggleAuto = document.getElementById('toggleAutoRoundup');
+            if (toggleAuto) {
+                toggleAuto.addEventListener('change', (e) => {
+                    state.autoRoundup = e.target.checked;
+                    saveState();
+                    showToast(state.autoRoundup ? 'OPay Auto Round-Up Enabled' : 'Auto Round-Up Paused');
+                });
+            }
+
+            const selectMultiplier = document.getElementById('selectMultiplier');
+            if (selectMultiplier) {
+                selectMultiplier.addEventListener('change', (e) => {
+                    state.multiplier = parseInt(e.target.value);
+                    saveState();
+                    showToast(`Round-Up multiplier set to ${state.multiplier}x`);
+                });
+            }
+
+            // Deposit / Withdraw Modals
+            let actionType = 'deposit';
+            const btnDepositModal = document.getElementById('btnDepositModal');
+            if (btnDepositModal) {
+                btnDepositModal.addEventListener('click', () => {
+                    actionType = 'deposit';
+                    setElemText('actionModalTitle', 'Deposit Funds from OPay');
+                    openModal('modalAction');
+                });
+            }
+
+            const btnWithdrawModal = document.getElementById('btnWithdrawModal');
+            if (btnWithdrawModal) {
+                btnWithdrawModal.addEventListener('click', () => {
+                    actionType = 'withdraw';
+                    setElemText('actionModalTitle', 'Withdraw Savings to OPay');
+                    openModal('modalAction');
+                });
+            }
+
+            const btnConfirmAction = document.getElementById('btnConfirmAction');
+            if (btnConfirmAction) {
+                btnConfirmAction.addEventListener('click', () => {
+                    const amtInput = document.getElementById('actionAmount');
+                    const amt = parseFloat(amtInput ? amtInput.value : 0);
+                    if (isNaN(amt) || amt <= 0) {
+                        showToast('Please enter a valid amount.');
+                        return;
+                    }
+
+                    if (actionType === 'deposit') {
+                        state.balance += amt;
+                        showToast(`Successfully deposited ${formatNaira(amt)} from your OPay wallet.`);
+                    } else {
+                        if (amt > (state.balance + state.spareChangeTotal)) {
+                            showToast('Insufficient savings balance for withdrawal.');
+                            return;
+                        }
+                        if (amt <= state.spareChangeTotal) {
+                            state.spareChangeTotal -= amt;
+                        } else {
+                            const remainder = amt - state.spareChangeTotal;
+                            state.spareChangeTotal = 0;
+                            state.balance -= remainder;
+                        }
+                        showToast(`Successfully withdrawn ${formatNaira(amt)} to your OPay account.`);
+                    }
+
+                    saveState();
+                    renderAll();
+                    closeModal('modalAction');
+                });
+            }
+
+            // Pro Toggle & Upgrade
+            const btnProToggle = document.getElementById('btnProToggle');
+            if (btnProToggle) {
+                btnProToggle.addEventListener('click', () => {
+                    if (state.isPro) {
+                        showToast('You are currently on KoboSave Premium Tier active.');
+                    } else {
+                        openModal('modalPro');
+                    }
+                });
+            }
+
+            const btnUpgradePro = document.getElementById('btnUpgradePro');
+            if (btnUpgradePro) {
+                btnUpgradePro.addEventListener('click', () => {
+                    state.isPro = true;
+                    saveState();
+                    renderAll();
+                    closeModal('modalPro');
+                    showToast('🎉 KoboSave Premium activated successfully!');
+                });
+            }
+
+            // Reset Data Button
+            const btnReset = document.getElementById('btnReset');
+            if (btnReset) {
+                btnReset.addEventListener('click', () => {
+                    if (confirm('Reset all savings data and test transactions?')) {
+                        localStorage.removeItem(STORAGE_KEY);
+                        location.reload();
+                    }
+                });
+            }
+        });
+    </script>
+</body>
+</html>
