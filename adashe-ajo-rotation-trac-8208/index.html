@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Adashe/Ajo Rotation Tracker</title>
+<meta name="description" content="Adashe/Ajo Rotation Tracker — a phone-friendly web app where a thrift group's treasurer enters members, contribution amount, cycle length and payout order,">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>💰</text></svg>">
+<style>
+:root{
+  --bg:#f9fafb;
+  --fg:#111;
+  --accent:#0066ff;
+  --danger:#d00;
+  --border:#ddd;
+  --radius:8px;
+}
+html,body{
+  margin:0;
+  padding:0;
+  background:var(--bg);
+  color:var(--fg);
+  font-family:system-ui,sans-serif;
+  line-height:1.5;
+}
+header{
+  padding:env(safe-area-inset-top) 1rem 0.5rem;
+  text-align:center;
+}
+header h1{
+  margin:0;
+  font-size:1.5rem;
+}
+#time{
+  font-size:0.9rem;
+  color:#555;
+}
+main{
+  padding:1rem env(safe-area-inset-left) env(safe-area-inset-bottom) env(safe-area-inset-right);
+}
+section{
+  margin-bottom:2rem;
+}
+label{
+  display:block;
+  margin-bottom:0.3rem;
+  font-weight:600;
+}
+input,select,button,textarea{
+  width:100%;
+  padding:0.6rem;
+  font-size:1rem;
+  border:1px solid var(--border);
+  border-radius:var(--radius);
+  box-sizing:border-box;
+}
+button{
+  background:var(--accent);
+  color:#fff;
+  border:none;
+  margin-top:0.5rem;
+  cursor:pointer;
+}
+button:active{
+  background:#0052cc;
+}
+button.secondary{
+  background:#777;
+}
+button.secondary:active{
+  background:#555;
+}
+ul{
+  list-style:none;
+  padding:0;
+  margin:0;
+}
+.member-item{
+  display:flex;
+  align-items:center;
+  gap:0.4rem;
+  margin-bottom:0.5rem;
+}
+.member-item input{
+  flex:1;
+}
+.member-item button{
+  flex:none;
+  width:2.5rem;
+  padding:0.4rem;
+}
+table{
+  width:100%;
+  border-collapse:collapse;
+  margin-top:1rem;
+}
+th,td{
+  border:1px solid var(--border);
+  padding:0.5rem;
+  text-align:center;
+}
+tfoot td{
+  font-weight:600;
+}
+#bottom-bar{
+  position:fixed;
+  left:0;
+  right:0;
+  bottom:env(safe-area-inset-bottom);
+  background:#fff;
+  border-top:1px solid var(--border);
+  display:flex;
+  justify-content:space-around;
+  padding:0.4rem 0;
+}
+#bottom-bar button{
+  flex:1;
+  margin:0 0.2rem;
+  max-width:120px;
+}
+.hidden{
+  display:none;
+}
+.banner{
+  width:100%;
+  height:80px;
+  background:#eee;
+  margin:1rem 0;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:0.9rem;
+  color:#555;
+}
+@media (min-width:600px){
+  main{
+    max-width:600px;
+    margin:auto;
+  }
+}
+</style>
+</head>
+<body>
+<header>
+  <h1>Adashe/Ajo Rotation Tracker</h1>
+  <div id="time" aria-live="polite"></div>
+</header>
+<main>
+  <!-- Tracker View -->
+  <section id="tracker-view">
+    <h2>Create Rotation</h2>
+    <div class="banner" aria-label="Ad space for fintechs">[Banner Slot 1]</div>
+
+    <label for="groupName">Group name (optional)</label>
+    <input type="text" id="groupName" placeholder="e.g., My Ajo Group">
+
+    <label for="contribution">Contribution amount (₦)</label>
+    <input type="number" id="contribution" min="0" placeholder="e.g., 5000">
+
+    <label for="cycleLength">Cycle length (periods)</label>
+    <input type="number" id="cycleLength" min="1" placeholder="e.g., 8">
+
+    <h3>Members (max 8 for free)</h3>
+    <ul id="memberList"></ul>
+    <button id="addMemberBtn">Add Member</button>
+
+    <button id="generateBtn">Generate Schedule</button>
+
+    <div id="scheduleContainer" class="hidden">
+      <h3>Rotation Schedule</h3>
+      <table aria-label="Rotation schedule">
+        <thead>
+          <tr><th>Period</th><th>Payer</th><th>Recipient</th><th>Reminder</th></tr>
+        </thead>
+        <tbody id="scheduleBody"></tbody>
+      </table>
+      <button id="saveBtn">Save to History</button>
+    </div>
+  </section>
+
+  <!-- History View -->
+  <section id="history-view" class="hidden">
+    <h2>Saved Rotations</h2>
+    <ul id="historyList"></ul>
+    <div class="banner" aria-label="Ad space for cooperatives">[Banner Slot 2]</div>
+  </section>
+
+  <!-- Upgrade View -->
+  <section id="upgrade-view" class="hidden">
+    <h2>Upgrade</h2>
+    <p>Free for groups up to 8 members. Need more? Unlock unlimited members, automatic WhatsApp reminders, and multi‑cycle history for just ₦500/month.</p>
+    <button id="upgradeCloseBtn" class="secondary">Close</button>
+  </section>
+</main>
+
+<footer id="bottom-bar">
+  <button data-view="tracker">Tracker</button>
+  <button data-view="history">History</button>
+  <button data-view="upgrade">Upgrade</button>
+</footer>
+
+<script>
+(() => {
+  const qs = (s) => document.querySelector(s);
+  const qsa = (s) => document.querySelectorAll(s);
+  const timeEl = qs('#time');
+  const memberList = qs('#memberList');
+  const addMemberBtn = qs('#addMemberBtn');
+  const generateBtn = qs('#generateBtn');
+  const scheduleContainer = qs('#scheduleContainer');
+  const scheduleBody = qs('#scheduleBody');
+  const saveBtn = qs('#saveBtn');
+  const historyList = qs('#historyList');
+  const bottomBar = qs('#bottom-bar');
+  const views = {
+    tracker: qs('#tracker-view'),
+    history: qs('#history-view'),
+    upgrade: qs('#upgrade-view')
+  };
+  const maxFreeMembers = 8;
+
+  // Live time
+  function updateTime() {
+    const now = new Date();
+    timeEl.textContent = now.toLocaleString('en-NG', { hour: 'numeric', minute: 'numeric', second: 'numeric', hour12: true, day: 'numeric', month: 'short', year: 'numeric' });
+  }
+  setInterval(updateTime, 1000);
+  updateTime();
+
+  // Navigation
+  bottomBar.addEventListener('click', (e) => {
+    if (!e.target.matches('button[data-view]')) return;
+    const view = e.target.getAttribute('data-view');
+    Object.keys(views).forEach(k => views[k].classList.toggle('hidden', k !== view));
+  });
+
+  // Member handling
+  function renderMembers() {
+    memberList.innerHTML = '';
+    members.forEach((m, i) => {
+      const li = document.createElement('li');
+      li.className = 'member-item';
+      const input = document.createElement('input');
+      input.type = 'text';
+      input.value = m.name;
+      input.setAttribute('aria-label', `Member ${i+1} name`);
+      input.addEventListener('input', () => {
+        members[i].name = input.value.trim();
+      });
+      const upBtn = document.createElement('button');
+      upBtn.textContent = '↑';
+      upBtn.title = 'Move up';
+      upBtn.disabled = i===0;
+      upBtn.addEventListener('click', () => {
+        if (i===0) return;
+        [members[i-1], members[i]] = [members[i], members[i-1]];
+        renderMembers();
+      });
+      const downBtn = document.createElement('button');
+      downBtn.textContent = '↓';
+      downBtn.title = 'Move down';
+      downBtn.disabled = i===members.length-1;
+      downBtn.addEventListener('click', () => {
+        if (i===members.length-1) return;
+        [members[i+1], members[i]] = [members[i], members[i+1]];
+        renderMembers();
+      });
+      const delBtn = document.createElement('button');
+      delBtn.textContent = '✕';
+      delBtn.title = 'Remove';
+      delBtn.addEventListener('click', () => {
+        members.splice(i,1);
+        renderMembers();
+      });
+      li.append(input, upBtn, downBtn, delBtn);
+      memberList.appendChild(li);
+    });
+  }
+
+  let members = [];
+
+  if (addMemberBtn) {
+    addMemberBtn.addEventListener('click', () => {
+      if (members.length >= 12) return;
+      members.push({name:''});
+      renderMembers();
+    });
+  }
+
+  // Generate schedule
+  function generateSchedule() {
+    const amount = parseFloat(qs('#contribution').value);
+    const cycle = parseInt(qs('#cycleLength').value,10);
+    const groupName = qs('#groupName').value.trim() || 'Untitled';
+    if (isNaN(amount) || amount<=0 || isNaN(cycle) || cycle<1) {
+      alert('Please enter valid contribution amount and cycle length.');
+      return;
+    }
+    const validMembers = members.filter(m=>m.name);
+    if (validMembers.length<2) {
+      alert('Enter at least two members with names.');
+      return;
+    }
+    if (validMembers.length>maxFreeMembers) {
+      // show upgrade view
+      Object.keys(views).forEach(k => views[k].classList.toggle('hidden', k !== 'upgrade'));
+      return;
+    }
+    // Build schedule
+    scheduleBody.innerHTML = '';
+    for (let p=0; p<cycle; p++) {
+      const payer = validMembers[p % validMembers.length].name;
+      const recipient = validMembers[p % validMembers.length].name; // simple same order
+      const tr = document.createElement('tr');
+      const periodTd = document.createElement('td');
+      periodTd.textContent = p+1;
+      const payerTd = document.createElement('td');
+      payerTd.textContent = payer;
+      const recipTd = document.createElement('td');
+      recipTd.textContent = recipient;
+      const remindTd = document.createElement('td');
+      const copyBtn = document.createElement('button');
+      copyBtn.textContent = 'Copy';
+      copyBtn.title = 'Copy WhatsApp reminder';
+      copyBtn.addEventListener('click', () => {
+        const msg = `Reminder: ${payer}, please contribute ₦${amount} for period ${p+1} to ${groupName}.`;
+        navigator.clipboard.writeText(msg).then(()=>alert('Reminder copied to clipboard.'));
+      });
+      remindTd.appendChild(copyBtn);
+      tr.append(periodTd, payerTd, recipTd, remindTd);
+      scheduleBody.appendChild(tr);
+    }
+    scheduleContainer.classList.remove('hidden');
+    // Store current data for saving
+    currentData = {
+      groupName,
+      amount,
+      cycle,
+      members: validMembers.map(m=>m.name),
+      schedule: Array.from(scheduleBody.querySelectorAll('tr')).map(tr=>{
+        const tds = tr.querySelectorAll('td');
+        return {
+          period: tds[0].textContent,
+          payer: tds[1].textContent,
+          recipient: tds[2].textContent
+        };
+      }),
+      timestamp: new Date().toISOString()
+    };
+  }
+
+  if (generateBtn) generateBtn.addEventListener('click', generateSchedule);
+
+  // Save to history
+  let currentData = null;
+  function loadHistory() {
+    try {
+      const raw = localStorage.getItem('ajoHistory');
+      return raw ? JSON.parse(raw) : [];
+    } catch (e) {
+      return [];
+    }
+  }
+  function saveHistory(entry) {
+    const hist = loadHistory();
+    hist.unshift(entry);
+    try {
+      localStorage.setItem('ajoHistory', JSON.stringify(hist));
+    } catch (e) {}
+  }
+  if (saveBtn) {
+    saveBtn.addEventListener('click', () => {
+      if (!currentData) return;
+      saveHistory(currentData);
+      alert('Saved to history.');
+    });
+  }
+
+  // Render history
+  function renderHistory() {
+    const hist = loadHistory();
+    historyList.innerHTML = '';
+    if (!hist.length) {
+      historyList.innerHTML = '<li>No saved rotations.</li>';
+      return;
+    }
+    hist.forEach((item, idx) => {
+      const li = document.createElement('li');
+      li.style.border='1px solid var(--border)';
+      li.style.padding='0.5rem';
+      li.style.marginBottom='0.5rem';
+      const title = document.createElement('strong');
+      title.textContent = `${item.groupName} – ${new Date(item.timestamp).toLocaleDateString()}`;
+      const details = document.createElement('div');
+      details.innerHTML = `<em>Amount:</em> ₦${item.amount} &nbsp; <em>Cycle:</em> ${item.cycle} periods`;
+      const viewBtn = document.createElement('button');
+      viewBtn.textContent = 'View Schedule';
+      viewBtn.addEventListener('click', () => {
+        // Show schedule in a modal-like overlay
+        const overlay = document.createElement('div');
+        overlay.style.position='fixed';
+        overlay.style.top=0; overlay.style.left=0; overlay.style.right=0; overlay.style.bottom=0;
+        overlay.style.background='rgba(0,0,0,0.6)';
+        overlay.style.display='flex';
+        overlay.style.alignItems='center';
+        overlay.style.justifyContent='center';
+        overlay.style.zIndex=1000;
+        const box = document.createElement('div');
+        box.style.background='#fff';
+        box.style.padding='1rem';
+        box.style.maxWidth='90%';
+        box.style.maxHeight='80%';
+        box.style.overflow='auto';
+        const h = document.createElement('h3');
+        h.textContent = `${item.groupName} – Schedule`;
+        const tbl = document.createElement('table');
+        tbl.style.width='100%';
+        tbl.innerHTML = `<thead><tr><th>Period</th><th>Payer</th><th>Recipient</th></tr></thead>`;
+        const tb = document.createElement('tbody');
+        item.schedule.forEach(row=>{
+          const tr=document.createElement('tr');
+          tr.innerHTML = `<td>${row.period}</td><td>${row.payer}</td><td>${row.recipient}</td>`;
+          tb.appendChild(tr);
+        });
+        tbl.appendChild(tb);
+        const closeBtn=document.createElement('button');
+        closeBtn.textContent='Close';
+        closeBtn.className='secondary';
+        closeBtn.style.marginTop='0.5rem';
+        closeBtn.addEventListener('click',()=>document.body.removeChild(overlay));
+        box.append(h, tbl, closeBtn);
+        overlay.appendChild(box);
+        document.body.appendChild(overlay);
+      });
+      li.append(title, details, viewBtn);
+      historyList.appendChild(li);
+    });
+  }
+  // Load history when view opened
+  bottomBar.addEventListener('click', (e) => {
+    if (!e.target.matches('button[data-view="history"]')) return;
+    renderHistory();
+  });
+
+  // Upgrade close
+  const upgradeCloseBtn = qs('#upgradeCloseBtn');
+  if (upgradeCloseBtn) {
+    upgradeCloseBtn.addEventListener('click', () => {
+      Object.keys(views).forEach(k => views[k].classList.toggle('hidden', k !== 'tracker'));
+    });
+  }
+
+  // Initial render
+  renderMembers();
+})();
+</script>
+</body>
+</html>
