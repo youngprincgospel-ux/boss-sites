@@ -1,0 +1,1132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>NaijaSheFund - Micro-Grant Matchmaker for Nigerian Women Entrepreneurs</title>
+<meta name="description" content="Web‑based micro‑grant matchmaking portal for Nigerian women entrepreneurs, where users input their business idea and receive a curated list of free grant p">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🇳🇬</text></svg>">
+<style>
+:root {
+  --primary: #10b981;
+  --primary-dark: #059669;
+  --accent: #f59e0b;
+  --bg: #f8fafc;
+  --card-bg: #ffffff;
+  --text: #0f172a;
+  --text-muted: #64748b;
+  --border: #e2e8f0;
+  --danger: #ef4444;
+  --safe-bottom: env(safe-area-inset-bottom, 20px);
+  --shadow: 0 4px 6px -1px rgba(0,0,0,0.05), 0 2px 4px -1px rgba(0,0,0,0.03);
+}
+
+[data-theme="dark"] {
+  --primary: #34d399;
+  --primary-dark: #10b981;
+  --accent: #fbbf24;
+  --bg: #0f172a;
+  --card-bg: #1e293b;
+  --text: #f8fafc;
+  --text-muted: #94a3b8;
+  --border: #334155;
+  --danger: #f87171;
+  --shadow: 0 4px 6px -1px rgba(0,0,0,0.3);
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  background-color: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  padding-bottom: calc(80px + var(--safe-bottom));
+  transition: background 0.3s, color 0.3s;
+}
+
+header {
+  background: var(--card-bg);
+  border-bottom: 1px solid var(--border);
+  padding: 16px;
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.logo-area {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.logo-icon {
+  font-size: 24px;
+}
+
+.logo-text h1 {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--primary);
+  line-height: 1.2;
+}
+
+.logo-text span {
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.header-actions {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.icon-btn {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  color: var(--text);
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  font-size: 16px;
+}
+
+main {
+  flex: 1;
+  padding: 16px;
+  max-width: 600px;
+  width: 100%;
+  margin: 0 auto;
+}
+
+.view {
+  display: none;
+}
+
+.view.active {
+  display: block;
+}
+
+/* Cards & Containers */
+.card {
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 20px;
+  margin-bottom: 16px;
+  box-shadow: var(--shadow);
+}
+
+.card h2 {
+  font-size: 18px;
+  margin-bottom: 8px;
+  font-weight: 700;
+}
+
+.card p {
+  font-size: 14px;
+  color: var(--text-muted);
+  margin-bottom: 16px;
+  line-height: 1.5;
+}
+
+/* Form Elements */
+.form-group {
+  margin-bottom: 16px;
+}
+
+label {
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+  margin-bottom: 6px;
+  color: var(--text);
+}
+
+input, select, textarea {
+  width: 100%;
+  padding: 12px 16px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--bg);
+  color: var(--text);
+  font-size: 15px;
+  outline: none;
+  transition: border-color 0.2s;
+}
+
+input:focus, select:focus, textarea:focus {
+  border-color: var(--primary);
+}
+
+textarea {
+  resize: vertical;
+  min-height: 100px;
+}
+
+.btn {
+  background: var(--primary);
+  color: white;
+  border: none;
+  border-radius: 12px;
+  padding: 14px 20px;
+  font-size: 16px;
+  font-weight: 600;
+  width: 100%;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  box-shadow: 0 4px 12px rgba(16, 185, 129, 0.2);
+  transition: background 0.2s;
+}
+
+.btn:active {
+  transform: scale(0.98);
+}
+
+.btn-secondary {
+  background: transparent;
+  color: var(--primary);
+  border: 1px solid var(--primary);
+  box-shadow: none;
+}
+
+.badge {
+  display: inline-block;
+  padding: 4px 10px;
+  font-size: 11px;
+  font-weight: 600;
+  border-radius: 20px;
+  background: rgba(16, 185, 129, 0.1);
+  color: var(--primary);
+}
+
+/* Grant Items */
+.grant-card {
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 16px;
+  margin-bottom: 12px;
+  position: relative;
+}
+
+.grant-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 8px;
+}
+
+.grant-title {
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.grant-amount {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--primary);
+}
+
+.grant-meta {
+  font-size: 12px;
+  color: var(--text-muted);
+  display: flex;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.grant-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.grant-actions button {
+  flex: 1;
+  padding: 8px 12px;
+  font-size: 13px;
+  border-radius: 8px;
+}
+
+/* Sponsor Banner */
+.sponsor-banner {
+  background: linear-gradient(135deg, #1e293b, #0f172a);
+  color: #fff;
+  border-radius: 14px;
+  padding: 16px;
+  margin-bottom: 16px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  border: 1px solid rgba(255,255,255,0.1);
+}
+
+.sponsor-avatar {
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  background: rgba(16, 185, 129, 0.2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24px;
+  flex-shrink: 0;
+}
+
+.sponsor-info h4 {
+  font-size: 14px;
+  font-weight: 700;
+  margin-bottom: 2px;
+}
+
+.sponsor-info p {
+  font-size: 12px;
+  color: #94a3b8;
+  margin: 0;
+}
+
+/* Modal */
+.modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0,0,0,0.6);
+  backdrop-filter: blur(4px);
+  z-index: 100;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.modal-overlay.active {
+  display: flex;
+}
+
+.modal {
+  background: var(--card-bg);
+  border-radius: 20px;
+  width: 100%;
+  max-width: 450px;
+  padding: 24px;
+  box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+  max-height: 90vh;
+  overflow-y: auto;
+}
+
+.modal h3 {
+  font-size: 20px;
+  margin-bottom: 12px;
+}
+
+.modal p {
+  font-size: 14px;
+  color: var(--text-muted);
+  margin-bottom: 20px;
+}
+
+/* Bottom Nav */
+nav.bottom-nav {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  background: var(--card-bg);
+  border-top: 1px solid var(--border);
+  display: flex;
+  justify-content: space-around;
+  padding: 10px 0 calc(10px + var(--safe-bottom)) 0;
+  z-index: 50;
+  box-shadow: 0 -4px 12px rgba(0,0,0,0.03);
+}
+
+.nav-item {
+  background: none;
+  border: none;
+  color: var(--text-muted);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  font-size: 11px;
+  font-weight: 500;
+  cursor: pointer;
+  flex: 1;
+  transition: color 0.2s;
+}
+
+.nav-item.active {
+  color: var(--primary);
+}
+
+.nav-item span.icon {
+  font-size: 20px;
+  margin-bottom: 3px;
+}
+
+/* Utilities */
+.text-primary { color: var(--primary); }
+.text-accent { color: var(--accent); }
+.mt-2 { margin-top: 8px; }
+.mb-2 { margin-bottom: 8px; }
+.flex-between { display: flex; justify-content: space-between; align-items: center; }
+.filter-chips {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding-bottom: 8px;
+  margin-bottom: 16px;
+  scrollbar-width: none;
+}
+.filter-chips::-webkit-scrollbar { display: none; }
+.chip {
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  padding: 6px 14px;
+  border-radius: 20px;
+  font-size: 13px;
+  white-space: nowrap;
+  cursor: pointer;
+  color: var(--text-muted);
+}
+.chip.active {
+  background: var(--primary);
+  color: white;
+  border-color: var(--primary);
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo-area">
+    <div class="logo-icon">🇳🇬</div>
+    <div class="logo-text">
+      <h1>NaijaSheFund</h1>
+      <span>Micro-Grant Matchmaker</span>
+    </div>
+  </div>
+  <div class="header-actions">
+    <button class="icon-btn" id="themeToggleBtn" aria-label="Toggle Theme">🌙</button>
+    <button class="icon-btn" id="profileBtn" aria-label="User Profile">👤</button>
+  </div>
+</header>
+
+<main>
+  <!-- VIEW 1: MATCHMAKER (Home) -->
+  <section id="view-matchmaker" class="view active">
+    <div class="card">
+      <h2>Match Your Business for Funding</h2>
+      <p>Enter your startup or business details below to instantly match with verified Nigerian grants, CSR initiatives, and micro-loans.</p>
+      
+      <form id="matchForm">
+        <div class="form-group">
+          <label for="bizName">Business / Startup Name</label>
+          <input type="text" id="bizName" placeholder="e.g. Adeola Agro-Allied Ventures" required>
+        </div>
+        
+        <div class="form-group">
+          <label for="bizCategory">Business Sector</label>
+          <select id="bizCategory" required>
+            <option value="">Select Sector...</option>
+            <option value="Agriculture">Agriculture & Agro-Allied</option>
+            <option value="Tech">Technology & E-commerce</option>
+            <option value="Fashion">Fashion, Beauty & Crafts</option>
+            <option value="Food">Food Processing & Catering</option>
+            <option value="Retail">General Retail & Trading</option>
+            <option value="Services">Professional Services</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="bizStage">Business Stage</label>
+          <select id="bizStage" required>
+            <option value="">Select Stage...</option>
+            <option value="Idea">Idea / Concept Stage</option>
+            <option value="Early">Early Stage (0 - 12 months)</option>
+            <option value="Growth">Growth Stage (1+ years)</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="bizLocation">State in Nigeria</label>
+          <select id="bizLocation" required>
+            <option value="">Select State...</option>
+            <option value="Lagos">Lagos State</option>
+            <option value="Abuja">FCT Abuja</option>
+            <option value="Oyo">Oyo State</option>
+            <option value="Rivers">Rivers State</option>
+            <option value="Kano">Kano State</option>
+            <option value="Enugu">Enugu State</option>
+            <option value="Kaduna">Kaduna State</option>
+            <option value="Other">Other States / Nationwide</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="bizDesc">Brief Description of Your Business / Need</label>
+          <textarea id="bizDesc" placeholder="Describe what your business does and what you need funding for..." required></textarea>
+        </div>
+
+        <button type="submit" class="btn">
+          <span>Find Matching Grants</span>
+          <span>✨</span>
+        </button>
+      </form>
+    </div>
+
+    <!-- Results Area -->
+    <div id="resultsArea" style="display:none;">
+      <div class="flex-between mb-2">
+        <h3 id="resultsCountTitle" style="font-size:16px; font-weight:700;">Matching Funding Opportunities</h3>
+        <span class="badge" id="matchScoreBadge">98% Match</span>
+      </div>
+      <div id="grantsListContainer"></div>
+    </div>
+  </section>
+
+  <!-- VIEW 2: DIRECTORY & SAVED -->
+  <section id="view-directory" class="view">
+    <div class="card" style="padding: 16px; margin-bottom: 12px;">
+      <h2 style="font-size:16px; margin-bottom:4px;">All Opportunities Directory</h2>
+      <p style="margin-bottom:12px; font-size:13px;">Browse open grants, CSR programs, and micro-loans for Nigerian women.</p>
+      
+      <input type="text" id="dirSearch" placeholder="Search grants by keyword..." style="margin-bottom: 12px;">
+      
+      <div class="filter-chips" id="dirFilters">
+        <div class="chip active" data-filter="all">All</div>
+        <div class="chip" data-filter="Grant">Grants</div>
+        <div class="chip" data-filter="CSR">CSR Corp</div>
+        <div class="chip" data-filter="Loan">Micro-Loan</div>
+      </div>
+    </div>
+
+    <div id="directoryListContainer"></div>
+  </section>
+
+  <!-- VIEW 3: SERVICES & REVIEWS ($4.99 Review) -->
+  <section id="view-services" class="view">
+    <div class="card" style="background: linear-gradient(135deg, rgba(16, 185, 129, 0.1), rgba(5, 150, 105, 0.05)); border: 1px solid var(--primary);">
+      <span class="badge mb-2">Expert Service</span>
+      <h2>Professional Grant Review</h2>
+      <p>Increase your winning chances from 15% to over 75%. Have an expert consultant review your business plan, pitch deck, or grant application before submission.</p>
+      <div style="font-size:24px; font-weight:800; color:var(--primary); margin-bottom:16px;">$4.99 <span style="font-size:13px; font-weight:normal; color:var(--text-muted);">(≈ ₦6,500)</span></div>
+      <button class="btn" id="openReviewModalBtn">Request Application Review</button>
+    </div>
+
+    <!-- Sponsor Banner inside Services -->
+    <div class="sponsor-banner">
+      <div class="sponsor-avatar">🏦</div>
+      <div class="sponsor-info">
+        <h4>Access Bank W Initiative</h4>
+        <p>Empowering Nigerian women entrepreneurs with specialized low-interest loans and capacity building.</p>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Submitted Reviews Status</h2>
+      <div id="reviewsListContainer">
+        <p style="text-align:center; padding: 20px 0;">No reviews requested yet. Submit an application for expert feedback!</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- VIEW 4: PREMIUM MEMBERSHIP ($9.99/mo) -->
+  <section id="view-premium" class="view">
+    <div class="card" style="text-align:center; padding: 28px 20px; border: 2px solid var(--accent);">
+      <div style="font-size: 36px; margin-bottom: 8px;">👑</div>
+      <span class="badge" style="background: rgba(245, 158, 11, 0.1); color: var(--accent); margin-bottom: 12px;">VIP Access</span>
+      <h2>NaijaSheFund Premium</h2>
+      <p>Get instant early-access alerts for brand-new grants before public release, plus monthly 1-on-1 grant strategy sessions with funding experts.</p>
+      
+      <div style="font-size:32px; font-weight:800; color:var(--accent); margin: 16px 0;">$9.99<span style="font-size:14px; color:var(--text-muted); font-weight:normal;">/month</span></div>
+      
+      <ul style="text-align:left; font-size:14px; color:var(--text); margin-bottom:24px; padding-left:20px; line-height:1.8;">
+        <li>⚡ 48-hour early alerts on high-value grants</li>
+        <li>🎯 Monthly 1-on-1 Zoom Strategy Session</li>
+        <li>📝 3 Free Professional Application Reviews/mo</li>
+        <li>💼 Direct introduction to angel investor networks</li>
+      </ul>
+
+      <button class="btn" id="subscribePremiumBtn" style="background: var(--accent); box-shadow: 0 4px 12px rgba(245, 158, 11, 0.3);">
+        Upgrade to VIP Membership
+      </button>
+    </div>
+
+    <div class="card">
+      <h2>Active Sponsor Highlights</h2>
+      <p>Our matching engine is proudly supported by leading African development funds and CSR programs.</p>
+      <div style="display:flex; flex-direction:column; gap:12px;">
+        <div class="sponsor-banner" style="margin:0;">
+          <div class="sponsor-avatar">⭐</div>
+          <div class="sponsor-info">
+            <h4>Tony Elumelu Foundation (TEF)</h4>
+            <p>Empowering African entrepreneurs with $5,000 non-refundable seed capital.</p>
+          </div>
+        </div>
+        <div class="sponsor-banner" style="margin:0;">
+          <div class="sponsor-avatar">🌐</div>
+          <div class="sponsor-info">
+            <h4>ITC SheTrades Commonwealth</h4>
+            <p>Connecting women entrepreneurs to international markets and funding.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- BOTTOM NAVIGATION -->
+<nav class="bottom-nav">
+  <button class="nav-item active" data-target="view-matchmaker">
+    <span class="icon">🔍</span>
+    <span>Matchmaker</span>
+  </button>
+  <button class="nav-item" data-target="view-directory">
+    <span class="icon">📂</span>
+    <span>Directory</span>
+  </button>
+  <button class="nav-item" data-target="view-services">
+    <span class="icon">📝</span>
+    <span>Review ($4.99)</span>
+  </button>
+  <button class="nav-item" data-target="view-premium">
+    <span class="icon">👑</span>
+    <span>VIP ($9.99)</span>
+  </button>
+</nav>
+
+<!-- MODAL: GRANT DETAILS & APPLY -->
+<div class="modal-overlay" id="grantModal">
+  <div class="modal">
+    <div class="flex-between mb-2">
+      <span class="badge" id="modalGrantType">Grant</span>
+      <button class="icon-btn" id="closeGrantModal" style="width:32px; height:32px; font-size:14px;">✕</button>
+    </div>
+    <h3 id="modalGrantTitle">Grant Title</h3>
+    <p id="modalGrantProvider" style="font-weight:600; color:var(--primary); margin-bottom:8px;"></p>
+    <p id="modalGrantDesc">Description goes here...</p>
+    
+    <div style="background:var(--bg); padding:12px; border-radius:10px; margin-bottom:16px; font-size:13px;">
+      <div><strong>Funding Amount:</strong> <span id="modalGrantAmount">₦1,000,000</span></div>
+      <div class="mt-2"><strong>Deadline:</strong> <span id="modalGrantDeadline">31 Dec 2026</span></div>
+      <div class="mt-2"><strong>Eligibility:</strong> <span id="modalGrantEligibility">Nigerian women entrepreneurs</span></div>
+    </div>
+
+    <button class="btn" id="modalApplyBtn">Proceed to Official Application</button>
+  </div>
+</div>
+
+<!-- MODAL: REQUEST REVIEW ($4.99) -->
+<div class="modal-overlay" id="reviewModal">
+  <div class="modal">
+    <div class="flex-between mb-2">
+      <h3>Expert Application Review</h3>
+      <button class="icon-btn" id="closeReviewModal" style="width:32px; height:32px; font-size:14px;">✕</button>
+    </div>
+    <p>Submit your pitch or application text. Our senior consultant in Lagos will review and return feedback within 48 hours.</p>
+    
+    <form id="reviewForm">
+      <div class="form-group">
+        <label for="reviewGrantName">Grant / Program Name</label>
+        <input type="text" id="reviewGrantName" placeholder="e.g. TEF Entrepreneurship Programme" required>
+      </div>
+      <div class="form-group">
+        <label for="reviewContent">Your Pitch / Application Text</label>
+        <textarea id="reviewContent" placeholder="Paste your answers or business pitch here..." required></textarea>
+      </div>
+      <div class="form-group">
+        <label for="reviewEmail">Your Email Address for Feedback</label>
+        <input type="email" id="reviewEmail" placeholder="e.g. adeola@gmail.com" required>
+      </div>
+      <button type="submit" class="btn">Pay $4.99 & Submit for Review</button>
+    </form>
+  </div>
+</div>
+
+<!-- MODAL: PROFILE & SAVED -->
+<div class="modal-overlay" id="profileModal">
+  <div class="modal">
+    <div class="flex-between mb-2">
+      <h3>Saved Opportunities</h3>
+      <button class="icon-btn" id="closeProfileModal" style="width:32px; height:32px; font-size:14px;">✕</button>
+    </div>
+    <p>Quickly access grants you have bookmarked for later.</p>
+    <div id="savedGrantsContainer">
+      <p style="text-align:center; color:var(--text-muted); padding:20px;">No saved grants yet. Tap the bookmark icon on any grant card!</p>
+    </div>
+  </div>
+</div>
+
+<script>
+// Live compute date for deadlines or logs
+const currentDate = new Date(2026, 11, 1, 8, 55); // 1 Dec 2026
+
+// Database of Grants & Funding Opportunities
+const grantsData = [
+  {
+    id: 1,
+    title: "Tony Elumelu Foundation Seed Capital",
+    provider: "TEF Foundation",
+    type: "Grant",
+    amount: "₦5,000,000 ($5,000)",
+    amountVal: 5000000,
+    category: "Agriculture",
+    stage: "Idea",
+    location: "Other",
+    deadline: "15 Dec 2026",
+    eligibility: "All Nigerian sectors, female founders strongly encouraged.",
+    desc: "Non-refundable seed capital, 12 weeks of intensive business training, and world-class mentoring for African startups.",
+    link: "https://www.tonyelumelufoundation.org"
+  },
+  {
+    id: 2,
+    title: "W Initiative Female Entrepreneur Fund",
+    provider: "Access Bank",
+    type: "Loan",
+    amount: "₦10,000,000",
+    amountVal: 10000000,
+    category: "Retail",
+    stage: "Growth",
+    location: "Lagos",
+    deadline: "31 Dec 2026",
+    eligibility: "Registered business owned/managed by a Nigerian woman for at least 1 year.",
+    desc: "Low-interest single-digit micro-loans tailored for women-led businesses looking to scale inventory and operations.",
+    link: "https://www.accessbankplc.com/w-initiative"
+  },
+  {
+    id: 3,
+    title: "SheTrades Commonwealth Digital Grant",
+    provider: "ITC & Federal Ministry of Trade",
+    type: "Grant",
+    amount: "₦2,500,000",
+    amountVal: 2500000,
+    category: "Tech",
+    stage: "Early",
+    location: "Abuja",
+    deadline: "20 Dec 2026",
+    eligibility: "Women in tech, e-commerce, and digital export services.",
+    desc: "Financial support and export readiness training to help Nigerian women expand into international digital markets.",
+    link: "https://www.shetrades.com"
+  },
+  {
+    id: 4,
+    title: "Agro-Women Empowerment Grant",
+    provider: "Federal Ministry of Agriculture",
+    type: "Grant",
+    amount: "₦1,500,000",
+    amountVal: 1500000,
+    category: "Agriculture",
+    stage: "Early",
+    location: "Oyo",
+    deadline: "10 Jan 2027",
+    eligibility: "Women engaged in farming, food processing, or agro-logistics in Nigeria.",
+    desc: "Direct federal grant support to boost food security and empower rural and semi-urban female farmers.",
+    link: "https://fmard.gov.ng"
+  },
+  {
+    id: 5,
+    title: "Lagos Innovates Idea Hub Voucher",
+    provider: "Lagos State Employment Trust Fund (LSETF)",
+    type: "CSR",
+    amount: "₦2,000,000",
+    amountVal: 2000000,
+    category: "Tech",
+    stage: "Idea",
+    location: "Lagos",
+    deadline: "18 Dec 2026",
+    eligibility: "Tech-enabled startups founded or co-founded by Lagos residents.",
+    desc: "Workspace vouchers, co-working access, and equity-free micro-grants for early-stage innovators.",
+    link: "https://lsetf.ng"
+  },
+  {
+    id: 6,
+    title: "MTN Foundation Women in Business CSR",
+    provider: "MTN Nigeria",
+    type: "CSR",
+    amount: "₦3,000,000",
+    amountVal: 3000000,
+    category: "Services",
+    stage: "Growth",
+    location: "Other",
+    deadline: "28 Dec 2026",
+    eligibility: "Established women-owned SMEs needing digital transformation support.",
+    desc: "Equipment grants, high-speed internet bundles, and business management training sponsored by MTN.",
+    link: "https://www.mtn.ng/foundation"
+  }
+];
+
+// State Management
+let appState = {
+  theme: 'light',
+  savedGrants: [],
+  reviews: [],
+  isVip: false
+};
+
+// Load state from LocalStorage
+try {
+  const saved = localStorage.getItem('naijaSheFundState');
+  if (saved) {
+    appState = JSON.parse(saved);
+  }
+} catch (e) {
+  console.error("Storage load error", e);
+}
+
+function saveState() {
+  try {
+    localStorage.setItem('naijaSheFundState', JSON.stringify(appState));
+  } catch (e) {
+    console.error("Storage save error", e);
+  }
+}
+
+// DOM Elements
+const bodyEl = document.body;
+const themeToggleBtn = document.getElementById('themeToggleBtn');
+const profileBtn = document.getElementById('profileBtn');
+const bottomNavItems = document.querySelectorAll('.bottom-nav .nav-item');
+const views = document.querySelectorAll('.view');
+
+// Apply Theme
+function applyTheme() {
+  if (appState.theme === 'dark') {
+    bodyEl.setAttribute('data-theme', 'dark');
+    if (themeToggleBtn) themeToggleBtn.textContent = '☀️';
+  } else {
+    bodyEl.removeAttribute('data-theme');
+    if (themeToggleBtn) themeToggleBtn.textContent = '🌙';
+  }
+}
+applyTheme();
+
+if (themeToggleBtn) {
+  themeToggleBtn.addEventListener('click', () => {
+    appState.theme = appState.theme === 'light' ? 'dark' : 'light';
+    applyTheme();
+    saveState();
+  });
+}
+
+// Navigation Switcher
+bottomNavItems.forEach(item => {
+  item.addEventListener('click', () => {
+    const targetViewId = item.getAttribute('data-target');
+    
+    bottomNavItems.forEach(nav => nav.classList.remove('active'));
+    item.classList.add('active');
+
+    views.forEach(view => {
+      view.classList.remove('active');
+      if (view.id === targetViewId) {
+        view.classList.add('active');
+      }
+    });
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+});
+
+// Matchmaker Form Submission
+const matchForm = document.getElementById('matchForm');
+const resultsArea = document.getElementById('resultsArea');
+const grantsListContainer = document.getElementById('grantsListContainer');
+
+if (matchForm) {
+  matchForm.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const categoryEl = document.getElementById('bizCategory');
+    const stageEl = document.getElementById('bizStage');
+    const locationEl = document.getElementById('bizLocation');
+    
+    const category = categoryEl ? categoryEl.value : '';
+    const stage = stageEl ? stageEl.value : '';
+    const location = locationEl ? locationEl.value : '';
+
+    // Filter or score grants
+    const matched = grantsData.filter(g => {
+      return g.category === category || g.stage === stage || g.location === location || g.location === 'Other';
+    });
+
+    const displayGrants = matched.length > 0 ? matched : grantsData.slice(0, 3);
+
+    renderGrantsList(displayGrants, grantsListContainer);
+    if (resultsArea) {
+      resultsArea.style.display = 'block';
+      resultsArea.scrollIntoView({ behavior: 'smooth' });
+    }
+  });
+}
+
+// Render Grants List Helper
+function renderGrantsList(list, container) {
+  if (!container) return;
+  if (list.length === 0) {
+    container.innerHTML = `<p style="text-align:center; padding:20px; color:var(--text-muted);">No exact matches found. Check the full directory tab!</p>`;
+    return;
+  }
+
+  container.innerHTML = list.map(g => {
+    const isSaved = appState.savedGrants.includes(g.id);
+    return `
+      <div class="grant-card">
+        <div class="grant-header">
+          <div>
+            <span class="badge mb-2">${g.type}</span>
+            <div class="grant-title">${g.title}</div>
+          </div>
+          <div class="grant-amount">${g.amount}</div>
+        </div>
+        <div class="grant-meta">
+          <span>🏢 ${g.provider}</span>
+          <span>📍 ${g.location}</span>
+          <span>⏳ ${g.deadline}</span>
+        </div>
+        <p style="font-size:13px; color:var(--text-muted); margin-bottom:12px;">${g.desc}</p>
+        <div class="grant-actions">
+          <button class="btn btn-secondary view-details-btn" data-id="${g.id}">View Details</button>
+          <button class="btn bookmark-btn" data-id="${g.id}">${isSaved ? '★ Saved' : '☆ Bookmark'}</button>
+        </div>
+      </div>
+    `;
+  }).join('');
+
+  // Wire dynamically rendered buttons safely
+  container.querySelectorAll('.view-details-btn').forEach(btn => {
+    btn.addEventListener('click', (e) => {
+      const id = parseInt(e.currentTarget.getAttribute('data-id'), 10);
+      openGrantModal(id);
+    });
+  });
+
+  container.querySelectorAll('.bookmark-btn').forEach(btn => {
+    btn.addEventListener('click', (e) => {
+      const id = parseInt(e.currentTarget.getAttribute('data-id'), 10);
+      toggleSaveGrant(id);
+    });
+  });
+}
+
+// Directory Tab Logic
+const directoryListContainer = document.getElementById('directoryListContainer');
+const dirSearch = document.getElementById('dirSearch');
+const dirFilters = document.querySelectorAll('#dirFilters .chip');
+let currentDirFilter = 'all';
+let currentSearchQuery = '';
+
+function renderDirectory() {
+  let filtered = grantsData.filter(g => {
+    const matchesFilter = currentDirFilter === 'all' || g.type === currentDirFilter;
+    const matchesSearch = g.title.toLowerCase().includes(currentSearchQuery.toLowerCase()) || 
+                          g.provider.toLowerCase().includes(currentSearchQuery.toLowerCase()) ||
+                          g.desc.toLowerCase().includes(currentSearchQuery.toLowerCase());
+    return matchesFilter && matchesSearch;
+  });
+  renderGrantsList(filtered, directoryListContainer);
+}
+
+if (dirSearch) {
+  dirSearch.addEventListener('input', (e) => {
+    currentSearchQuery = e.target.value;
+    renderDirectory();
+  });
+}
+
+dirFilters.forEach(chip => {
+  chip.addEventListener('click', () => {
+    dirFilters.forEach(c => c.classList.remove('active'));
+    chip.classList.add('active');
+    currentDirFilter = chip.getAttribute('data-filter');
+    renderDirectory();
+  });
+});
+
+renderDirectory();
+
+// Grant Details Modal
+const grantModal = document.getElementById('grantModal');
+const closeGrantModal = document.getElementById('closeGrantModal');
+const modalGrantType = document.getElementById('modalGrantType');
+const modalGrantTitle = document.getElementById('modalGrantTitle');
+const modalGrantProvider = document.getElementById('modalGrantProvider');
+const modalGrantDesc = document.getElementById('modalGrantDesc');
+const modalGrantAmount = document.getElementById('modalGrantAmount');
+const modalGrantDeadline = document.getElementById('modalGrantDeadline');
+const modalGrantEligibility = document.getElementById('modalGrantEligibility');
+const modalApplyBtn = document.getElementById('modalApplyBtn');
+let activeGrantObj = null;
+
+function openGrantModal(id) {
+  activeGrantObj = grantsData.find(g => g.id === id);
+  if (!activeGrantObj) return;
+
+  if (modalGrantType) modalGrantType.textContent = activeGrantObj.type;
+  if (modalGrantTitle) modalGrantTitle.textContent = activeGrantObj.title;
+  if (modalGrantProvider) modalGrantProvider.textContent = activeGrantObj.provider;
+  if (modalGrantDesc) modalGrantDesc.textContent = activeGrantObj.desc;
+  if (modalGrantAmount) modalGrantAmount.textContent = activeGrantObj.amount;
+  if (modalGrantDeadline) modalGrantDeadline.textContent = activeGrantObj.deadline;
+  if (modalGrantEligibility) modalGrantEligibility.textContent = activeGrantObj.eligibility;
+
+  if (grantModal) grantModal.classList.add('active');
+}
+
+if (closeGrantModal && grantModal) {
+  closeGrantModal.addEventListener('click', () => {
+    grantModal.classList.remove('active');
+  });
+}
+
+if (modalApplyBtn) {
+  modalApplyBtn.addEventListener('click', () => {
+    if (activeGrantObj && activeGrantObj.link) {
+      window.open(activeGrantObj.link, '_blank');
+    }
+  });
+}
+
+// Bookmark / Save Grant
+function toggleSaveGrant(id) {
+  const index = appState.savedGrants.indexOf(id);
+  if (index > -1) {
+    appState.savedGrants.splice(index, 1);
+  } else {
+    appState.savedGrants.push(id);
+  }
+  saveState();
+  renderDirectory();
+  updateSavedModal();
+}
+
+// Profile Modal (Saved Grants)
+const profileModal = document.getElementById('profileModal');
+const closeProfileModal = document.getElementById('closeProfileModal');
+const savedGrantsContainer = document.getElementById('savedGrantsContainer');
+
+if (profileBtn && profileModal) {
+  profileBtn.addEventListener('click', () => {
+    updateSavedModal();
+    profileModal.classList.add('active');
+  });
+}
+
+if (closeProfileModal && profileModal) {
+  closeProfileModal.addEventListener('click', () => {
+    profileModal.classList.remove('active');
+  });
+}
+
+function updateSavedModal() {
+  if (!savedGrantsContainer) return;
+  if (appState.savedGrants.length === 0) {
+    savedGrantsContainer.innerHTML = `<p style="text-align:center; color:var(--text-muted); padding:20px;">No saved grants yet. Tap the bookmark icon on any grant card!</p>`;
+    return;
+  }
+  const savedList = grantsData.filter(g => appState.savedGrants.includes(g.id));
+  renderGrantsList(savedList, savedGrantsContainer);
+}
+
+// Review Modal ($4.99)
+const reviewModal = document.getElementById('reviewModal');
+const openReviewModalBtn = document.getElementById('openReviewModalBtn');
+const closeReviewModal = document.getElementById('closeReviewModal');
+const reviewForm = document.getElementById('reviewForm');
+const reviewsListContainer = document.getElementById('reviewsListContainer');
+
+if (openReviewModalBtn && reviewModal) {
+  openReviewModalBtn.addEventListener('click', () => {
+    reviewModal.classList.add('active');
+  });
+}
+
+if (closeReviewModal && reviewModal) {
+  closeReviewModal.addEventListener('click', () => {
+    reviewModal.classList.remove('active');
+  });
+}
+
+if (reviewForm) {
+  reviewForm.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const grantNameEl = document.getElementById('reviewGrantName');
+    const contentEl = document.getElementById('reviewContent');
+    const emailEl = document.getElementById('reviewEmail');
+
+    const grantName = grantNameEl ? grantNameEl.value : '';
+    const email = emailEl ? emailEl.value : '';
+
+    const newReview = {
+      id: Date.now(),
+      grantName,
+      email,
+      status: 'Pending Consultant Review',
+      date: '1 Dec 2026'
+    };
+
+    appState.reviews.push(newReview);
+    saveState();
+    renderReviews();
+
+    if (reviewModal) reviewModal.classList.remove('active');
+    reviewForm.reset();
+    alert("Payment of $4.99 simulated successfully via Paystack. Your application has been submitted to our Lagos review desk!");
+  });
+}
+
+function renderReviews() {
+  if (!reviewsListContainer) return;
+  if (appState.reviews.length === 0) {
+    reviewsListContainer.innerHTML = `<p style="text-align:center; padding: 20px 0; color:var(--text-muted);">No reviews requested yet. Submit an application for expert feedback!</p>`;
+    return;
+  }
+
+  reviewsListContainer.innerHTML = appState.reviews.map(r => `
+    <div style="background:var(--bg); border:1px solid var(--border); border-radius:10px; padding:12px; margin-bottom:8px; font-size:13px;">
+      <div class="flex-between mb-2">
+        <strong>${r.grantName}</strong>
+        <span class="badge">${r.status}</span>
+      </div>
+      <div style="color:var(--text-muted);">Submitted: ${r.date} • ${r.email}</div>
+    </div>
+  `).join('');
+}
+renderReviews();
+
+// VIP Subscription ($9.99)
+const subscribePremiumBtn = document.getElementById('subscribePremiumBtn');
+if (subscribePremiumBtn) {
+  subscribePremiumBtn.addEventListener('click', () => {
+    appState.isVip = true;
+    saveState();
+    alert("🎉 Congratulations Boss! VIP Membership activated ($9.99/mo). You now have 48-hour early access to all grants and monthly strategy sessions.");
+    subscribePremiumBtn.textContent = "VIP Membership Active ✓";
+    subscribePremiumBtn.style.background = "var(--primary)";
+  });
+
+  if (appState.isVip) {
+    subscribePremiumBtn.textContent = "VIP Membership Active ✓";
+    subscribePremiumBtn.style.background = "var(--primary)";
+  }
+}
+</script>
+</body>
+</html>
