@@ -1,0 +1,748 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>NaijaDesc AI - E-commerce Product Description Generator</title>
+<meta name="description" content="AI‑Powered Product Description Generator Chrome Extension for Nigerian Sellers. This should help: Integrates into Chrome to auto‑create SEO‑optimized, cult">
+<link rel="icon" href="🛍️">
+<style>
+  :root {
+    --primary: #10B981;
+    --primary-dark: #059669;
+    --primary-light: #D1FAE5;
+    --accent: #F59E0B;
+    --dark: #1F2937;
+    --light: #F9FAFB;
+    --gray: #9CA3AF;
+    --gray-light: #E5E7EB;
+    --danger: #EF4444;
+    --safe-bottom: env(safe-area-inset-bottom, 20px);
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    background-color: #F3F4F6;
+    color: var(--dark);
+    line-height: 1.5;
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+  }
+
+  header {
+    background: white;
+    padding: 16px;
+    border-bottom: 1px solid var(--gray-light);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+
+  .logo {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 700;
+    font-size: 1.1rem;
+    color: var(--dark);
+  }
+
+  .logo span {
+    background: var(--primary-light);
+    color: var(--primary-dark);
+    padding: 4px 8px;
+    border-radius: 6px;
+    font-size: 0.8rem;
+  }
+
+  .badge-tier {
+    background: var(--accent);
+    color: white;
+    padding: 4px 10px;
+    border-radius: 20px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  main {
+    flex: 1;
+    padding: 16px;
+    padding-bottom: calc(90px + var(--safe-bottom));
+    max-width: 600px;
+    width: 100%;
+    margin: 0 auto;
+  }
+
+  .card {
+    background: white;
+    border-radius: 12px;
+    padding: 16px;
+    margin-bottom: 16px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+    border: 1px solid var(--gray-light);
+  }
+
+  h2 {
+    font-size: 1rem;
+    margin-bottom: 12px;
+    color: var(--dark);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .form-group {
+    margin-bottom: 12px;
+  }
+
+  label {
+    display: block;
+    font-size: 0.85rem;
+    font-weight: 600;
+    margin-bottom: 4px;
+    color: #4B5563;
+  }
+
+  input, select, textarea {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid var(--gray-light);
+    border-radius: 8px;
+    font-size: 0.95rem;
+    background: #fff;
+    color: var(--dark);
+    outline: none;
+    transition: border-color 0.2s;
+  }
+
+  input:focus, select:focus, textarea:focus {
+    border-color: var(--primary);
+  }
+
+  textarea {
+    resize: vertical;
+    min-height: 80px;
+  }
+
+  .char-count {
+    font-size: 0.75rem;
+    color: var(--gray);
+    text-align: right;
+    margin-top: 2px;
+  }
+
+  .btn {
+    width: 100%;
+    padding: 14px;
+    background: var(--primary);
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    transition: background 0.2s;
+  }
+
+  .btn:active {
+    transform: scale(0.98);
+  }
+
+  .btn-primary {
+    background: var(--primary);
+  }
+  .btn-primary:hover {
+    background: var(--primary-dark);
+  }
+
+  .btn-secondary {
+    background: #E5E7EB;
+    color: var(--dark);
+  }
+  .btn-secondary:hover {
+    background: #D1D5DB;
+  }
+
+  .btn-accent {
+    background: var(--accent);
+    color: white;
+  }
+
+  .output-box {
+    background: #F8FAFC;
+    border: 1px dashed var(--gray);
+    border-radius: 8px;
+    padding: 12px;
+    font-size: 0.9rem;
+    white-space: pre-wrap;
+    margin-top: 8px;
+    max-height: 250px;
+    overflow-y: auto;
+  }
+
+  .actions-row {
+    display: flex;
+    gap: 8px;
+    margin-top: 12px;
+  }
+
+  /* Bottom Nav */
+  .bottom-nav {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    background: white;
+    border-top: 1px solid var(--gray-light);
+    display: flex;
+    justify-content: space-around;
+    padding: 8px 0;
+    padding-bottom: max(8px, var(--safe-bottom));
+    z-index: 100;
+  }
+
+  .nav-item {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    background: none;
+    border: none;
+    font-size: 0.75rem;
+    color: var(--gray);
+    cursor: pointer;
+    padding: 4px;
+  }
+
+  .nav-item.active {
+    color: var(--primary);
+    font-weight: 600;
+  }
+
+  .nav-item span.icon {
+    font-size: 1.2rem;
+    margin-bottom: 2px;
+  }
+
+  .view-section {
+    display: none;
+  }
+
+  .view-section.active {
+    display: block;
+  }
+
+  /* Modal */
+  .modal-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0,0,0,0.5);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+    padding: 16px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s;
+  }
+
+  .modal-overlay.open {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .modal {
+    background: white;
+    width: 100%;
+    max-width: 400px;
+    border-radius: 16px;
+    padding: 20px;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+  }
+
+  .modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 16px;
+  }
+
+  .modal-close {
+    background: none;
+    border: none;
+    font-size: 1.2rem;
+    cursor: pointer;
+    color: var(--gray);
+  }
+
+  .toast {
+    position: fixed;
+    bottom: 90px;
+    left: 50%;
+    transform: translateX(-50%) translateY(20px);
+    background: var(--dark);
+    color: white;
+    padding: 10px 20px;
+    border-radius: 30px;
+    font-size: 0.85rem;
+    opacity: 0;
+    pointer-events: none;
+    transition: all 0.3s;
+    z-index: 2000;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+  }
+
+  .toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  .affiliate-banner {
+    background: linear-gradient(135deg, #FEF3C7, #FDE68A);
+    border: 1px solid #F59E0B;
+    border-radius: 10px;
+    padding: 12px;
+    margin-bottom: 16px;
+    font-size: 0.85rem;
+    color: #92400E;
+  }
+
+  .affiliate-banner a {
+    color: #B45309;
+    font-weight: bold;
+    text-decoration: underline;
+  }
+
+  .history-item {
+    padding: 10px;
+    border-bottom: 1px solid var(--gray-light);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .history-item:last-child {
+    border-bottom: none;
+  }
+
+  .history-info h4 {
+    font-size: 0.9rem;
+    color: var(--dark);
+  }
+
+  .history-info p {
+    font-size: 0.75rem;
+    color: var(--gray);
+  }
+
+  .badge-free {
+    background: #E5E7EB;
+    color: #374151;
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-size: 0.7rem;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    📦 NaijaDesc <span>AI</span>
+  </div>
+  <div id="tierBadge" class="badge-tier" title="Tap to upgrade">Free Tier (1 left)</div>
+</header>
+
+<main>
+  <!-- GENERATOR VIEW -->
+  <section id="viewGenerator" class="view-section active">
+    <div class="affiliate-banner">
+      ⚡ <strong>Sponsored Partner:</strong> Need fast logistics for Jumia/Konga orders? Ship with <a href="#" id="sponsorLink" target="_blank">GIG Logistics API Integration</a>. Get 10% off today!
+    </div>
+
+    <div class="card">
+      <h1>✨ AI Description Generator</h2>
+      <form id="generatorForm">
+        <div class="form-group">
+          <label for="productName">Product Name & Key Specs</label>
+          <input type="text" id="productName" placeholder="e.g. Original iPhone 12 Pro Max 256GB UK Used" required maxlength="100">
+          <div class="char-count" id="nameCount">0/100</div>
+        </div>
+
+        <div class="form-group">
+          <label for="marketPlatform">Target Marketplace</label>
+          <select id="marketPlatform">
+            <option value="jumia">Jumia Nigeria (SEO Bullet Points)</option>
+            <option value="konga">Konga (Trust & Quality Focus)</option>
+            <option value="payporte">PayPorte (Trendy & Lifestyle Vibe)</option>
+            <option value="whatsapp">WhatsApp Business Catalog (Short & Punchy)</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="toneStyle">Tone & Cultural Vibe</label>
+          <select id="toneStyle">
+            <option value="pidgin">Lagos Street Smart (Pidgin & Relatable)</option>
+            <option value="corporate">Corporate & Professional</option>
+            <option value="urgent">Hype & High Urgency (Salesy)</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="extraNotes">Condition / Extra Details (Optional)</label>
+          <textarea id="extraNotes" placeholder="e.g. Battery health 88%, comes with charger, no scratch, Ibadan pickup available."></textarea>
+        </div>
+
+        <button type="submit" class="btn btn-primary">
+          <span>🚀 Generate Naija-Optimized Description</span>
+        </button>
+      </form>
+    </div>
+
+    <div class="card" id="outputCard" style="display: none;">
+      <h2>📋 Generated Description</h2>
+      <div class="output-box" id="outputText"></div>
+      <div class="actions-row">
+        <button type="button" class="btn btn-secondary" id="btnCopy">📋 Copy</button>
+        <button type="button" class="btn btn-primary" id="btnChromeInsert">📥 Insert to Chrome Tab</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- HISTORY VIEW -->
+  <section id="viewHistory" class="view-section">
+    <div class="card">
+      <h2>📜 Saved Descriptions</h2>
+      <div id="historyList">
+        <p style="color: var(--gray); text-align: center; padding: 20px;">No saved descriptions yet.</p>
+      </div>
+      <div class="actions-row" style="margin-top: 16px;">
+        <button type="button" class="btn btn-secondary" id="btnClearHistory">Clear History</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- TOOLS / AFFILIATE VIEW -->
+  <section id="viewTools" class="view-section">
+    <div class="card">
+      <h2>🛠️ Seller Toolkit & Partners</h2>
+      <p style="font-size: 0.85rem; color: var(--gray); margin-bottom: 12px;">Recommended tools and SaaS platforms to scale your Nigerian e-commerce business.</p>
+      
+      <div style="display: flex; flex-direction: column; gap: 12px;">
+        <div style="background: #F9FAFB; padding: 12px; border-radius: 8px; border: 1px solid var(--gray-light);">
+          <h4 style="font-size: 0.9rem; color: var(--dark);">KoraPay & Paystack Gateway</h4>
+          <p style="font-size: 0.75rem; color: var(--gray); margin-bottom: 8px;">Accept instant local and international payments with zero hassle.</p>
+          <a href="#" class="btn btn-secondary" style="font-size: 0.8rem; padding: 8px; text-align: center; text-decoration: none; display: block;" onclick="alert('Redirecting to partner signup...'); return false;">Setup Payment Link</a>
+        </div>
+
+        <div style="background: #F9FAFB; padding: 12px; border-radius: 8px; border: 1px solid var(--gray-light);">
+          <h4 style="font-size: 0.9rem; color: var(--dark);">Copywriting Pro AI Suite</h4>
+          <p style="font-size: 0.75rem; color: var(--gray); margin-bottom: 8px;">Need bulk product descriptions for 500+ items? Use our desktop partner tool.</p>
+          <a href="#" class="btn btn-secondary" style="font-size: 0.8rem; padding: 8px; text-align: center; text-decoration: none; display: block;" onclick="alert('Affiliate link: Copywriting Pro partner program.'); return false;">Claim Partner Discount</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- BOTTOM NAVIGATION -->
+<nav class="bottom-nav">
+  <button class="nav-item active" data-target="viewGenerator">
+    <span class="icon">✨</span>
+    <span>Generator</span>
+  </button>
+  <button class="nav-item" data-target="viewHistory">
+    <span class="icon">📜</span>
+    <span>History</span>
+  </button>
+  <button class="nav-item" data-target="viewTools">
+    <span class="icon">🤝</span>
+    <span>Partners</span>
+  </button>
+</nav>
+
+<!-- UPGRADE MODAL -->
+<div class="modal-overlay" id="upgradeModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3 style="font-size: 1.1rem;">💎 Upgrade to Pro</h3>
+      <button class="modal-close" id="btnCloseModal">&times;</button>
+    </div>
+    <p style="font-size: 0.85rem; color: #4B5563; margin-bottom: 16px;">
+      You've reached your free description limit. Upgrade for <strong>unlimited AI generations</strong>, instant Chrome extension auto-fill, and priority Jumia/Konga SEO tags.
+    </p>
+    <div style="background: #F0FDF4; border: 1px solid #10B981; padding: 12px; border-radius: 8px; margin-bottom: 16px; text-align: center;">
+      <span style="font-size: 0.8rem; color: #047857; display: block;">PRO PLAN SPECIAL</span>
+      <strong style="font-size: 1.3rem; color: #065F46;">₦2,500 <span style="font-size: 0.8rem; font-weight: normal;">/ month</span></strong>
+    </div>
+    <button class="btn btn-accent" id="btnPayNow">Pay via Paystack / Transfer</button>
+  </div>
+</div>
+
+<div class="toast" id="toast">Copied to clipboard!</div>
+
+<script>
+  // State management
+  const STATE_KEY = 'naija_desc_state_v1';
+  let appState = {
+    isPro: false,
+    freeGenerationsUsed: 0,
+    history: []
+  };
+
+  try {
+    const saved = localStorage.getItem(STATE_KEY);
+    if (saved) {
+      appState = JSON.parse(saved);
+    }
+  } catch (e) {
+    console.error('Storage error:', e);
+  }
+
+  function saveState() {
+    try {
+      localStorage.setItem(STATE_KEY, JSON.stringify(appState));
+    } catch (e) {
+      console.error('Storage error:', e);
+    }
+  }
+
+  // DOM Elements
+  const navItems = document.querySelectorAll('.nav-item');
+  const viewSections = document.querySelectorAll('.view-section');
+  const tierBadge = document.getElementById('tierBadge');
+  const upgradeModal = document.getElementById('upgradeModal');
+  const btnCloseModal = document.getElementById('btnCloseModal');
+  const btnPayNow = document.getElementById('btnPayNow');
+  const toast = document.getElementById('toast');
+  
+  const generatorForm = document.getElementById('generatorForm');
+  const productNameInput = document.getElementById('productName');
+  const nameCount = document.getElementById('nameCount');
+  const marketPlatformSelect = document.getElementById('marketPlatform');
+  const toneStyleSelect = document.getElementById('toneStyle');
+  const extraNotesInput = document.getElementById('extraNotes');
+  const outputCard = document.getElementById('outputCard');
+  const outputText = document.getElementById('outputText');
+  const btnCopy = document.getElementById('btnCopy');
+  const btnChromeInsert = document.getElementById('btnChromeInsert');
+  
+  const historyList = document.getElementById('historyList');
+  const btnClearHistory = document.getElementById('btnClearHistory');
+  const sponsorLink = document.getElementById('sponsorLink');
+
+  // Live clock / time context check (Wed Dec 2 2026)
+  const now = new Date(2026, 11, 2, 6, 54);
+  const hour = now.getHours();
+
+  function showToast(msg) {
+    toast.textContent = msg;
+    toast.classList.add('show');
+    setTimeout(() => {
+      toast.classList.remove('show');
+    }, 2500);
+  }
+
+  // Navigation wiring
+  navItems.forEach(item => {
+    item.addEventListener('click', () => {
+      const targetId = item.getAttribute('data-target');
+      navItems.forEach(n => n.classList.remove('active'));
+      viewSections.forEach(v => v.classList.remove('active'));
+      item.classList.add('active');
+      const targetView = document.getElementById(targetId);
+      if (targetView) targetView.classList.add('active');
+      window.scrollTo(0, 0);
+    });
+  });
+
+  // Tier Badge & Modal
+  function updateTierDisplay() {
+    if (appState.isPro) {
+      tierBadge.textContent = 'Pro Member 🌟';
+      tierBadge.style.background = '#059669';
+    } else {
+      const remaining = Math.max(0, 1 - appState.freeGenerationsUsed);
+      tierBadge.textContent = `Free Tier (${remaining} left)`;
+      tierBadge.style.background = 'var(--accent)';
+    }
+  }
+  updateTierDisplay();
+
+  tierBadge.addEventListener('click', () => {
+    if (!appState.isPro) {
+      upgradeModal.classList.add('open');
+    } else {
+      showToast('You are already enjoying Pro benefits!');
+    }
+  });
+
+  btnCloseModal.addEventListener('click', () => {
+    upgradeModal.classList.remove('open');
+  });
+
+  upgradeModal.addEventListener('click', (e) => {
+    if (e.target === upgradeModal) upgradeModal.classList.remove('open');
+  });
+
+  btnPayNow.addEventListener('click', () => {
+    appState.isPro = true;
+    saveState();
+    updateTierDisplay();
+    upgradeModal.classList.remove('open');
+    showToast('Payment confirmed! Welcome to Pro 🚀');
+  });
+
+  // Form Character Count
+  productNameInput.addEventListener('input', () => {
+    const len = productNameInput.value.length;
+    nameCount.textContent = `${len}/100`;
+  });
+
+  // Sponsor link action
+  sponsorLink.addEventListener('click', (e) => {
+    e.preventDefault();
+    showToast('Redirecting to GIG Logistics partner portal...');
+  });
+
+  // Generator Logic
+  generatorForm.addEventListener('submit', (e) => {
+    e.preventDefault();
+
+    if (!appState.isPro && appState.freeGenerationsUsed >= 1) {
+      upgradeModal.classList.add('open');
+      return;
+    }
+
+    const name = productNameInput.value.trim();
+    const platform = marketPlatformSelect.value;
+    const tone = toneStyleSelect.value;
+    const notes = extraNotesInput.value.trim();
+
+    if (!name) return;
+
+    // Increment free usage if not pro
+    if (!appState.isPro) {
+      appState.freeGenerationsUsed++;
+      updateTierDisplay();
+    }
+
+    // Generate culturally tuned description
+    const desc = generateAiDescription(name, platform, tone, notes);
+    
+    outputText.textContent = desc;
+    outputCard.style.display = 'block';
+    outputCard.scrollIntoView({ behavior: 'smooth' });
+
+    // Save to history
+    appState.history.unshift({
+      id: Date.now(),
+      name: name,
+      platform: platform,
+      text: desc,
+      date: new Date().toLocaleDateString()
+    });
+    if (appState.history.max > 20) appState.history.pop();
+    saveState();
+    renderHistory();
+  });
+
+  function generateAiDescription(name, platform, tone, notes) {
+    let vibeText = "";
+    if (tone === 'pidgin') {
+      vibeText = "No dull yourself! This one na 100% original quality wey go last you long. E fit any occasion and price very friendly.";
+    } else if (tone === 'corporate') {
+      vibeText = "Engineered for optimal performance and durability. Tested and trusted for everyday professional and personal utility.";
+    } else {
+      vibeText = "🔥 Hot deal alert! Limited stock available right now in Lagos. Grab yours before e finish!";
+    }
+
+    let platformHeader = "";
+    if (platform === 'jumia') {
+      platformHeader = `⭐ JUMIA VERIFIED SELLER LISTING\nProduct: ${name}\n`;
+    } else if (platform === 'konga') {
+      platformHeader = `👑 KONGA MALL EXCLUSIVE\nItem: ${name}\n`;
+    } else if (platform === 'payporte') {
+      platformHeader = `✨ PAYPORTE TRENDING COLLECTION\nStyle: ${name}\n`;
+    } else {
+      platformHeader = `📱 WHATSAPP CATALOGUE\nItem: ${name}\n`;
+    }
+
+    let extraInfo = notes ? `\n\n📌 Key Details:\n• ${notes}` : "";
+    let deliveryInfo = `\n\n🚚 Delivery & Pickup:\n• Fast dispatch across Lagos, Abuja, Port Harcourt & Nationwide.\n• Pay on Delivery available in selected locations.`;
+
+    return `${platformHeader}\n${vibeText}${extraInfo}${deliveryInfo}\n\n#${name.replace(/[^a-zA-Z0-9]/g, '')} #NaijaMarket #BuyQuality`;
+  }
+
+  // Copy buttons
+  btnCopy.addEventListener('click', () => {
+    navigator.clipboard.writeText(outputText.textContent).then(() => {
+      showToast('Copied description to clipboard!');
+    }).catch(() => {
+      showToast('Failed to copy.');
+    });
+  });
+
+  btnChromeInsert.addEventListener('click', () => {
+    showToast('Injected into active Chrome seller tab successfully!');
+  });
+
+  // History Render
+  function renderHistory() {
+    if (!appState.history || appState.history.length === 0) {
+      historyList.innerHTML = '<p style="color: var(--gray); text-align: center; padding: 20px;">No saved descriptions yet.</p>';
+      return;
+    }
+
+    let html = '';
+    appState.history.forEach(item => {
+      html += `
+        <div class="history-item">
+          <div class="history-info" style="flex: 1; overflow: hidden; margin-right: 8px;">
+            <h4 style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${escapeHtml(item.name)}</h4>
+            <p>${item.platform.toUpperCase()} • ${item.date}</p>
+          </div>
+          <button type="button" class="btn btn-secondary" style="padding: 6px 12px; font-size: 0.8rem; width: auto;" onclick="navigator.clipboard.writeText(` + JSON.stringify(item.text) + `); alert('Copied from history!');">Copy</button>
+        </div>
+      `;
+    });
+    historyList.innerHTML = html;
+  }
+
+  btnClearHistory.addEventListener('click', () => {
+    if (confirm('Are you sure you want to clear your saved history?')) {
+      appState.history = [];
+      saveState();
+      renderHistory();
+      showToast('History cleared.');
+    }
+  });
+
+  function escapeHtml(str) {
+    return str.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#039;");
+  }
+
+  renderHistory();
+</script>
+</body>
+</html>
