@@ -1,0 +1,1131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>NaijaMarket Pulse | Low-Data Price Tracker & SMS Bot Simulator</title>
+<meta name="description" content="Low‑data WhatsApp/SMS bot that sends daily updates on local market prices for staple foods, fuel, and building materials, letting users query specific item">
+    <link rel="icon" href="📊">
+    <style>
+        :root {
+            --bg-color: #f4f6f8;
+            --surface: #ffffff;
+            --surface-alt: #f8fafc;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --primary: #10b981;
+            --primary-dark: #059669;
+            --accent: #f59e0b;
+            --border: #e2e8f0;
+            --danger: #ef4444;
+            --whatsapp: #25d366;
+            --sms: #3b82f6;
+            --radius: 12px;
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03);
+            --safe-bottom: env(safe-area-inset-bottom, 20px);
+        }
+
+        [data-theme="dark"] {
+            --bg-color: #0f172a;
+            --surface: #1e293b;
+            --surface-alt: #0f172a;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --primary: #10b981;
+            --primary-dark: #059669;
+            --accent: #f59e0b;
+            --border: #334155;
+            --danger: #f87171;
+            --whatsapp: #22c55e;
+            --sms: #60a5fa;
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.3);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            padding-bottom: calc(80px + var(--safe-bottom));
+            transition: background 0.3s, color 0.3s;
+        }
+
+        header {
+            background: var(--surface);
+            border-bottom: 1px solid var(--border);
+            padding: 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .logo-area {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .logo-icon {
+            font-size: 24px;
+            background: rgba(16, 185, 129, 0.1);
+            padding: 6px;
+            border-radius: 8px;
+        }
+
+        .logo-title h1 {
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--text-main);
+        }
+
+        .logo-title p {
+            font-size: 11px;
+            color: var(--text-muted);
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .icon-btn {
+            background: var(--surface-alt);
+            border: 1px solid var(--border);
+            color: var(--text-main);
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 16px;
+        }
+
+        main {
+            flex: 1;
+            padding: 16px;
+            max-width: 600px;
+            width: 100%;
+            margin: 0 auto;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+            animation: fadeIn 0.2s ease-in-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(4px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* BANNER */
+        .sponsored-banner {
+            background: linear-gradient(135deg, #10b981, #059669);
+            color: white;
+            padding: 12px 16px;
+            border-radius: var(--radius);
+            margin-bottom: 16px;
+            box-shadow: var(--shadow);
+            position: relative;
+            overflow: hidden;
+        }
+        .sponsored-badge {
+            font-size: 10px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            background: rgba(0,0,0,0.2);
+            padding: 2px 6px;
+            border-radius: 4px;
+            display: inline-block;
+            margin-bottom: 4px;
+            font-weight: 600;
+        }
+        .sponsored-banner h3 {
+            font-size: 14px;
+            margin-bottom: 2px;
+        }
+        .sponsored-banner p {
+            font-size: 12px;
+            opacity: 0.9;
+        }
+
+        /* CONTROLS & FILTERS */
+        .filters-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 14px;
+            margin-bottom: 16px;
+            box-shadow: var(--shadow);
+        }
+
+        .filter-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+
+        .filter-row.single {
+            grid-template-columns: 1fr;
+        }
+
+        label {
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--text-muted);
+            margin-bottom: 4px;
+            display: block;
+            text-transform: uppercase;
+        }
+
+        select, input {
+            width: 100%;
+            padding: 10px 12px;
+            background: var(--surface-alt);
+            border: 1px solid var(--border);
+            color: var(--text-main);
+            border-radius: 8px;
+            font-size: 14px;
+            outline: none;
+        }
+
+        select:focus, input:focus {
+            border-color: var(--primary);
+        }
+
+        /* MARKET ITEMS LIST */
+        .category-chips {
+            display: flex;
+            gap: 6px;
+            overflow-x: auto;
+            padding-bottom: 8px;
+            margin-bottom: 12px;
+            scrollbar-width: none;
+        }
+        .category-chips::-webkit-scrollbar {
+            display: none;
+        }
+
+        .chip {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            color: var(--text-muted);
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 500;
+            white-space: nowrap;
+            cursor: pointer;
+        }
+
+        .chip.active {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+
+        .items-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .item-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 14px;
+            box-shadow: var(--shadow);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .item-info h4 {
+            font-size: 15px;
+            font-weight: 600;
+            margin-bottom: 2px;
+        }
+
+        .item-meta {
+            font-size: 11px;
+            color: var(--text-muted);
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .item-price-area {
+            text-align: right;
+        }
+
+        .item-price {
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--text-main);
+        }
+
+        .trend-badge {
+            font-size: 10px;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 2px;
+            margin-top: 2px;
+        }
+
+        .trend-up {
+            background: rgba(239, 68, 68, 0.1);
+            color: var(--danger);
+        }
+
+        .trend-down {
+            background: rgba(16, 185, 129, 0.1);
+            color: var(--primary);
+        }
+
+        .trend-stable {
+            background: var(--surface-alt);
+            color: var(--text-muted);
+        }
+
+        /* BOT SIMULATOR (TAB 2) */
+        .bot-container {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 16px;
+            box-shadow: var(--shadow);
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .bot-toggle-channels {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .channel-btn {
+            padding: 10px;
+            border: 2px solid var(--border);
+            background: var(--surface-alt);
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 13px;
+            cursor: pointer;
+            text-align: center;
+            color: var(--text-muted);
+        }
+
+        .channel-btn.whatsapp.active {
+            border-color: var(--whatsapp);
+            color: var(--whatsapp);
+            background: rgba(37, 211, 102, 0.05);
+        }
+
+        .channel-btn.sms.active {
+            border-color: var(--sms);
+            color: var(--sms);
+            background: rgba(59, 130, 246, 0.05);
+        }
+
+        .chat-preview {
+            background: var(--surface-alt);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 12px;
+            min-height: 180px;
+            max-height: 250px;
+            overflow-y: auto;
+            font-family: monospace;
+            font-size: 12px;
+            line-height: 1.5;
+            white-space: pre-wrap;
+            color: var(--text-main);
+        }
+
+        .quick-queries {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+
+        .query-chip {
+            background: var(--surface-alt);
+            border: 1px solid var(--border);
+            padding: 6px 10px;
+            border-radius: 6px;
+            font-size: 11px;
+            cursor: pointer;
+            color: var(--text-main);
+            font-weight: 500;
+        }
+        .query-chip:hover {
+            border-color: var(--primary);
+        }
+
+        .btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 12px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+
+        .btn:hover {
+            background: var(--primary-dark);
+        }
+
+        .btn-outline {
+            background: transparent;
+            border: 1px solid var(--border);
+            color: var(--text-main);
+        }
+
+        /* ANALYTICS & FORECAST (TAB 3) */
+        .analytics-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 16px;
+            margin-bottom: 16px;
+            box-shadow: var(--shadow);
+        }
+
+        .analytics-card h3 {
+            font-size: 15px;
+            margin-bottom: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .chart-mock {
+            height: 140px;
+            display: flex;
+            align-items: flex-end;
+            gap: 8px;
+            padding-top: 20px;
+            border-bottom: 1px solid var(--border);
+            margin-bottom: 12px;
+            position: relative;
+        }
+
+        .chart-bar-group {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            height: 100%;
+            justify-content: flex-end;
+        }
+
+        .chart-bar {
+            width: 100%;
+            background: var(--primary);
+            border-radius: 4px 4px 0 0;
+            transition: height 0.5s;
+        }
+
+        .chart-label {
+            font-size: 10px;
+            color: var(--text-muted);
+            margin-top: 6px;
+        }
+
+        .premium-gate {
+            background: linear-gradient(135deg, #1e293b, #0f172a);
+            color: white;
+            padding: 20px;
+            border-radius: var(--radius);
+            text-align: center;
+            margin-top: 16px;
+        }
+
+        .premium-gate h4 {
+            font-size: 16px;
+            margin-bottom: 6px;
+        }
+
+        .premium-gate p {
+            font-size: 12px;
+            color: #94a3b8;
+            margin-bottom: 14px;
+        }
+
+        /* SETTINGS (TAB 4) */
+        .settings-list {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            overflow: hidden;
+            box-shadow: var(--shadow);
+            margin-bottom: 16px;
+        }
+
+        .setting-item {
+            padding: 14px 16px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .setting-item:last-child {
+            border-bottom: none;
+        }
+
+        .setting-label h4 {
+            font-size: 14px;
+            font-weight: 600;
+        }
+        .setting-label p {
+            font-size: 11px;
+            color: var(--text-muted);
+        }
+
+        /* FIXED BOTTOM NAVIGATION BAR */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: var(--surface);
+            border-top: 1px solid var(--border);
+            display: flex;
+            justify-content: space-around;
+            padding: 8px 0 calc(8px + var(--safe-bottom)) 0;
+            z-index: 100;
+            box-shadow: 0 -4px 10px rgba(0,0,0,0.03);
+        }
+
+        .nav-item {
+            background: none;
+            border: none;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 2px;
+            color: var(--text-muted);
+            font-size: 10px;
+            font-weight: 500;
+            cursor: pointer;
+            flex: 1;
+            padding: 4px 0;
+        }
+
+        .nav-item.active {
+            color: var(--primary);
+        }
+
+        .nav-item span.nav-icon {
+            font-size: 18px;
+        }
+
+        /* TOAST NOTIFICATION */
+        .toast {
+            position: fixed;
+            bottom: calc(75px + var(--safe-bottom));
+            left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            background: #1e293b;
+            color: #fff;
+            padding: 10px 18px;
+            border-radius: 30px;
+            font-size: 13px;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.2);
+            transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            z-index: 1000;
+            white-space: nowrap;
+            pointer-events: none;
+        }
+        .toast.show {
+            transform: translateX(-50%) translateY(0);
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="logo-area">
+            <div class="logo-icon">📊</div>
+            <div class="logo-title">
+                <h1>NaijaMarket Pulse</h1>
+                <p id="live-datetime">Loading date...</p>
+            </div>
+        </div>
+        <div class="header-actions">
+            <button class="icon-btn" id="theme-toggle-btn" aria-label="Toggle Theme">🌙</button>
+        </div>
+    </header>
+
+    <main>
+        <!-- TAB 1: PRICES & MARKETS -->
+        <section id="tab-prices" class="tab-content active">
+            <div class="sponsored-banner">
+                <span class="sponsored-badge">Sponsored Alert</span>
+                <h3 id="sponsor-title">Grow Your Farm with ThriveAgro Loans</h3>
+                <p id="sponsor-desc">Get low-interest fertilizer & seedling financing today. Dial *347*55#</p>
+            </div>
+
+            <div class="filters-card">
+                <div class="filter-row">
+                    <div>
+                        <label for="state-select">State / Region</label>
+                        <select id="state-select">
+                            <option value="Lagos">Lagos (Mile 12 / Daleko)</option>
+                            <option value="Kano">Kano (Dawanau Market)</option>
+                            <option value="Rivers">Rivers (Oil Mill Market)</option>
+                            <option value="Oyo">Oyo (Bodija Market)</option>
+                            <option value="FCT">FCT Abuja (Wuse Market)</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="search-input">Quick Search</label>
+                        <input type="text" id="search-input" placeholder="e.g. Rice, PMS, Cement...">
+                    </div>
+                </div>
+            </div>
+
+            <div class="category-chips" id="category-chips">
+                <button class="chip active" data-cat="all">All Items</button>
+                <button class="chip" data-cat="staples">Food Staples</button>
+                <button class="chip" data-cat="fuel">Energy / Fuel</button>
+                <button class="chip" data-cat="building">Building Materials</button>
+            </div>
+
+            <div class="items-list" id="market-items-container">
+                <!-- Dynamically populated market items -->
+            </div>
+        </section>
+
+        <!-- TAB 2: SMS / WHATSAPP BOT SIMULATOR -->
+        <section id="tab-bot" class="tab-content">
+            <div class="bot-container">
+                <div>
+                    <h3 style="font-size: 16px; margin-bottom: 4px;">USSD & SMS Bot Simulator</h3>
+                    <p style="font-size: 12px; color: var(--text-muted);">Experience how millions receive daily market alerts without heavy internet data.</p>
+                </div>
+
+                <div class="bot-toggle-channels">
+                    <button class="channel-btn whatsapp active" id="btn-chan-wa">WhatsApp Bot</button>
+                    <button class="channel-btn sms" id="btn-chan-sms">SMS / USSD (*558#)</button>
+                </div>
+
+                <div>
+                    <label>Live Simulator Feed</label>
+                    <div class="chat-preview" id="bot-chat-output">Initializing secure channel...</div>
+                </div>
+
+                <div>
+                    <label>Tap a Quick Query or Type Command</label>
+                    <div class="quick-queries" id="quick-queries-list">
+                        <span class="query-chip" data-query="PRICE RICE">PRICE RICE</span>
+                        <span class="query-chip" data-query="PRICE PMS">PRICE PMS (Fuel)</span>
+                        <span class="query-chip" data-query="PRICE CEMENT">PRICE CEMENT</span>
+                        <span class="query-chip" data-query="TRENDS">WEEKLY TRENDS</span>
+                    </div>
+                </div>
+
+                <div style="display: flex; gap: 8px;">
+                    <input type="text" id="bot-input" placeholder="Type query e.g. PRICE GARRI...">
+                    <button class="btn" id="bot-send-btn" style="width: auto; padding: 0 16px;">Send</button>
+                </div>
+
+                <button class="btn btn-outline" id="sim-incoming-sms-btn" style="margin-top: 4px;">📲 Simulate Morning Push Alert</button>
+            </div>
+        </section>
+
+        <!-- TAB 3: FORECASTS & ANALYTICS -->
+        <section id="tab-analytics" class="tab-content">
+            <div class="analytics-card">
+                <h3>
+                    <span>Staple Food Price Trend (Lagos)</span>
+                    <span style="font-size: 12px; color: var(--primary);">+4.2% MoM</span>
+                </h3>
+                <p style="font-size: 12px; color: var(--text-muted); margin-bottom: 12px;">Average price per 50kg bag over the last 4 weeks.</p>
+                
+                <div class="chart-mock" id="chart-container">
+                    <!-- Dynamic chart bars -->
+                </div>
+            </div>
+
+            <div class="analytics-card">
+                <h3>Price Forecast (Next Week)</h3>
+                <p style="font-size: 12px; color: var(--text-muted); margin-bottom: 12px;">AI predictive modelling based on transport logistics & FX rates.</p>
+                <div style="font-size: 13px; line-height: 1.6;" id="forecast-text-area">
+                    Loading forecast insights...
+                </div>
+            </div>
+
+            <div class="premium-gate">
+                <h4>🔒 Upgrade to NaijaMarket Pro</h4>
+                <p>Unlock deep multi-state commodity arbitrage data, SMS batch alerts, and automated procurement quote generators for ₦1,500/mo.</p>
+                <button class="btn" id="upgrade-btn">Activate Pro Tier (Paystack)</button>
+            </div>
+        </section>
+
+        <!-- TAB 4: SETTINGS & SUBMISSIONS -->
+        <section id="tab-settings" class="tab-content">
+            <div class="settings-list">
+                <div class="setting-item">
+                    <div class="setting-label">
+                        <h4>Daily Morning SMS Alert</h4>
+                        <p>Receive prices every morning at 7:00 AM</p>
+                    </div>
+                    <input type="checkbox" id="setting-sms-toggle" checked style="width: 20px; height: 20px; accent-color: var(--primary);">
+                </div>
+                <div class="setting-item">
+                    <div class="setting-label">
+                        <h4>Low-Data 2G Mode</h4>
+                        <p>Disable non-essential animations & images</p>
+                    </div>
+                    <input type="checkbox" id="setting-2g-toggle" style="width: 20px; height: 20px; accent-color: var(--primary);">
+                </div>
+                <div class="setting-item">
+                    <div class="setting-label">
+                        <h4>Default State</h4>
+                        <p>Preferred state for instant dashboard view</p>
+                    </div>
+                    <select id="setting-default-state" style="width: 120px;">
+                        <option value="Lagos">Lagos</option>
+                        <option value="Kano">Kano</option>
+                        <option value="Rivers">Rivers</option>
+                        <option value="Oyo">Oyo</option>
+                        <option value="FCT">FCT Abuja</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="analytics-card">
+                <h3 style="margin-bottom: 8px;">Submit Market Price</h3>
+                <p style="font-size: 12px; color: var(--text-muted); margin-bottom: 12px;">Help fellow traders by reporting what you bought today.</p>
+                <div style="display: flex; flex-direction: column; gap: 10px;">
+                    <div>
+                        <label>Item Name</label>
+                        <input type="text" id="sub-item-name" placeholder="e.g. Beans (Oloyin)">
+                    </div>
+                    <div>
+                        <label>Price (₦)</label>
+                        <input type="number" id="sub-item-price" placeholder="e.g. 45000">
+                    </div>
+                    <div>
+                        <label>Location / Market</label>
+                        <input type="text" id="sub-item-market" placeholder="e.g. Bodija Market, Ibadan">
+                    </div>
+                    <button class="btn" id="submit-price-btn" style="margin-top: 4px;">Submit Verified Price</button>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- FIXED BOTTOM NAVIGATION -->
+    <nav class="bottom-nav">
+        <button class="nav-item active" data-tab="tab-prices">
+            <span class="nav-icon">📈</span>
+            <span>Markets</span>
+        </button>
+        <button class="nav-item" data-tab="tab-bot">
+            <span class="nav-icon">💬</span>
+            <span>SMS / Bot</span>
+        </button>
+        <button class="nav-item" data-tab="tab-analytics">
+            <span class="nav-icon">🔮</span>
+            <span>Analytics</span>
+        </button>
+        <button class="nav-item" data-tab="tab-settings">
+            <span class="nav-icon">⚙️</span>
+            <span>Settings</span>
+        </button>
+    </nav>
+
+    <div class="toast" id="toast">Action completed successfully</div>
+
+    <script>
+        // --- LIVE DATE & TIME COMPUTATION ---
+        function updateLiveDateTime() {
+            const now = new Date();
+            const options = { weekday: 'short', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' };
+            const timeStr = now.toLocaleDateString('en-NG', options);
+            const dtEl = document.getElementById('live-datetime');
+            if (dtEl) dtEl.textContent = timeStr;
+        }
+        setInterval(updateLiveDateTime, 1000);
+        updateLiveDateTime();
+
+        // --- MOCK DATABASE ---
+        const marketDatabase = [
+            { id: 1, name: 'Foreign Rice (50kg)', category: 'staples', state: 'Lagos', price: 84000, trend: 'up', change: '+3.2%', market: 'Mile 12 Market' },
+            { id: 2, name: 'Local Rice (50kg)', category: 'staples', state: 'Kano', price: 68000, trend: 'down', change: '-1.5%', market: 'Dawanau Market' },
+            { id: 3, name: 'Garri White (Paint bucket)', category: 'staples', state: 'Oyo', price: 2800, trend: 'up', change: '+5.0%', market: 'Bodija Market' },
+            { id: 4, name: 'PMS Fuel (Per Litre)', category: 'fuel', state: 'Lagos', price: 1060, trend: 'stable', change: '0.0%', market: 'Major NNPC Station' },
+            { id: 5, name: 'Diesel / AGO (Litre)', category: 'fuel', state: 'Rivers', price: 1450, trend: 'up', change: '+2.1%', market: 'Port Harcourt Refinery Depots' },
+            { id: 6, name: 'Dangote Cement (50kg)', category: 'building', state: 'FCT', price: 8800, trend: 'down', change: '-2.2%', market: 'Wuse Building Market' },
+            { id: 7, name: 'Iron Rod (12mm per ton)', category: 'building', state: 'Lagos', price: 1150000, trend: 'up', change: '+1.8%', market: 'Alaba Rago' },
+            { id: 8, name: 'Beans Oloyin (Paint bucket)', category: 'staples', state: 'Oyo', price: 4200, trend: 'down', change: '-3.1%', market: 'Bodija Market' },
+            { id: 9, name: 'Cooking Gas (1kg)', category: 'fuel', state: 'FCT', price: 1400, trend: 'up', change: '+4.5%', market: 'Garki Gas Plant' }
+        ];
+
+        // Sponsors rotation
+        const sponsors = [
+            { title: "Grow Your Farm with ThriveAgro Loans", desc: "Get low-interest fertilizer & seedling financing today. Dial *347*55#" },
+            { title: "Fundify SME Working Capital", desc: "Access collateral-free business loans up to ₦2M in 24 hours. SMS 'LOAN' to 30388" },
+            { title: "GreenHarvest Agro-Chemicals", desc: "High yield crop protection chemicals available nationwide at wholesale prices." }
+        ];
+        let sponsorIndex = 0;
+        setInterval(() => {
+            sponsorIndex = (sponsorIndex + 1) % sponsors.length;
+            const sTitle = document.getElementById('sponsor-title');
+            const sDesc = document.getElementById('sponsor-desc');
+            if(sTitle && sDesc) {
+                sTitle.textContent = sponsors[sponsorIndex].title;
+                sDesc.textContent = sponsors[sponsorIndex].desc;
+            }
+        }, 8000);
+
+        // --- STATE MANAGEMENT ---
+        let userSettings = {
+            theme: localStorage.getItem('naija_theme') || 'light',
+            defaultState: localStorage.getItem('naija_state') || 'Lagos',
+            smsAlerts: true,
+            lowData: false
+        };
+
+        // Apply initial theme
+        if (userSettings.theme === 'dark') {
+            document.documentElement.setAttribute('data-theme', 'dark');
+            const themeBtn = document.getElementById('theme-toggle-btn');
+            if(themeBtn) themeBtn.textContent = '☀️';
+        }
+
+        const stateSelect = document.getElementById('state-select');
+        if(stateSelect) {
+            stateSelect.value = userSettings.defaultState;
+        }
+
+        // --- DOM ELEMENTS & NULL CHECKS ---
+        const themeToggleBtn = document.getElementById('theme-toggle-btn');
+        if(themeToggleBtn) {
+            themeToggleBtn.addEventListener('click', () => {
+                const currentTheme = document.documentElement.getAttribute('data-theme');
+                if (currentTheme === 'dark') {
+                    document.documentElement.removeAttribute('data-theme');
+                    userSettings.theme = 'light';
+                    themeToggleBtn.textContent = '🌙';
+                } else {
+                    document.documentElement.setAttribute('data-theme', 'dark');
+                    userSettings.theme = 'dark';
+                    themeToggleBtn.textContent = '☀️';
+                }
+                try {
+                    localStorage.setItem('naija_theme', userSettings.theme);
+                } catch(e){}
+                showToast(`Theme switched to ${userSettings.theme}`);
+            });
+        }
+
+        // Navigation Tabs
+        const navItems = document.querySelectorAll('.nav-item');
+        navItems.forEach(item => {
+            item.addEventListener('click', () => {
+                const targetTabId = item.getAttribute('data-tab');
+                
+                navItems.forEach(n => n.classList.remove('active'));
+                item.classList.add('active');
+
+                document.querySelectorAll('.tab-content').forEach(tab => {
+                    tab.classList.remove('active');
+                });
+
+                const targetTab = document.getElementById(targetTabId);
+                if(targetTab) targetTab.classList.add('active');
+            });
+        });
+
+        // Toast Helper
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            if(!toast) return;
+            toast.textContent = message;
+            toast.classList.add('show');
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 2500);
+        }
+
+        // Render Market Items
+        let activeCategory = 'all';
+        const marketContainer = document.getElementById('market-items-container');
+        const searchInput = document.getElementById('search-input');
+        
+        function renderMarketItems() {
+            if(!marketContainer) return;
+            const selectedState = stateSelect ? stateSelect.value : 'Lagos';
+            const searchTerm = searchInput ? searchInput.value.toLowerCase().trim() : '';
+
+            const filtered = marketDatabase.filter(item => {
+                const matchesState = item.state === selectedState;
+                const matchesCat = activeCategory === 'all' || item.category === activeCategory;
+                const matchesSearch = item.name.toLowerCase().includes(searchTerm) || item.market.toLowerCase().includes(searchTerm);
+                return matchesState && matchesCat && matchesSearch;
+            });
+
+            if(filtered.length === 0) {
+                marketContainer.innerHTML = `<div style="text-align:center; padding:30px; color:var(--text-muted); font-size:13px;">No live price entries found for ${selectedState} matching criteria. Try another search or submit a price!</div>`;
+                return;
+            }
+
+            marketContainer.innerHTML = filtered.map(item => {
+                let trendClass = 'trend-stable';
+                let trendIcon = '•';
+                if(item.trend === 'up') {
+                    trendClass = 'trend-up';
+                    trendIcon = '▲';
+                } else if(item.trend === 'down') {
+                    trendClass = 'trend-down';
+                    trendIcon = '▼';
+                }
+
+                return `
+                    <div class="item-card">
+                        <div class="item-info">
+                            <h4>${item.name}</h4>
+                            <div class="item-meta">
+                                <span>📍 ${item.market}</span>
+                            </div>
+                        </div>
+                        <div class="item-price-area">
+                            <div class="item-price">₦${item.price.toLocaleString()}</div>
+                            <div class="trend-badge ${trendClass}">${trendIcon} ${item.change}</div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        if(stateSelect) stateSelect.addEventListener('change', renderMarketItems);
+        if(searchInput) searchInput.addEventListener('input', renderMarketItems);
+
+        // Category Chips
+        const chips = document.querySelectorAll('.chip');
+        chips.forEach(chip => {
+            chip.addEventListener('click', () => {
+                chips.forEach(c => c.classList.remove('active'));
+                chip.classList.add('active');
+                activeCategory = chip.getAttribute('data-cat');
+                renderMarketItems();
+            });
+        });
+
+        renderMarketItems();
+
+        // --- BOT SIMULATOR LOGIC ---
+        let activeChannel = 'whatsapp';
+        const chatOutput = document.getElementById('bot-chat-output');
+        const botInput = document.getElementById('bot-input');
+        const botSendBtn = document.getElementById('bot-send-btn');
+        const btnChanWa = document.getElementById('btn-chan-wa');
+        const btnChanSms = document.getElementById('btn-chan-sms');
+
+        function setBotChannel(channel) {
+            activeChannel = channel;
+            if(channel === 'whatsapp') {
+                if(btnChanWa) btnChanWa.classList.add('active');
+                if(btnChanSms) btnChanSms.classList.remove('active');
+                if(chatOutput) chatOutput.textContent = "🤖 NaijaMarket WhatsApp Bot connected.\nType 'PRICE RICE', 'PRICE PMS', or 'TRENDS' to get instant verified commodity prices.";
+            } else {
+                if(btnChanSms) btnChanSms.classList.add('active');
+                if(btnChanWa) btnChanWa.classList.remove('active');
+                if(chatOutput) chatOutput.textContent = "📶 USSD Session Active (*558#)\n[1] Check Staple Food Prices\n[2] Check Fuel & Energy\n[3] Building Materials\n\nReply with option number or query:";
+            }
+        }
+
+        if(btnChanWa) btnChanWa.addEventListener('click', () => setBotChannel('whatsapp'));
+        if(btnChanSms) btnChanSms.addEventListener('click', () => setBotChannel('sms'));
+        setBotChannel('whatsapp');
+
+        function handleBotQuery(queryText) {
+            if(!chatOutput) return;
+            const cleanQuery = queryText.toUpperCase().trim();
+            let response = "";
+
+            if(cleanQuery.includes('RICE')) {
+                response = `🌾 RICE PRICE UPDATE (${stateSelect ? stateSelect.value : 'Lagos'}):\n• Foreign (50kg): ₦84,000 (▲ +3.2%)\n• Local (50kg): ₦68,000 (▼ -1.5%)\nSource: Mile 12 / Dawanau Markets.`;
+            } else if(cleanQuery.includes('PMS') || cleanQuery.includes('FUEL')) {
+                response = `⛽ FUEL / PMS PRICE UPDATE:\n• Average Pump Price: ₦1,060/Litre\n• Status: Stable across major depots.\nTip: Avoid queues at unauthorized independent stations.`;
+            } else if(cleanQuery.includes('CEMENT')) {
+                response = `🧱 BUILDING MATERIALS:\n• Dangote Cement (50kg): ₦8,800\n• BUA Cement (50kg): ₦8,700\nTrend: Slight downward correction this week.`;
+            } else if(cleanQuery.includes('TRENDS')) {
+                response = `📈 WEEKLY MARKET FORECAST:\nStaples are projected to experience mild upward pressure due to transport logistics. Recommended to buy non-perishables mid-week.`;
+            } else if(cleanQuery === '1') {
+                response = `🌾 FOOD STAPLES:\n1. Rice 50kg: ₦84,000\n2. Garri Paint: ₦2,800\n3. Beans Oloyin: ₦4,200`;
+            } else if(cleanQuery === '2') {
+                response = `⛽ ENERGY:\n1. PMS: ₦1,060/L\n2. Diesel: ₦1,450/L\n3. Cooking Gas: ₦1,400/kg`;
+            } else {
+                response = `❓ Command not recognized. Try typing:\n- 'PRICE RICE'\n- 'PRICE PMS'\n- 'PRICE CEMENT'\n- 'TRENDS'`;
+            }
+
+            chatOutput.textContent += `\n\nUser: ${queryText}\n\nBot:\n${response}`;
+            chatOutput.scrollTop = chatOutput.scrollHeight;
+        }
+
+        if(botSendBtn && botInput) {
+            botSendBtn.addEventListener('click', () => {
+                if(botInput.value.trim() !== '') {
+                    handleBotQuery(botInput.value);
+                    botInput.value = '';
+                }
+            });
+            botInput.addEventListener('keypress', (e) => {
+                if(e.key === 'Enter' && botInput.value.trim() !== '') {
+                    handleBotQuery(botInput.value);
+                    botInput.value = '';
+                }
+            });
+        }
+
+        // Quick query chips
+        document.querySelectorAll('.query-chip').forEach(chip => {
+            chip.addEventListener('click', () => {
+                const q = chip.getAttribute('data-query');
+                handleBotQuery(q);
+            });
+        });
+
+        // Simulate incoming morning SMS
+        const simSmsBtn = document.getElementById('sim-incoming-sms-btn');
+        if(simSmsBtn) {
+            simSmsBtn.addEventListener('click', () => {
+                if(!chatOutput) return;
+                chatOutput.textContent += `\n\n[INCOMING 7:00 AM SMS ALERT FROM NAIJAMARKET]:\nMorning! Lagos Markets: Rice ₦84k, PMS ₦1060/L, Cement ₦8,800. Tap *558# to query specific goods.`;
+                chatOutput.scrollTop = chatOutput.scrollHeight;
+                showToast('Simulated morning SMS alert received!');
+            });
+        }
+
+        // --- ANALYTICS & CHART RENDERING ---
+        const chartContainer = document.getElementById('chart-container');
+        if(chartContainer) {
+            const chartData = [
+                { week: 'Wk 1', price: 76000, height: '50%' },
+                { week: 'Wk 2', price: 79000, height: '65%' },
+                { week: 'Wk 3', price: 81500, height: '80%' },
+                { week: 'Wk 4', price: 84000, height: '100%' }
+            ];
+
+            chartContainer.innerHTML = chartData.map(d => `
+                <div class="chart-bar-group">
+                    <div style="font-size:9px; margin-bottom:4px; color:var(--text-muted);">₦${(d.price/1000).toFixed(0)}k</div>
+                    <div class="chart-bar" style="height: ${d.height};"></div>
+                    <div class="chart-label">${d.week}</div>
+                </div>
+            `).join('');
+        }
+
+        const forecastTextArea = document.getElementById('forecast-text-area');
+        if(forecastTextArea) {
+            forecastTextArea.innerHTML = `
+                • <strong>Cereal & Grains:</strong> Expected stable pricing as dry season harvest arrives in northern corridors.<br>
+                • <strong>Petroleum Products:</strong> Minimal variance anticipated over the next 14 days.<br>
+                • <strong>Building Supplies:</strong> Bulk buyers advised to lock in orders ahead of major highway logistics adjustments.
+            `;
+        }
+
+        const upgradeBtn = document.getElementById('upgrade-btn');
+        if(upgradeBtn) {
+            upgradeBtn.addEventListener('click', () => {
+                showToast('Redirecting to secure Paystack checkout...');
+                setTimeout(() => {
+                    alert('Simulated Paystack Checkout: Pro subscription successfully unlocked!');
+                }, 1000);
+            });
+        }
+
+        // --- SETTINGS & PRICE SUBMISSION ---
+        const submitPriceBtn = document.getElementById('submit-price-btn');
+        if(submitPriceBtn) {
+            submitPriceBtn.addEventListener('click', () => {
+                const nameEl = document.getElementById('sub-item-name');
+                const priceEl = document.getElementById('sub-item-price');
+                const marketEl = document.getElementById('sub-item-market');
+
+                if(!nameEl || !priceEl || !marketEl) return;
+
+                const name = nameEl.value.trim();
+                const price = parseFloat(priceEl.value);
+                const market = marketEl.value.trim();
+
+                if(!name || isNaN(price) || !market) {
+                    alert('Please fill in all price submission fields correctly.');
+                    return;
+                }
+
+                // Add to database dynamically
+                marketDatabase.unshift({
+                    id: marketDatabase.length + 1,
+                    name: name,
+                    category: 'staples',
+                    state: stateSelect ? stateSelect.value : 'Lagos',
+                    price: price,
+                    trend: 'stable',
+                    change: 'New',
+                    market: market
+                });
+
+                nameEl.value = '';
+                priceEl.value = '';
+                marketEl.value = '';
+
+                renderMarketItems();
+                showToast('Price submitted & verified successfully!');
+            });
+        }
+
+        const settingDefaultState = document.getElementById('setting-default-state');
+        if(settingDefaultState) {
+            settingDefaultState.value = userSettings.defaultState;
+            settingDefaultState.addEventListener('change', (e) => {
+                userSettings.defaultState = e.target.value;
+                if(stateSelect) stateSelect.value = userSettings.defaultState;
+                try {
+                    localStorage.setItem('naija_state', userSettings.defaultState);
+                } catch(e){}
+                renderMarketItems();
+                showToast(`Default state updated to ${userSettings.defaultState}`);
+            });
+        }
+    </script>
+</body>
+</html>
