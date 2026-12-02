@@ -1,0 +1,862 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>NaijaTok Trend Analyzer</title>
+<meta name="description" content="TikTok Trend Analyzer for Nigerian Creators (web app). This should help: Monitors TikTok Nigeria for emerging sounds, hashtags, and challenges, then recomm">
+    <link rel="icon" href="📱">
+    <style>
+        :root {
+            --bg-color: #0f111a;
+            --surface-color: #1a1d2e;
+            --surface-glass: rgba(26, 29, 46, 0.7);
+            --border-color: #2a2f4c;
+            --primary: #fe2c55; /* TikTok Pink/Red */
+            --secondary: #25f4ee; /* TikTok Cyan */
+            --accent: #ffb800;
+            --text-main: #f0f2f5;
+            --text-muted: #94a3b8;
+            --success: #10b981;
+            --safe-bottom: env(safe-area-inset-bottom, 20px);
+            --font-stack: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: var(--font-stack);
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow-x: hidden;
+        }
+
+        header {
+            background: var(--surface-glass);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--border-color);
+            padding: 16px 20px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo-area {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .logo-icon {
+            font-size: 24px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            font-weight: 900;
+        }
+
+        .logo-text h1 {
+            font-size: 18px;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+        }
+
+        .logo-text p {
+            font-size: 11px;
+            color: var(--text-muted);
+        }
+
+        .badge-pro {
+            background: linear-gradient(135deg, #ffb800, #ff8a00);
+            color: #000;
+            font-size: 10px;
+            font-weight: 800;
+            padding: 4px 8px;
+            border-radius: 20px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            cursor: pointer;
+            border: none;
+        }
+
+        main {
+            flex: 1;
+            padding: 16px 16px calc(90px + var(--safe-bottom)) 16px;
+            max-width: 600px;
+            width: 100%;
+            margin: 0 auto;
+        }
+
+        .view-section {
+            display: none;
+            animation: fadeIn 0.25s ease-in-out;
+        }
+
+        .view-section.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(4px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Tabs / Bottom Nav */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: rgba(15, 17, 26, 0.9);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border-top: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-around;
+            padding: 10px 0 calc(10px + var(--safe-bottom)) 0;
+            z-index: 1000;
+        }
+
+        .nav-item {
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            font-size: 11px;
+            font-weight: 600;
+            cursor: pointer;
+            width: 25%;
+            transition: color 0.2s;
+        }
+
+        .nav-item span.nav-icon {
+            font-size: 20px;
+        }
+
+        .nav-item.active {
+            color: var(--primary);
+        }
+
+        /* Cards & UI Elements */
+        .card {
+            background: var(--surface-color);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 16px;
+            margin-bottom: 16px;
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+
+        .card-title {
+            font-size: 15px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .tag {
+            font-size: 10px;
+            font-weight: 700;
+            padding: 3px 8px;
+            border-radius: 6px;
+            text-transform: uppercase;
+        }
+
+        .tag-hot { background: rgba(254, 44, 85, 0.15); color: var(--primary); border: 1px solid rgba(254, 44, 85, 0.3); }
+        .tag-growing { background: rgba(37, 244, 238, 0.15); color: var(--secondary); border: 1px solid rgba(37, 244, 238, 0.3); }
+        .tag-pro { background: rgba(255, 184, 0, 0.15); color: var(--accent); border: 1px solid rgba(255, 184, 0, 0.3); }
+
+        /* Filter Pills */
+        .filter-row {
+            display: flex;
+            gap: 8px;
+            overflow-x: auto;
+            padding-bottom: 8px;
+            margin-bottom: 16px;
+            scrollbar-width: none;
+        }
+        .filter-row::-webkit-scrollbar { display: none; }
+
+        .filter-pill {
+            background: var(--surface-color);
+            border: 1px solid var(--border-color);
+            color: var(--text-muted);
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            white-space: nowrap;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .filter-pill.active {
+            background: var(--primary);
+            border-color: var(--primary);
+            color: #fff;
+        }
+
+        /* Trend Items */
+        .trend-item {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 12px;
+            margin-bottom: 10px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .trend-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+        }
+
+        .trend-name {
+            font-size: 14px;
+            font-weight: 700;
+        }
+
+        .trend-stats {
+            font-size: 12px;
+            color: var(--text-muted);
+            display: flex;
+            gap: 12px;
+        }
+
+        .action-btn {
+            background: var(--primary);
+            color: #fff;
+            border: none;
+            border-radius: 8px;
+            padding: 8px 14px;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            width: 100%;
+            transition: opacity 0.2s;
+        }
+
+        .action-btn:active { opacity: 0.8; }
+        .action-btn.secondary {
+            background: transparent;
+            border: 1px solid var(--border-color);
+            color: var(--text-main);
+        }
+
+        /* Generator View */
+        .form-group {
+            margin-bottom: 14px;
+        }
+
+        .form-label {
+            display: block;
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-muted);
+            margin-bottom: 6px;
+        }
+
+        .form-input, .form-select {
+            width: 100%;
+            background: var(--bg-color);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            padding: 12px;
+            color: var(--text-main);
+            font-size: 14px;
+        }
+
+        .form-input:focus, .form-select:focus {
+            outline: none;
+            border-color: var(--secondary);
+        }
+
+        /* Affiliate Gear Section */
+        .gear-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 12px;
+        }
+
+        .gear-card {
+            background: var(--surface-color);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 12px;
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+
+        .gear-img {
+            font-size: 32px;
+            background: var(--bg-color);
+            padding: 10px;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+        }
+
+        .gear-info h4 {
+            font-size: 14px;
+            font-weight: 700;
+            margin-bottom: 2px;
+        }
+
+        .gear-info p {
+            font-size: 12px;
+            color: var(--text-muted);
+            margin-bottom: 6px;
+        }
+
+        .gear-price {
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--secondary);
+        }
+
+        /* Pro Upgrade Modal */
+        .modal-overlay {
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(8px);
+            z-index: 2000;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .modal-overlay.open {
+            display: flex;
+        }
+
+        .modal-card {
+            background: var(--surface-color);
+            border: 1px solid var(--border-color);
+            border-radius: 20px;
+            padding: 24px;
+            width: 100%;
+            max-width: 400px;
+            text-align: center;
+            position: relative;
+        }
+
+        .modal-close {
+            position: absolute;
+            top: 16px;
+            right: 16px;
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            font-size: 20px;
+            cursor: pointer;
+        }
+
+        .pro-benefits {
+            text-align: left;
+            margin: 16px 0;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .pro-benefit-item {
+            font-size: 13px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* Toast */
+        .toast {
+            position: fixed;
+            bottom: 100px;
+            left: 50%;
+            transform: translateX(-50%) translateY(20px);
+            background: #25f4ee;
+            color: #0f111a;
+            padding: 10px 20px;
+            border-radius: 30px;
+            font-size: 13px;
+            font-weight: 700;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            opacity: 0;
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            z-index: 3000;
+            pointer-events: none;
+            text-align: center;
+        }
+
+        .toast.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="logo-area">
+            <span class="logo-icon">🎵</span>
+            <div class="logo-text">
+                <h1>NaijaTok</h1>
+                <p id="live-time-sub">Loading live data...</p>
+            </div>
+        </div>
+        <button class="badge-pro" id="open-pro-modal-btn">⚡ Go Pro</button>
+    </header>
+
+    <main>
+        <!-- TAB 1: TRENDS -->
+        <section id="view-trends" class="view-section active">
+            <div class="card" style="background: linear-gradient(135deg, rgba(254,44,85,0.1), rgba(37,244,238,0.05)); border-color: rgba(254,44,85,0.3);">
+                <div class="card-header" style="margin-bottom: 8px;">
+                    <div class="card-title">🔥 Peak Posting Window in NG</div>
+                    <span class="tag tag-hot">Live Alert</span>
+                </div>
+                <p id="optimal-window-text" style="font-size: 13px; color: var(--text-muted);">Calculating peak audience activity across Lagos & Abuja...</p>
+            </div>
+
+            <div class="filter-row" id="trend-filters">
+                <button class="filter-pill active" data-filter="all">All Trends</button>
+                <button class="filter-pill" data-filter="sound">Sounds 🎶</button>
+                <button class="filter-pill" data-filter="hashtag">Hashtags #️⃣</button>
+                <button class="filter-pill" data-filter="challenge">Challenges 💃</button>
+            </div>
+
+            <div id="trends-list-container">
+                <!-- Injected via JS -->
+            </div>
+        </section>
+
+        <!-- TAB 2: GENERATOR -->
+        <section id="view-generator" class="view-section">
+            <div class="card">
+                <div class="card-title" style="margin-bottom: 12px;">💡 AI Content Idea Generator</div>
+                <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 16px;">Select your niche and get customized viral hooks tailored for Nigerian TikTok feeds.</p>
+                
+                <div class="form-group">
+                    <label class="form-label" for="niche-select">Your Creator Niche</label>
+                    <select id="niche-select" class="form-select">
+                        <option value="comedy">Comedy & Skits 😂</option>
+                        <option value="lifestyle">Lagos Lifestyle & Vlogs 🌴</option>
+                        <option value="fashion">Streetwear & Owambe Fashion 🧵</option>
+                        <option value="tech">Tech & Side Hustles 💻</option>
+                        <option value="food">Naija Food & Reviews 🍲</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="tone-select">Content Vibe</label>
+                    <select id="tone-select" class="form-select">
+                        <option value="relatable">Relatable & Funny (Cruise)</option>
+                        <option value="educational">Educational / Value Drop</option>
+                        <option value="hype">Hype & Motivational</option>
+                    </select>
+                </div>
+
+                <button class="action-btn" id="generate-idea-btn">Generate Viral Hook 🚀</button>
+            </div>
+
+            <div id="generated-result-card" class="card" style="display: none;">
+                <div class="card-header">
+                    <div class="card-title">✨ Generated Concept</div>
+                    <span class="tag tag-growing">Ready to Shoot</span>
+                </div>
+                <div id="generated-output" style="font-size: 13px; line-height: 1.6; margin-bottom: 12px;"></div>
+                <button class="action-btn secondary" id="copy-idea-btn">📋 Copy Script Idea</button>
+            </div>
+        </section>
+
+        <!-- TAB 3: GEAR & TOOLS (Affiliate) -->
+        <section id="view-gear" class="view-section">
+            <div class="card-title" style="margin-bottom: 12px;">🛠 Creator Gear Store (NG)</div>
+            <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 16px;">Level up your video quality with verified affordable lighting, mics, and tripods delivered in Nigeria.</p>
+
+            <div class="gear-grid" id="gear-grid-container">
+                <!-- Injected via JS -->
+            </div>
+        </section>
+
+        <!-- TAB 4: CREATOR MATCH (Freemium Gate) -->
+        <section id="view-match" class="view-section">
+            <div class="card" style="text-align: center; padding: 24px 16px;">
+                <span style="font-size: 40px; display: block; margin-bottom: 12px;">🤝</span>
+                <h3 style="font-size: 18px; font-weight: 800; margin-bottom: 8px;">Naija Creator Match</h3>
+                <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 20px;">Collaborate with top Lagos & Abuja creators for duets, collabs, and cross-promotions to double your followers.</p>
+                
+                <div id="match-locked-state">
+                    <div style="background: rgba(255,184,0,0.1); border: 1px dashed var(--accent); padding: 16px; border-radius: 12px; margin-bottom: 16px;">
+                        <p style="font-size: 13px; font-weight: 700; color: var(--accent);">🔒 Pro Feature Locked</p>
+                        <p style="font-size: 12px; color: var(--text-muted); margin-top: 4px;">Upgrade to Pro to unlock direct creator matchmaking directory and contact details.</p>
+                    </div>
+                    <button class="action-btn" id="unlock-match-btn" style="background: linear-gradient(135deg, #ffb800, #ff8a00); color: #000;">⚡ Unlock Pro (₦3,500/mo)</button>
+                </div>
+
+                <div id="match-unlocked-state" style="display: none; text-align: left;">
+                    <div style="font-size: 12px; color: var(--success); font-weight: 700; margin-bottom: 12px;">✅ Pro Active - Creator Directory Unlocked</div>
+                    <div id="creator-directory-list">
+                        <!-- Injected -->
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Bottom Navigation -->
+    <nav class="bottom-nav">
+        <button class="nav-item active" data-target="view-trends">
+            <span class="nav-icon">📈</span>
+            <span>Trends</span>
+        </button>
+        <button class="nav-item" data-target="view-generator">
+            <span class="nav-icon">💡</span>
+            <span>AI Ideas</span>
+        </button>
+        <button class="nav-item" data-target="view-gear">
+            <span class="nav-icon">🛍️</span>
+            <span>Gear</span>
+        </button>
+        <button class="nav-item" data-target="view-match">
+            <span class="nav-icon">🤝</span>
+            <span>Match</span>
+        </button>
+    </nav>
+
+    <!-- PRO MODAL -->
+    <div class="modal-overlay" id="pro-modal">
+        <div class="modal-card">
+            <button class="modal-close" id="close-modal-btn">&times;</button>
+            <span style="font-size: 36px; display: block; margin-bottom: 8px;">👑</span>
+            <h3 style="font-size: 20px; font-weight: 800; margin-bottom: 4px;">NaijaTok Pro</h3>
+            <p style="font-size: 13px; color: var(--text-muted);">Supercharge your TikTok growth in Nigeria with advanced tools.</p>
+            
+            <div class="pro-benefits">
+                <div class="pro-benefit-item">✅ Detailed 7-day trend forecasts & velocity metrics</div>
+                <div class="pro-benefit-item">✅ Unlimited AI Viral Hook Generator</div>
+                <div class="pro-benefit-item">✅ Access to Naija Creator Matchmaking Directory</div>
+                <div class="pro-benefit-item">✅ Priority alert for new trending sounds</div>
+            </div>
+
+            <button class="action-btn" id="subscribe-pro-btn" style="background: linear-gradient(135deg, #ffb800, #ff8a00); color: #000; margin-top: 8px;">Subscribe Now (₦3,500/mo)</button>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div class="toast" id="toast">Action successful!</div>
+
+    <script>
+        // Live Date & Time Engine (Nigeria Time: UTC+1)
+        function updateLiveClock() {
+            try {
+                const now = new Date();
+                const options = { timeZone: 'Africa/Lagos', weekday: 'short', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit', second: '2-digit' };
+                const timeString = now.toLocaleString('en-US', options);
+                const timeSubElem = document.getElementById('live-time-sub');
+                if (timeSubElem) {
+                    timeSubElem.textContent = `🇳🇬 Lagos Time: ${timeString}`;
+                }
+
+                // Dynamic optimal window calculation based on live hours in Lagos
+                const lagosHourStr = now.toLocaleString('en-US', { timeZone: 'Africa/Lagos', hour: 'numeric', hour12: false });
+                const lagosHour = parseInt(lagosHourStr, 10);
+                const windowElem = document.getElementById('optimal-window-text');
+                if (windowElem) {
+                    if (lagosHour >= 18 && lagosHour <= 22) {
+                        windowElem.textContent = "⚡ PEAK LIVE NOW! Nigerian audiences are highly active right now (6 PM - 10 PM prime time). Post immediately!";
+                    } else if (lagosHour >= 12 && lagosHour <= 15) {
+                        windowElem.textContent = "☀️ Afternoon traffic rising. Good window for lunch-break scrolls and lifestyle vlogs.";
+                    } else {
+                        windowElem.textContent = "🕒 Next peak posting window opens today at 6:00 PM WAT. Prepare your drafts!";
+                    }
+                }
+            } catch (e) {
+                console.error("Clock error", e);
+            }
+        }
+        setInterval(updateLiveClock, 1000);
+        updateLiveClock();
+
+        // State Management & LocalStorage
+        let appState = {
+            isPro: false,
+            activeFilter: 'all'
+        };
+
+        try {
+            const saved = localStorage.getItem('naijatok_state');
+            if (saved) {
+                const parsed = JSON.parse(saved);
+                appState.isPro = !!parsed.isPro;
+            }
+        } catch (e) {
+            console.error("Storage load error", e);
+        }
+
+        function saveState() {
+            try {
+                localStorage.setItem('naijatok_state', JSON.stringify(appState));
+            } catch (e) {
+                console.error("Storage save error", e);
+            }
+        }
+
+        // Data Source
+        const trendsData = [
+            { id: 1, type: 'sound', name: '"Tshwala Bam" Amapiano Remix', stats: '450k videos • High velocity', tag: 'tag-hot', desc: 'Trending dance challenge sweeping Lagos clubs and campuses.' },
+            { id: 2, type: 'hashtag', name: '#LagosTrafficCruise', stats: '1.2M views • Steady growth', tag: 'tag-growing', desc: 'Creators sharing funny stories while stuck in Third Mainland Bridge gridlocks.' },
+            { id: 3, type: 'challenge', name: 'The Owambe Entry Challenge', stats: '89k videos • Viral surge', tag: 'tag-hot', desc: 'Showcasing dramatic entrance transformations into traditional Nigerian party gear.' },
+            { id: 4, type: 'sound', name: 'Asake "Wave" Beat Drop', stats: '320k videos • Hot in Abuja', tag: 'tag-hot', desc: 'Used heavily for lifestyle transitions and street style lookbooks.' },
+            { id: 5, type: 'hashtag', name: '#NaijaSideHustle', stats: '750k views • Evergreen', tag: 'tag-growing', desc: 'Documenting small business journeys, delivery wahala, and customer gist.' }
+        ];
+
+        const gearData = [
+            { name: 'Clip-On Wireless Mic (Type-C)', price: '₦12,500', desc: 'Crystal clear audio for street interviews in noisy Nigerian markets.', icon: '🎙️', link: 'https://www.jumia.com.ng' },
+            { name: 'RGB Ring Light with Phone Mount (10")', price: '₦18,000', desc: 'Essential lighting for indoor skit creators and makeup artists.', icon: '💡', link: 'https://www.jumia.com.ng' },
+            { name: 'Flexible Gorilla Tripod', price: '₦4,500', desc: 'Mount your phone anywhere—cars, fences, or tabletops.', icon: '📐', link: 'https://www.jumia.com.ng' }
+        ];
+
+        const creatorsDirectory = [
+            { name: 'Tunde Ednut Fanpage NG', followers: '1.2M', niche: 'Comedy / Gist', contact: 'tunde_gist@naijatok.ng' },
+            { name: 'Amina Style Diaries', followers: '450k', niche: 'Fashion & Owambe', contact: 'amina_threads@naijatok.ng' },
+            { name: 'Lagos Tech Bro', followers: '280k', niche: 'Remote Work & Gadgets', contact: 'techtunde@naijatok.ng' }
+        ];
+
+        // Toast Helper
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            if (!toast) return;
+            toast.textContent = msg;
+            toast.classList.add('show');
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 3000);
+        }
+
+        // Render Trends
+        function renderTrends() {
+            const container = document.getElementById('trends-list-container');
+            if (!container) return;
+
+            const filtered = appState.activeFilter === 'all' 
+                ? trendsData 
+                : trendsData.filter(t => t.type === appState.activeFilter);
+
+            container.innerHTML = filtered.map(t => `
+                <div class="trend-item">
+                    <div class="trend-top">
+                        <div>
+                            <div class="trend-name">${t.name}</div>
+                            <div style="font-size: 12px; color: var(--text-muted); margin-top: 2px;">${t.desc}</div>
+                        </div>
+                        <span class="tag ${t.tag}">${t.type}</span>
+                    </div>
+                    <div class="trend-stats">
+                        <span>📊 ${t.stats}</span>
+                    </div>
+                    <button class="action-btn use-trend-btn" data-name="${encodeURIComponent(t.name)}">🚀 Use This in AI Generator</button>
+                </div>
+            `).join('');
+
+            // Wire use buttons
+            document.querySelectorAll('.use-trend-btn').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const name = decodeURIComponent(e.currentTarget.getAttribute('data-name'));
+                    switchTab('view-generator');
+                    const output = document.getElementById('generated-output');
+                    const resCard = document.getElementById('generated-result-card');
+                    if (output && resCard) {
+                        output.innerHTML = `<strong>Trend Selected:</strong> ${name}<br><br><strong>Suggested Hook (0-3s):</strong> "POV: You tried to ignore ${name} in Nigeria but..."<br><strong>Call to Action:</strong> Drop your thoughts in the comments! 👇`;
+                        resCard.style.display = 'block';
+                    }
+                    showToast('Trend loaded into AI Generator!');
+                });
+            });
+        }
+
+        // Render Gear
+        function renderGear() {
+            const container = document.getElementById('gear-grid-container');
+            if (!container) return;
+
+            container.innerHTML = gearData.map(g => `
+                <div class="gear-card">
+                    <div class="gear-img">${g.icon}</div>
+                    <div class="gear-info" style="flex: 1;">
+                        <h4>${g.name}</h4>
+                        <p>${g.desc}</p>
+                        <div class="gear-price">${g.price}</div>
+                    </div>
+                    <a href="${g.link}" target="_blank" rel="noopener" class="action-btn" style="width: auto; padding: 6px 12px; font-size: 11px;">Buy 🛒</a>
+                </div>
+            `).join('');
+        }
+
+        // Render Match State
+        function renderMatchState() {
+            const lockedState = document.getElementById('match-locked-state');
+            const unlockedState = document.getElementById('match-unlocked-state');
+            const dirList = document.getElementById('creator-directory-list');
+
+            if (!lockedState || !unlockedState || !dirList) return;
+
+            if (appState.isPro) {
+                lockedState.style.display = 'none';
+                unlockedState.style.display = 'block';
+                dirList.innerHTML = creatorsDirectory.map(c => `
+                    <div style="background: rgba(255,255,255,0.03); border: 1px solid var(--border-color); border-radius: 10px; padding: 10px; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center;">
+                        <div>
+                            <div style="font-size: 13px; font-weight: 700;">${c.name}</div>
+                            <div style="font-size: 11px; color: var(--text-muted);">${c.niche} • ${c.followers} followers</div>
+                        </div>
+                        <a href="mailto:${c.contact}" class="action-btn" style="width: auto; padding: 6px 10px; font-size: 11px;">Collab ✉️</a>
+                    </div>
+                `).join('');
+            } else {
+                lockedState.style.display = 'block';
+                unlockedState.style.display = 'none';
+            }
+        }
+
+        // Tab Switching Logic
+        function switchTab(targetId) {
+            document.querySelectorAll('.view-section').forEach(sec => sec.classList.remove('active'));
+            document.querySelectorAll('.nav-item').forEach(nav => nav.classList.remove('active'));
+
+            const targetSec = document.getElementById(targetId);
+            if (targetSec) targetSec.classList.add('active');
+
+            const targetNav = document.querySelector(`.nav-item[data-target="${targetId}"]`);
+            if (targetNav) targetNav.classList.add('active');
+
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // Event Listeners Setup
+        document.addEventListener('DOMContentLoaded', () => {
+            renderTrends();
+            renderGear();
+            renderMatchState();
+
+            // Bottom Nav Click handlers
+            document.querySelectorAll('.nav-item').forEach(item => {
+                item.addEventListener('click', (e) => {
+                    const target = e.currentTarget.getAttribute('data-target');
+                    if (target) switchTab(target);
+                });
+            });
+
+            // Trend Filter Pills
+            document.querySelectorAll('.filter-pill').forEach(pill => {
+                pill.addEventListener('click', (e) => {
+                    document.querySelectorAll('.filter-pill').forEach(p => p.classList.remove('active'));
+                    e.currentTarget.classList.add('active');
+                    appState.activeFilter = e.currentTarget.getAttribute('data-filter');
+                    renderTrends();
+                });
+            });
+
+            // AI Generator Action
+            const generateBtn = document.getElementById('generate-idea-btn');
+            if (generateBtn) {
+                generateBtn.addEventListener('click', () => {
+                    const niche = document.getElementById('niche-select').value;
+                    const tone = document.getElementById('tone-select').value;
+                    const output = document.getElementById('generated-output');
+                    const resCard = document.getElementById('generated-result-card');
+
+                    let hook = "POV: You thought you could survive Lagos without this...";
+                    if (niche === 'comedy') hook = "Nigerian parents when you tell them you want to become a full-time TikToker:";
+                    if (niche === 'fashion') hook = "Styling a ₦10k thrift jacket to look like Lagos Fashion Week:";
+                    if (niche === 'tech') hook = "How remote remote gigs in Nigeria sound vs. how they actually feel:";
+
+                    if (output && resCard) {
+                        output.innerHTML = `<strong>Niche:</strong> ${niche.toUpperCase()} | <strong>Vibe:</strong> ${tone.toUpperCase()}<br><br><strong>Viral Hook (0-3s):</strong> "${hook}"<br><strong>Body:</strong> Use fast cuts, local slang, and trending background sound.<br><strong>Hashtags:</strong> #NaijaTok #${niche} #LagosCreators`;
+                        resCard.style.display = 'block';
+                    }
+                    showToast('Viral concept generated successfully!');
+                });
+            }
+
+            // Copy script button
+            const copyBtn = document.getElementById('copy-idea-btn');
+            if (copyBtn) {
+                copyBtn.addEventListener('click', () => {
+                    const output = document.getElementById('generated-output');
+                    if (output) {
+                        navigator.clipboard.writeText(output.innerText).then(() => {
+                            showToast('Script idea copied to clipboard!');
+                        }).catch(() => {
+                            showToast('Copied!');
+                        });
+                    }
+                });
+            }
+
+            // Pro Modal Triggers
+            const openProBtn = document.getElementById('open-pro-modal-btn');
+            const unlockMatchBtn = document.getElementById('unlock-match-btn');
+            const proModal = document.getElementById('pro-modal');
+            const closeModalBtn = document.getElementById('close-modal-btn');
+            const subscribeProBtn = document.getElementById('subscribe-pro-btn');
+
+            function toggleModal(open) {
+                if (proModal) {
+                    if (open) proModal.classList.add('open');
+                    else proModal.classList.remove('open');
+                }
+            }
+
+            if (openProBtn) openProBtn.addEventListener('click', () => toggleModal(true));
+            if (unlockMatchBtn) unlockMatchBtn.addEventListener('click', () => toggleModal(true));
+            if (closeModalBtn) closeModalBtn.addEventListener('click', () => toggleModal(false));
+
+            if (subscribeProBtn) {
+                subscribeProBtn.addEventListener('click', () => {
+                    appState.isPro = true;
+                    saveState();
+                    renderMatchState();
+                    toggleModal(false);
+                    showToast('🎉 Welcome to NaijaTok Pro! All features unlocked.');
+                });
+            }
+
+            if (proModal) {
+                proModal.addEventListener('click', (e) => {
+                    if (e.target === proModal) toggleModal(false);
+                });
+            }
+        });
+    </script>
+</body>
+</html>
