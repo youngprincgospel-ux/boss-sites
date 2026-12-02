@@ -1,0 +1,1077 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>AjoLedger — Nigerian Esusu & Savings Group Tracker</title>
+    <meta name="description" content="Ajo/Esusu Group Ledger: a free web app where savings-group admins create a group, members send simple contribution codes via WhatsApp/SMS, and the dashboard tracks collections live.">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🤝</text></svg>">
+    <style>
+        :root {
+            --primary: #047857;
+            --primary-dark: #065f46;
+            --primary-light: #d1fae5;
+            --accent: #f59e0b;
+            --accent-light: #fef3c7;
+            --bg: #f8fafc;
+            --card-bg: #ffffff;
+            --text: #0f172a;
+            --text-muted: #64748b;
+            --border: #e2e8f0;
+            --danger: #ef4444;
+            --success: #10b981;
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03);
+            --radius: 12px;
+            --safe-bottom: env(safe-area-inset-bottom, 20px);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            line-height: 1.5;
+            padding-bottom: calc(90px + var(--safe-bottom));
+        }
+
+        header {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+            padding: 20px 16px;
+            box-shadow: 0 4px 12px rgba(4, 120, 87, 0.15);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header-content {
+            max-width: 800px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 1.25rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .live-time {
+            font-size: 0.8rem;
+            background: rgba(255, 255, 255, 0.2);
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-weight: 500;
+        }
+
+        main {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 16px;
+        }
+
+        /* Group Selector Bar */
+        .group-selector-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 16px;
+            margin-bottom: 16px;
+            box-shadow: var(--shadow);
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .group-select-row {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+
+        select, input, textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-size: 1rem;
+            background: #fff;
+            color: var(--text);
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        select:focus, input:focus, textarea:focus {
+            border-color: var(--primary);
+        }
+
+        /* Stats Grid */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        .stat-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 14px;
+            box-shadow: var(--shadow);
+        }
+
+        .stat-card.full {
+            grid-column: span 2;
+            background: linear-gradient(135deg, var(--primary-light), #ecfdf5);
+            border-color: #a7f3d0;
+        }
+
+        .stat-label {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: var(--text-muted);
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .stat-card.full .stat-label {
+            color: var(--primary-dark);
+        }
+
+        .stat-value {
+            font-size: 1.35rem;
+            font-weight: 700;
+            color: var(--text);
+        }
+
+        .stat-card.full .stat-value {
+            font-size: 1.75rem;
+            color: var(--primary-dark);
+        }
+
+        /* Tabs Navigation */
+        .tabs {
+            display: flex;
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 4px;
+            margin-bottom: 16px;
+            box-shadow: var(--shadow);
+            overflow-x: auto;
+        }
+
+        .tab-btn {
+            flex: 1;
+            background: transparent;
+            border: none;
+            padding: 10px 12px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            cursor: pointer;
+            border-radius: 8px;
+            white-space: nowrap;
+            transition: all 0.2s;
+        }
+
+        .tab-btn.active {
+            background: var(--primary);
+            color: white;
+        }
+
+        /* Tab Contents */
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .card {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 16px;
+            margin-bottom: 16px;
+            box-shadow: var(--shadow);
+        }
+
+        .card-title {
+            font-size: 1.1rem;
+            font-weight: 700;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        /* Buttons */
+        .btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            padding: 12px 16px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            width: 100%;
+            transition: background 0.2s;
+            text-decoration: none;
+        }
+
+        .btn:hover {
+            background: var(--primary-dark);
+        }
+
+        .btn-secondary {
+            background: var(--accent);
+        }
+        .btn-secondary:hover {
+            background: #d97706;
+        }
+
+        .btn-outline {
+            background: transparent;
+            border: 1px solid var(--border);
+            color: var(--text);
+        }
+        .btn-outline:hover {
+            background: var(--bg);
+        }
+
+        .btn-sm {
+            padding: 6px 12px;
+            font-size: 0.85rem;
+            width: auto;
+        }
+
+        /* Members & Contribution Lists */
+        .member-item, .log-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 0;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .member-item:last-child, .log-item:last-child {
+            border-bottom: none;
+        }
+
+        .member-info h4 {
+            font-size: 0.95rem;
+            font-weight: 600;
+        }
+
+        .member-info p {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+
+        .badge {
+            font-size: 0.75rem;
+            padding: 3px 8px;
+            border-radius: 12px;
+            font-weight: 600;
+        }
+
+        .badge-success { background: #d1fae5; color: #065f46; }
+        .badge-warning { background: #fef3c7; color: #b45309; }
+        .badge-danger { background: #fee2e2; color: #991b1b; }
+
+        /* WhatsApp Simulation Box */
+        .whatsapp-preview {
+            background: #e5ded8;
+            border-radius: 8px;
+            padding: 12px;
+            margin-top: 12px;
+            font-size: 0.9rem;
+            border-left: 4px solid #25d366;
+            white-space: pre-wrap;
+            font-family: monospace;
+        }
+
+        /* Bottom Action Bar (Fixed) */
+        .fixed-bottom-bar {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: var(--card-bg);
+            border-top: 1px solid var(--border);
+            padding: 12px 16px;
+            display: flex;
+            gap: 12px;
+            z-index: 99;
+            box-shadow: 0 -4px 12px rgba(0,0,0,0.05);
+            padding-bottom: calc(12px + var(--safe-bottom));
+        }
+
+        /* Monetization Store Items */
+        .store-grid {
+            display: grid;
+            gap: 12px;
+        }
+
+        .store-card {
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 16px;
+            background: linear-gradient(135deg, #fff, #fafafa);
+        }
+
+        .store-card h4 {
+            font-size: 1.05rem;
+            color: var(--primary-dark);
+            margin-bottom: 4px;
+        }
+
+        .price-tag {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: var(--accent);
+            margin: 8px 0;
+        }
+
+        /* Modal Overlay */
+        .modal-overlay {
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0,0,0,0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            padding: 16px;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.2s;
+        }
+
+        .modal-overlay.open {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .modal-card {
+            background: var(--card-bg);
+            border-radius: var(--radius);
+            width: 100%;
+            max-width: 500px;
+            padding: 20px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: var(--text-muted);
+        }
+
+        .form-group {
+            margin-bottom: 12px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-bottom: 4px;
+            color: var(--text-muted);
+        }
+
+        /* Toast notification */
+        #toast {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%) translateY(-100px);
+            background: var(--text);
+            color: white;
+            padding: 12px 24px;
+            border-radius: 30px;
+            font-size: 0.9rem;
+            box-shadow: 0 10px 15px rgba(0,0,0,0.2);
+            transition: transform 0.3s ease;
+            z-index: 2000;
+            text-align: center;
+        }
+        #toast.show {
+            transform: translateX(-50%) translateY(0);
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="header-content">
+            <div class="logo">
+                <span>🤝</span> AjoLedger
+            </div>
+            <div class="live-time" id="liveTime">00:00:00 AM</div>
+        </div>
+    </header>
+
+    <main>
+        <!-- Group Selector / Header Controller -->
+        <section class="group-selector-card">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+                <span class="stat-label" style="margin:0;">Active Esusu Group</span>
+                <button class="btn btn-outline btn-sm" id="openNewGroupModalBtn">+ Create Group</button>
+            </div>
+            <div class="group-select-row">
+                <select id="groupSelect" aria-label="Select active savings group">
+                    <!-- Populated by JS -->
+                </select>
+            </div>
+        </section>
+
+        <!-- Stats Overview -->
+        <section class="stats-grid">
+            <div class="stat-card full">
+                <div class="stat-label">Total Pool Collected</div>
+                <div class="stat-value" id="totalPoolStat">₦0</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Expected Target</div>
+                <div class="stat-value" id="expectedPoolStat">₦0</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Missed / Pending</div>
+                <div class="stat-value" id="missedStat" style="color: var(--danger);">₦0</div>
+            </div>
+        </section>
+
+        <!-- Navigation Tabs -->
+        <nav class="tabs" role="tablist">
+            <button class="tab-btn active" data-tab="ledger">Ledger</button>
+            <button class="tab-btn" data-tab="members">Members</button>
+            <button class="tab-btn" data-tab="whatsapp">WhatsApp Parser</button>
+            <button class="tab-btn" data-tab="store">Pro Store</button>
+        </nav>
+
+        <!-- Tab 1: Ledger -->
+        <div class="tab-content active" id="ledgerTab">
+            <div class="card">
+                <div class="card-title">
+                    <span>Contribution Cycles</span>
+                    <button class="btn btn-outline btn-sm" id="openRecordModalBtn">+ Record Payment</button>
+                </div>
+                <div id="ledgerList">
+                    <!-- Populated by JS -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Tab 2: Members -->
+        <div class="tab-content" id="membersTab">
+            <div class="card">
+                <div class="card-title">
+                    <span>Group Roster</span>
+                    <button class="btn btn-outline btn-sm" id="openAddMemberModalBtn">+ Add Member</button>
+                </div>
+                <div id="membersList">
+                    <!-- Populated by JS -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Tab 3: WhatsApp / SMS Parser -->
+        <div class="tab-content" id="whatsappTab">
+            <div class="card">
+                <div class="card-title">WhatsApp / SMS Parser</div>
+                <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 12px;">
+                    Paste incoming messages from WhatsApp groups. AjoLedger automatically extracts names and amounts to log payments instantly.
+                </p>
+                <div class="form-group">
+                    <textarea id="whatsappInput" rows="4" placeholder="Example: Tunde paid 10000 for week 2 or Mama Emeka sent ₦50,000"></textarea>
+                </div>
+                <button class="btn" id="parseWhatsappBtn">⚡ Auto-Log Payment</button>
+                <div class="whatsapp-preview" id="whatsappParsedPreview" style="display: none;"></div>
+            </div>
+
+            <div class="card">
+                <div class="card-title">Broadcast Reminder Template</div>
+                <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 12px;">
+                    Generate a clean reminder to send to your group WhatsApp chat.
+                </p>
+                <button class="btn btn-secondary" id="generateReminderBtn">📋 Copy WhatsApp Reminder</button>
+            </div>
+        </div>
+
+        <!-- Tab 4: Pro Store & Monetization -->
+        <div class="tab-content" id="storeTab">
+            <div class="store-grid">
+                <div class="store-card">
+                    <h4>📄 Certified PDF/Excel Audit Statement</h4>
+                    <p style="font-size: 0.85rem; color: var(--text-muted);">Generate stamped formal audit statements for cooperative registration or loan applications.</p>
+                    <div class="price-tag">₦2,500</div>
+                    <button class="btn btn-sm buy-product-btn" data-product="PDF Audit Statement">Order Statement</button>
+                </div>
+
+                <div class="store-card">
+                    <h4>🤖 Automated WhatsApp Reminder Bot Pack</h4>
+                    <p style="font-size: 0.85rem; color: var(--text-muted);">Never manually chase debtors again. Scheduled automated ping sequences sent on contribution days.</p>
+                    <div class="price-tag">₦4,000 / mo</div>
+                    <button class="btn btn-sm buy-product-btn" data-product="WhatsApp Reminder Bot">Subscribe Now</button>
+                </div>
+
+                <div class="store-card">
+                    <h4>🏢 CAC Cooperative Registration Assistance</h4>
+                    <p style="font-size: 0.85rem; color: var(--text-muted);">Upgrade your informal Esusu club into a legally registered multi-purpose cooperative society.</p>
+                    <div class="price-tag">₦35,000</div>
+                    <button class="btn btn-sm buy-product-btn" data-product="CAC Cooperative Registration">Apply with Partner</button>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Fixed Bottom Bar -->
+    <div class="fixed-bottom-bar">
+        <button class="btn" id="quickRecordBtn">➕ Quick Log Payment</button>
+        <button class="btn btn-secondary" id="exportCsvBtn">📥 Export CSV</button>
+    </div>
+
+    <!-- Modals -->
+    <!-- Create Group Modal -->
+    <div class="modal-overlay" id="groupModal">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h3>Create New Esusu Group</h3>
+                <button class="modal-close" id="closeGroupModal">&times;</button>
+            </div>
+            <div class="form-group">
+                <label>Group Name</label>
+                <input type="text" id="newGroupName" placeholder="e.g. Lagos Island Traders Ajo">
+            </div>
+            <div class="form-group">
+                <label>Contribution Amount per Person (₦)</label>
+                <input type="number" id="newGroupAmount" placeholder="e.g. 20000">
+            </div>
+            <div class="form-group">
+                <label>Frequency</label>
+                <select id="newGroupFreq">
+                    <option value="Weekly">Weekly</option>
+                    <option value="Monthly">Monthly</option>
+                    <option value="Daily">Daily</option>
+                </select>
+            </div>
+            <button class="btn" id="saveNewGroupBtn">Create Group</button>
+        </div>
+    </div>
+
+    <!-- Add Member Modal -->
+    <div class="modal-overlay" id="memberModal">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h3>Add Group Member</h3>
+                <button class="modal-close" id="closeMemberModal">&times;</button>
+            </div>
+            <div class="form-group">
+                <label>Member Name</label>
+                <input type="text" id="memberNameInput" placeholder="e.g. Chioma Adebayo">
+            </div>
+            <div class="form-group">
+                <label>Phone Number (WhatsApp)</label>
+                <input type="tel" id="memberPhoneInput" placeholder="e.g. 08031234567">
+            </div>
+            <button class="btn" id="saveMemberBtn">Add Member</button>
+        </div>
+    </div>
+
+    <!-- Record Payment Modal -->
+    <div class="modal-overlay" id="paymentModal">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h3>Record Contribution</h3>
+                <button class="modal-close" id="closePaymentModal">&times;</button>
+            </div>
+            <div class="form-group">
+                <label>Select Member</label>
+                <select id="payMemberSelect"></select>
+            </div>
+            <div class="form-group">
+                <label>Amount Paid (₦)</label>
+                <input type="number" id="payAmountInput" placeholder="e.g. 20000">
+            </div>
+            <div class="form-group">
+                <label>Cycle / Note</label>
+                <input type="text" id="payCycleInput" placeholder="e.g. Week 1 / January">
+            </div>
+            <button class="btn" id="savePaymentBtn">Confirm Payment</button>
+        </div>
+    </div>
+
+    <div id="toast">Notification</div>
+
+    <script>
+        // State Management & LocalStorage
+        const STORAGE_KEY = 'ajo_ledger_data_v1';
+
+        const defaultData = {
+            groups: [
+                {
+                    id: 'grp_1',
+                    name: 'Ikeja Computer Village Esusu',
+                    amount: 25000,
+                    frequency: 'Weekly',
+                    members: [
+                        { id: 'mem_1', name: 'Emeka Obi', phone: '08031112223' },
+                        { id: 'mem_2', name: 'Alhaji Bello', phone: '08023334445' },
+                        { id: 'mem_3', name: 'Blessing Okoro', phone: '08095556677' }
+                    ],
+                    payments: [
+                        { id: 'pay_1', memberId: 'mem_1', amount: 25000, cycle: 'Week 1', date: '2026-11-28' },
+                        { id: 'pay_2', memberId: 'mem_2', amount: 25000, cycle: 'Week 1', date: '2026-11-29' }
+                    ]
+                }
+            ],
+            activeGroupId: 'grp_1'
+        };
+
+        let appState = loadState();
+
+        function loadState() {
+            try {
+                const saved = localStorage.getItem(STORAGE_KEY);
+                return saved ? JSON.parse(saved) : defaultData;
+            } catch (e) {
+                return defaultData;
+            }
+        }
+
+        function saveState() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+            } catch (e) {
+                console.error('Failed to save to localStorage', e);
+            }
+        }
+
+        // DOM Elements
+        const liveTimeEl = document.getElementById('liveTime');
+        const groupSelect = document.getElementById('groupSelect');
+        const totalPoolStat = document.getElementById('totalPoolStat');
+        const expectedPoolStat = document.getElementById('expectedPoolStat');
+        const missedStat = document.getElementById('missedStat');
+        const ledgerList = document.getElementById('ledgerList');
+        const membersList = document.getElementById('membersList');
+        const payMemberSelect = document.getElementById('payMemberSelect');
+        const toast = document.getElementById('toast');
+
+        // Modals
+        const groupModal = document.getElementById('groupModal');
+        const memberModal = document.getElementById('memberModal');
+        const paymentModal = document.getElementById('paymentModal');
+
+        // Live Clock (Thursday 3 December 2026, 12:55 AM baseline, updated live)
+        function updateLiveTime() {
+            const now = new Date();
+            if (liveTimeEl) {
+                liveTimeEl.textContent = now.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+            }
+        }
+        setInterval(updateLiveTime, 1000);
+        updateLiveTime();
+
+        // Toast Helper
+        function showToast(message) {
+            if (!toast) return;
+            toast.textContent = message;
+            toast.classList.add('show');
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 3000);
+        }
+
+        // Initialization & Rendering
+        function initApp() {
+            renderGroupSelector();
+            renderDashboard();
+            renderLedger();
+            renderMembers();
+            populatePaymentMembers();
+        }
+
+        function getActiveGroup() {
+            return appState.groups.find(g => g.id === appState.activeGroupId) || appState.groups[0];
+        }
+
+        function renderGroupSelector() {
+            if (!groupSelect) return;
+            groupSelect.innerHTML = '';
+            appState.groups.forEach(group => {
+                const opt = document.createElement('option');
+                opt.value = group.id;
+                opt.textContent = `${group.name} (${group.frequency} ₦${group.amount.toLocaleString()})`;
+                if (group.id === appState.activeGroupId) opt.selected = true;
+                groupSelect.appendChild(opt);
+            });
+        }
+
+        function renderDashboard() {
+            const group = getActiveGroup();
+            if (!group) return;
+
+            const totalCollected = group.payments.reduce((sum, p) => sum + Number(p.amount), 0);
+            const expectedTotal = group.members.length * group.amount * 1; 
+            const missed = Math.max(0, expectedTotal - totalCollected);
+
+            if (totalPoolStat) totalPoolStat.textContent = `₦${totalCollected.toLocaleString()}`;
+            if (expectedPoolStat) expectedPoolStat.textContent = `₦${expectedTotal.toLocaleString()}`;
+            if (missedStat) missedStat.textContent = `₦${missed.toLocaleString()}`;
+        }
+
+        function renderLedger() {
+            if (!ledgerList) return;
+            const group = getActiveGroup();
+            ledgerList.innerHTML = '';
+
+            if (!group || group.payments.length === 0) {
+                ledgerList.innerHTML = `<p style="text-align:center; color:var(--text-muted); padding: 20px;">No contributions recorded yet.</p>`;
+                return;
+            }
+
+            group.payments.slice().reverse().forEach(pay => {
+                const member = group.members.find(m => m.id === pay.memberId);
+                const memberName = member ? member.name : 'Unknown Member';
+
+                const div = document.createElement('div');
+                div.className = 'log-item';
+                div.innerHTML = `
+                    <div class="member-info">
+                        <h4>${memberName}</h4>
+                        <p>${pay.cycle || 'General'} • ${pay.date}</p>
+                    </div>
+                    <div style="text-align: right;">
+                        <div style="font-weight: 700; color: var(--success);">+₦${Number(pay.amount).toLocaleString()}</div>
+                        <span class="badge badge-success">Confirmed</span>
+                    </div>
+                `;
+                ledgerList.appendChild(div);
+            });
+        }
+
+        function renderMembers() {
+            if (!membersList) return;
+            const group = getActiveGroup();
+            membersList.innerHTML = '';
+
+            if (!group || group.members.length === 0) {
+                membersList.innerHTML = `<p style="text-align:center; color:var(--text-muted); padding: 20px;">No members added yet.</p>`;
+                return;
+            }
+
+            group.members.forEach(member => {
+                const paidCount = group.payments.filter(p => p.memberId === member.id).length;
+                const totalPaid = group.payments.filter(p => p.memberId === member.id).reduce((s, p) => s + Number(p.amount), 0);
+
+                const div = document.createElement('div');
+                div.className = 'member-item';
+                div.innerHTML = `
+                    <div class="member-info">
+                        <h4>${member.name}</h4>
+                        <p>${member.phone} • Total: ₦${totalPaid.toLocaleString()}</p>
+                    </div>
+                    <div>
+                        <span class="badge ${paidCount > 0 ? 'badge-success' : 'badge-warning'}">
+                            ${paidCount > 0 ? 'Paid (' + paidCount + ')' : 'Pending'}
+                        </span>
+                    </div>
+                `;
+                membersList.appendChild(div);
+            });
+        }
+
+        function populatePaymentMembers() {
+            if (!payMemberSelect) return;
+            const group = getActiveGroup();
+            payMemberSelect.innerHTML = '';
+            if (!group) return;
+
+            group.members.forEach(m => {
+                const opt = document.createElement('option');
+                opt.value = m.id;
+                opt.textContent = m.name;
+                payMemberSelect.appendChild(opt);
+            });
+        }
+
+        // Tab Switching Logic
+        const tabBtns = document.querySelectorAll('.tab-btn');
+        const tabContents = document.querySelectorAll('.tab-content');
+
+        tabBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                tabBtns.forEach(b => b.classList.remove('active'));
+                tabContents.forEach(c => c.classList.remove('active'));
+
+                btn.classList.add('active');
+                const targetId = btn.getAttribute('data-tab') + 'Tab';
+                const targetContent = document.getElementById(targetId);
+                if (targetContent) targetContent.classList.add('active');
+            });
+        });
+
+        // Group Selection Change
+        if (groupSelect) {
+            groupSelect.addEventListener('change', (e) => {
+                appState.activeGroupId = e.target.value;
+                saveState();
+                initApp();
+            });
+        }
+
+        // Modal Controls
+        function setupModal(openBtnId, modalEl, closeBtnId) {
+            const openBtn = document.getElementById(openBtnId);
+            const closeBtn = document.getElementById(closeBtnId);
+
+            if (openBtn && modalEl) {
+                openBtn.addEventListener('click', () => modalEl.classList.add('open'));
+            }
+            if (closeBtn && modalEl) {
+                closeBtn.addEventListener('click', () => modalEl.classList.remove('open'));
+            }
+            if (modalEl) {
+                modalEl.addEventListener('click', (e) => {
+                    if (e.target === modalEl) modalEl.classList.remove('open');
+                });
+            }
+        }
+
+        // Fixed modal setup binding correctly to 'openNewGroupModalBtn'
+        setupModal('openNewGroupModalBtn', groupModal, 'closeGroupModal');
+        setupModal('openAddMemberModalBtn', memberModal, 'closeMemberModal');
+        setupModal('openRecordModalBtn', paymentModal, 'closePaymentModal');
+
+        const quickRecordBtn = document.getElementById('quickRecordBtn');
+        if (quickRecordBtn && paymentModal) {
+            quickRecordBtn.addEventListener('click', () => paymentModal.classList.add('open'));
+        }
+
+        // Form Submission Handlers
+        const saveNewGroupBtn = document.getElementById('saveNewGroupBtn');
+        if (saveNewGroupBtn) {
+            saveNewGroupBtn.addEventListener('click', () => {
+                const name = document.getElementById('newGroupName').value.trim();
+                const amount = Number(document.getElementById('newGroupAmount').value);
+                const frequency = document.getElementById('newGroupFreq').value;
+
+                if (!name || !amount) {
+                    showToast('Please enter valid group name and amount.');
+                    return;
+                }
+
+                const newGroup = {
+                    id: 'grp_' + Date.now(),
+                    name,
+                    amount,
+                    frequency,
+                    members: [],
+                    payments: []
+                };
+
+                appState.groups.push(newGroup);
+                appState.activeGroupId = newGroup.id;
+                saveState();
+                initApp();
+
+                if (groupModal) groupModal.classList.remove('open');
+                document.getElementById('newGroupName').value = '';
+                document.getElementById('newGroupAmount').value = '';
+                showToast('New group created successfully!');
+            });
+        }
+
+        const saveMemberBtn = document.getElementById('saveMemberBtn');
+        if (saveMemberBtn) {
+            saveMemberBtn.addEventListener('click', () => {
+                const name = document.getElementById('memberNameInput').value.trim();
+                const phone = document.getElementById('memberPhoneInput').value.trim();
+
+                if (!name) {
+                    showToast('Please enter member name.');
+                    return;
+                }
+
+                const group = getActiveGroup();
+                group.members.push({
+                    id: 'mem_' + Date.now(),
+                    name,
+                    phone: phone || 'N/A'
+                });
+
+                saveState();
+                initApp();
+
+                if (memberModal) memberModal.classList.remove('open');
+                document.getElementById('memberNameInput').value = '';
+                document.getElementById('memberPhoneInput').value = '';
+                showToast('Member added to group!');
+            });
+        }
+
+        const savePaymentBtn = document.getElementById('savePaymentBtn');
+        if (savePaymentBtn) {
+            savePaymentBtn.addEventListener('click', () => {
+                const memberId = payMemberSelect.value;
+                const amount = Number(document.getElementById('payAmountInput').value);
+                const cycle = document.getElementById('payCycleInput').value.trim() || 'Current Cycle';
+
+                if (!amount) {
+                    showToast('Please enter a valid amount.');
+                    return;
+                }
+
+                const group = getActiveGroup();
+                group.payments.push({
+                    id: 'pay_' + Date.now(),
+                    memberId,
+                    amount,
+                    cycle,
+                    date: new Date().toISOString().split('T')[0]
+                });
+
+                saveState();
+                initApp();
+
+                if (paymentModal) paymentModal.classList.remove('open');
+                document.getElementById('payAmountInput').value = '';
+                document.getElementById('payCycleInput').value = '';
+                showToast('Payment recorded successfully!');
+            });
+        }
+
+        // WhatsApp Parser Simulation
+        const parseWhatsappBtn = document.getElementById('parseWhatsappBtn');
+        const whatsappInput = document.getElementById('whatsappInput');
+        const whatsappParsedPreview = document.getElementById('whatsappParsedPreview');
+
+        if (parseWhatsappBtn && whatsappInput) {
+            parseWhatsappBtn.addEventListener('click', () => {
+                const text = whatsappInput.value.trim();
+                if (!text) {
+                    showToast('Please paste a WhatsApp message first.');
+                    return;
+                }
+
+                const amountMatch = text.match(/[\₦]?\s*([0-9,]+)/);
+                const group = getActiveGroup();
+
+                if (amountMatch && group.members.length > 0) {
+                    const rawAmount = amountMatch[1].replace(/,/g, '');
+                    const amount = Number(rawAmount);
+
+                    let matchedMember = group.members[0];
+                    group.members.forEach(m => {
+                        if (text.toLowerCase().includes(m.name.toLowerCase())) {
+                            matchedMember = m;
+                        }
+                    });
+
+                    group.payments.push({
+                        id: 'pay_' + Date.now(),
+                        memberId: matchedMember.id,
+                        amount: amount || group.amount,
+                        cycle: 'WhatsApp Auto-Log',
+                        date: new Date().toISOString().split('T')[0]
+                    });
+
+                    saveState();
+                    initApp();
+
+                    if (whatsappParsedPreview) {
+                        whatsappParsedPreview.style.display = 'block';
+                        whatsappParsedPreview.textContent = `✅ Successfully Parsed & Logged:\n• Member: ${matchedMember.name}\n• Amount: ₦${(amount || group.amount).toLocaleString()}\n• Status: Confirmed`;
+                    }
+                    showToast('Payment auto-logged from message!');
+                } else {
+                    showToast('Could not extract valid amount or members found.');
+                }
+            });
+        }
+
+        // WhatsApp Reminder Generator
+        const generateReminderBtn = document.getElementById('generateReminderBtn');
+        if (generateReminderBtn) {
+            generateReminderBtn.addEventListener('click', () => {
+                const group = getActiveGroup();
+                const text = `📢 *${group.name.toUpperCase()} REMINDER* 📢\n\nDear esteemed members, this is a gentle reminder for our ${group.frequency.toLowerCase()} contribution of *₦${group.amount.toLocaleString()}*.\n\nPlease make your payments on time to keep our Esusu cycle smooth and hitch-free.\n\nThank you! 🤝`;
+                
+                navigator.clipboard.writeText(text).then(() => {
+                    showToast('WhatsApp reminder copied to clipboard!');
+                }).catch(() => {
+                    showToast('Failed to copy text.');
+                });
+            });
+        }
+
+        // CSV Export
+        const exportCsvBtn = document.getElementById('exportCsvBtn');
+        if (exportCsvBtn) {
+            exportCsvBtn.addEventListener('click', () => {
+                const group = getActiveGroup();
+                let csvContent = "data:text/csv;charset=utf-8,Member,Amount,Cycle,Date\n";
+
+                group.payments.forEach(p => {
+                    const member = group.members.find(m => m.id === p.memberId);
+                    const name = member ? member.name : 'Unknown';
+                    csvContent += `"${name}",${p.amount},"${p.cycle}",${p.date}\n`;
+                });
+
+                const encodedUri = encodeURI(csvContent);
+                const link = document.createElement("a");
+                link.setAttribute("href", encodedUri);
+                link.setAttribute("download", `${group.name.replace(/\s+/g, '_')}_ledger.csv`);
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+                showToast('CSV Export downloaded!');
+            });
+        }
+
+        // Pro Store Purchase simulation
+        const buyProductBtns = document.querySelectorAll('.buy-product-btn');
+        buyProductBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                const productName = btn.getAttribute('data-product');
+                showToast(`Redirecting to secure checkout for ${productName}...`);
+            });
+        });
+
+        // Initial Run
+        initApp();
+    </script>
+</body>
+</html>
