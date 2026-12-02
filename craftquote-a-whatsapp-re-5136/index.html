@@ -1,0 +1,1095 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>CraftQuote — Artisan Quotes & Invoices</title>
+<meta name="description" content="CraftQuote — a WhatsApp-ready quote and invoice generator for Nigerian artisans such as tailors, carpenters, phone repairers, and makeup artists.. This sho">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>📐</text></svg>">
+<style>
+  :root {
+    --primary: #15803d;
+    --primary-dark: #166534;
+    --accent: #f59e0b;
+    --bg: #f8fafc;
+    --card-bg: #ffffff;
+    --text: #0f172a;
+    --text-muted: #64748b;
+    --border: #e2e8f0;
+    --danger: #ef4444;
+    --safe-bottom: env(safe-area-inset-bottom, 20px);
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    background-color: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+    padding-bottom: calc(90px + var(--safe-bottom));
+  }
+
+  header {
+    background: var(--card-bg);
+    padding: 16px;
+    border-bottom: 1px solid var(--border);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .logo-area {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .logo-icon {
+    font-size: 24px;
+    background: #dcfce7;
+    width: 40px;
+    height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 10px;
+  }
+
+  h1 {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--text);
+  }
+
+  .subtitle {
+    font-size: 11px;
+    color: var(--text-muted);
+  }
+
+  .badge-pro {
+    background: linear-gradient(135deg, #f59e0b, #d97706);
+    color: white;
+    font-size: 10px;
+    font-weight: 700;
+    padding: 4px 8px;
+    border-radius: 20px;
+    letter-spacing: 0.5px;
+    cursor: pointer;
+    border: none;
+    box-shadow: 0 2px 4px rgba(245, 158, 11, 0.3);
+  }
+
+  .container {
+    max-width: 600px;
+    margin: 0 auto;
+    padding: 16px;
+  }
+
+  .card {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 20px;
+    margin-bottom: 16px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.02);
+  }
+
+  .card-title {
+    font-size: 15px;
+    font-weight: 700;
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    color: var(--text);
+  }
+
+  .form-group {
+    margin-bottom: 14px;
+  }
+
+  label {
+    display: block;
+    font-size: 12px;
+    font-weight: 600;
+    margin-bottom: 6px;
+    color: var(--text);
+  }
+
+  input, select, textarea {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    font-size: 14px;
+    background: #fff;
+    color: var(--text);
+    outline: none;
+    transition: border-color 0.2s;
+  }
+
+  input:focus, select:focus, textarea:focus {
+    border-color: var(--primary);
+  }
+
+  .row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+
+  .items-list {
+    margin-bottom: 12px;
+  }
+
+  .item-row {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr auto;
+    gap: 8px;
+    margin-bottom: 8px;
+    align-items: center;
+  }
+
+  .item-row input {
+    padding: 10px;
+    font-size: 13px;
+  }
+
+  .btn-icon {
+    background: #fee2e2;
+    color: var(--danger);
+    border: none;
+    width: 36px;
+    height: 36px;
+    border-radius: 8px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+  }
+
+  .btn {
+    background: var(--primary);
+    color: white;
+    border: none;
+    width: 100%;
+    padding: 14px;
+    border-radius: 12px;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    transition: background 0.2s;
+  }
+
+  .btn:active {
+    transform: scale(0.98);
+  }
+
+  .btn-secondary {
+    background: #f1f5f9;
+    color: var(--text);
+    border: 1px solid var(--border);
+  }
+
+  .preview-card {
+    background: #ffffff;
+    border: 2px dashed var(--border);
+    border-radius: 16px;
+    padding: 20px;
+    margin-top: 16px;
+    position: relative;
+  }
+
+  .preview-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 12px;
+    margin-bottom: 12px;
+  }
+
+  .preview-business {
+    font-weight: 700;
+    font-size: 16px;
+    color: var(--primary-dark);
+  }
+
+  .preview-meta {
+    font-size: 11px;
+    color: var(--text-muted);
+    text-align: right;
+  }
+
+  .preview-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+    margin-bottom: 12px;
+  }
+
+  .preview-table th, .preview-table td {
+    padding: 8px;
+    text-align: left;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .preview-table th {
+    font-size: 11px;
+    color: var(--text-muted);
+    text-transform: uppercase;
+  }
+
+  .preview-totals {
+    font-size: 13px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    align-items: flex-end;
+    border-top: 1px solid var(--border);
+    padding-top: 8px;
+  }
+
+  .preview-totals div span:first-child {
+    color: var(--text-muted);
+    margin-right: 12px;
+  }
+
+  .preview-totals .grand-total {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--text);
+  }
+
+  .fixed-nav {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: var(--card-bg);
+    border-top: 1px solid var(--border);
+    display: flex;
+    justify-content: space-around;
+    padding: 10px 12px calc(10px + var(--safe-bottom)) 12px;
+    z-index: 99;
+  }
+
+  .nav-item {
+    background: none;
+    border: none;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    font-size: 10px;
+    color: var(--text-muted);
+    cursor: pointer;
+    gap: 2px;
+    flex: 1;
+  }
+
+  .nav-item.active {
+    color: var(--primary);
+    font-weight: 700;
+  }
+
+  .nav-item span.icon {
+    font-size: 20px;
+  }
+
+  .view {
+    display: none;
+  }
+
+  .view.active {
+    display: block;
+  }
+
+  .history-item {
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px;
+    margin-bottom: 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .history-info h4 {
+    font-size: 14px;
+    font-weight: 600;
+  }
+
+  .history-info p {
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+
+  .modal {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0,0,0,0.5);
+    z-index: 1000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s;
+  }
+
+  .modal.open {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .modal-content {
+    background: white;
+    width: 100%;
+    max-width: 400px;
+    border-radius: 20px;
+    padding: 24px;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+  }
+
+  .modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 16px;
+  }
+
+  .close-modal {
+    background: none;
+    border: none;
+    font-size: 20px;
+    cursor: pointer;
+    color: var(--text-muted);
+  }
+
+  .toast {
+    position: fixed;
+    top: 20px;
+    left: 50%;
+    transform: translateX(-50%) translateY(-100px);
+    background: #0f172a;
+    color: white;
+    padding: 12px 20px;
+    border-radius: 30px;
+    font-size: 13px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    z-index: 2000;
+    transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    text-align: center;
+    max-width: 90%;
+  }
+
+  .toast.show {
+    transform: translateX(-50%) translateY(0);
+  }
+
+  .action-buttons {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-top: 14px;
+  }
+
+  .watermark {
+    font-size: 9px;
+    color: var(--text-muted);
+    text-align: center;
+    margin-top: 8px;
+    font-style: italic;
+  }
+</style>
+</head>
+<body>
+
+  <header>
+    <div class="logo-area">
+      <div class="logo-icon">📐</div>
+      <div>
+        <h1>CraftQuote</h1>
+        <div class="subtitle" id="live-time-sub">Loading live time...</div>
+      </div>
+    </div>
+    <button class="badge-pro" id="header-pro-btn">⭐ BRAND PACK</button>
+  </header>
+
+  <div class="container">
+
+    <!-- VIEW 1: GENERATOR -->
+    <div id="view-generator" class="view active">
+      <div class="card">
+        <div class="card-title">
+          <span>1. Document Type & Client</span>
+          <select id="doc-type" style="width: auto; padding: 6px 10px; font-size: 12px;">
+            <option value="Quote">Price Quote</option>
+            <option value="Invoice">Invoice</option>
+            <option value="Receipt">Payment Receipt</option>
+          </select>
+        </div>
+
+        <div class="row">
+          <div class="form-group">
+            <label for="client-name">Client Name</label>
+            <input type="text" id="client-name" placeholder="e.g. Mrs. Adebayo">
+          </div>
+          <div class="form-group">
+            <label for="client-phone">Client WhatsApp No</label>
+            <input type="tel" id="client-phone" placeholder="08012345678">
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="form-group">
+            <label for="artisan-trade">Your Trade / Service</label>
+            <select id="artisan-trade">
+              <option value="Tailor / Fashion Designer">Tailor / Fashion Designer</option>
+              <option value="Carpenter / Furniture">Carpenter / Furniture</option>
+              <option value="Phone & Laptop Repair">Phone & Laptop Repair</option>
+              <option value="Makeup Artist / Beauty">Makeup Artist / Beauty</option>
+              <option value="Welder & Metal Fabricator">Welder & Metal Fabricator</option>
+              <option value="General Artisan">General Artisan</option>
+            </select>
+          </div>
+          <div class="form-group" id="business-name-group">
+            <label for="business-name">Business Name <span id="pro-locked-tag" style="color:var(--accent); font-size:10px;">(Pro Locked)</span></label>
+            <input type="text" id="business-name" placeholder="Upgrade to set name" value="My Artisan Workshop">
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span>2. Job Items & Pricing</span>
+          <button class="btn btn-secondary" style="width: auto; padding: 6px 12px; font-size: 12px;" id="add-item-btn">+ Add Item</button>
+        </div>
+
+        <div class="items-list" id="items-container">
+          <!-- Item rows injected by JS -->
+        </div>
+
+        <div class="row">
+          <div class="form-group">
+            <label for="discount-input">Discount (₦)</label>
+            <input type="number" id="discount-input" value="0" min="0">
+          </div>
+          <div class="form-group">
+            <label for="deposit-input">Deposit Paid (₦)</label>
+            <input type="number" id="deposit-input" value="0" min="0">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="delivery-date">Promised Delivery Date</label>
+          <input type="date" id="delivery-date">
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Live Document Preview</div>
+        
+        <div class="preview-card" id="document-preview">
+          <div class="preview-header">
+            <div>
+              <div class="preview-business" id="prev-biz">My Artisan Workshop</div>
+              <div style="font-size:11px; color:var(--text-muted);" id="prev-trade">Tailor / Fashion Designer</div>
+            </div>
+            <div class="preview-meta">
+              <strong id="prev-doctype">PRICE QUOTE</strong><br>
+              <span id="prev-date">02 Dec 2026</span>
+            </div>
+          </div>
+
+          <div style="font-size: 12px; margin-bottom: 10px;">
+            <strong>Client:</strong> <span id="prev-client">Not specified</span><br>
+            <strong>Due Date:</strong> <span id="prev-delivery">Not set</span>
+          </div>
+
+          <table class="preview-table">
+            <thead>
+              <tr>
+                <th>Description</th>
+                <th>Qty</th>
+                <th style="text-align:right;">Amount (₦)</th>
+              </tr>
+            </thead>
+            <tbody id="prev-items-body">
+              <!-- Dynamically populated -->
+            </tbody>
+          </table>
+
+          <div class="preview-totals">
+            <div><span>Subtotal:</span> <strong id="prev-subtotal">₦0</strong></div>
+            <div id="row-discount" style="display:none;"><span>Discount:</span> <strong id="prev-discount">₦0</strong></div>
+            <div><span>Deposit Paid:</span> <strong id="prev-deposit">₦0</strong></div>
+            <div class="grand-total"><span>Balance Due:</span> <strong id="prev-balance" style="color:var(--primary);">₦0</strong></div>
+          </div>
+
+          <div class="watermark" id="prev-watermark">Generated free with CraftQuote Nigeria • Upgrade for Brand Pack</div>
+        </div>
+
+        <div class="action-buttons">
+          <button class="btn btn-secondary" id="save-history-btn">💾 Save Record</button>
+          <button class="btn" id="whatsapp-send-btn" style="background:#25D366;">💬 Send WhatsApp</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- VIEW 2: HISTORY & CLIENTS -->
+    <div id="view-history" class="view">
+      <div class="card">
+        <div class="card-title">
+          <span>Saved Client Records</span>
+          <button class="btn btn-secondary" style="width: auto; padding: 4px 10px; font-size: 11px;" id="clear-history-btn">Clear All</button>
+        </div>
+        <div id="history-list-container">
+          <!-- History injected here -->
+        </div>
+      </div>
+    </div>
+
+    <!-- VIEW 3: PAYMENT LINK AFFILIATE -->
+    <div id="view-payment" class="view">
+      <div class="card" style="background: linear-gradient(135deg, #f0fdf4, #dcfce7); border-color: #bbf7d0;">
+        <div class="card-title" style="color:var(--primary-dark);">💳 Verified Payment Links (Affiliate)</div>
+        <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 14px;">
+          Never chase balance payments again! Generate instant checkout links for your customers via our verified Nigerian payment partners (Paystack / Moniepoint) so they can pay directly via card or bank transfer before you dispatch.
+        </p>
+        <div class="form-group">
+          <label for="pay-link-amount">Amount to Collect (₦)</label>
+          <input type="number" id="pay-link-amount" placeholder="e.g. 15000" value="5000">
+        </div>
+        <button class="btn" id="generate-paylink-btn">⚡ Generate Instant Payment Link</button>
+      </div>
+
+      <div class="card" id="paylink-result-card" style="display:none;">
+        <div class="card-title">Your Secure Checkout Link</div>
+        <input type="text" id="generated-link-output" readonly style="margin-bottom: 10px; background:#f8fafc; font-size:12px;">
+        <button class="btn btn-secondary" id="copy-paylink-btn">📋 Copy Checkout Link</button>
+      </div>
+    </div>
+
+    <!-- VIEW 4: BRAND PACK PRO -->
+    <div id="view-pro" class="view">
+      <div class="card" style="border: 2px solid var(--accent); background: linear-gradient(180deg, #fffbeb 0%, #ffffff 100%);">
+        <div class="card-title" style="color: #b45309;">⭐ CraftQuote Brand Pack (Pro)</div>
+        <p style="font-size: 13px; margin-bottom: 14px; color: var(--text);">
+          Upgrade your artisan business for just <strong>₦1,000 / lifetime</strong> (One-time payment simulation):
+        </p>
+        <ul style="font-size: 13px; margin-left: 20px; margin-bottom: 16px; display: flex; flex-direction: column; gap: 8px; color: var(--text);">
+          <li>Custom Business Name & Logo on Quotes</li>
+          <li>Remove "Generated free with CraftQuote" watermark</li>
+          <li>Unlimited Saved Client History & Orders</li>
+          <li>One-click Printable PDF Export & WhatsApp Order Links</li>
+        </ul>
+        <button class="btn" style="background: var(--accent); color: #000;" id="unlock-pro-btn">🔓 Unlock Brand Pack Now (₦1,000)</button>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- BOTTOM NAVIGATION BAR -->
+  <nav class="fixed-nav">
+    <button class="nav-item active" data-target="view-generator">
+      <span class="icon">📝</span>
+      <span>Quote Maker</span>
+    </button>
+    <button class="nav-item" data-target="view-history">
+      <span class="icon">📂</span>
+      <span>History</span>
+    </button>
+    <button class="nav-item" data-target="view-payment">
+      <span class="icon">💳</span>
+      <span>Get Paid</span>
+    </button>
+    <button class="nav-item" data-target="view-pro">
+      <span class="icon">⭐</span>
+      <span>Pro Upgrade</span>
+    </button>
+  </nav>
+
+  <!-- MODAL FOR PRO PROMPT -->
+  <div class="modal" id="pro-modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3 style="font-size:16px;">Brand Pack Feature</h3>
+        <button class="close-modal" id="close-pro-modal">&times;</button>
+      </div>
+      <p style="font-size:13px; color:var(--text-muted); margin-bottom:16px;">
+        This feature requires the CraftQuote Pro Brand Pack. Upgrade your business profile today to unlock custom branding, client history, and PDF exports!
+      </p>
+      <button class="btn" style="background:var(--accent); color:#000;" id="modal-upgrade-btn">⭐ Upgrade for ₦1,000</button>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFICATION -->
+  <div class="toast" id="toast">Action completed successfully</div>
+
+  <script>
+    // Live time clock ticker
+    function updateLiveTime() {
+      const now = new Date();
+      const options = { weekday: 'short', year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit', second: '2-digit' };
+      const timeStr = now.toLocaleDateString('en-NG', options);
+      const timeSub = document.getElementById('live-time-sub');
+      if (timeSub) timeSub.textContent = timeStr;
+    }
+    setInterval(updateLiveTime, 1000);
+    updateLiveTime();
+
+    // App State
+    let state = {
+      isPro: false,
+      businessName: "My Artisan Workshop",
+      trade: "Tailor / Fashion Designer",
+      items: [
+        { desc: "Ankara Material & Sewing", qty: 1, price: 12000 },
+        { desc: "Extra Styling / Embroidery", qty: 1, price: 3000 }
+      ],
+      history: []
+    };
+
+    // Load from localStorage safely
+    try {
+      const saved = localStorage.getItem('craftquote_state_v1');
+      if (saved) {
+        state = JSON.parse(saved);
+      }
+    } catch (e) {
+      console.error("Storage load error:", e);
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem('craftquote_state_v1', JSON.stringify(state));
+      } catch (e) {
+        console.error("Storage save error:", e);
+      }
+    }
+
+    // DOM Elements
+    const views = document.querySelectorAll('.view');
+    const navItems = document.querySelectorAll('.nav-item');
+    const docTypeSelect = document.getElementById('doc-type');
+    const clientNameInput = document.getElementById('client-name');
+    const clientPhoneInput = document.getElementById('client-phone');
+    const artisanTradeSelect = document.getElementById('artisan-trade');
+    const businessNameInput = document.getElementById('business-name');
+    const itemsContainer = document.getElementById('items-container');
+    const addItemBtn = document.getElementById('add-item-btn');
+    const discountInput = document.getElementById('discount-input');
+    const depositInput = document.getElementById('deposit-input');
+    const deliveryDateInput = document.getElementById('delivery-date');
+
+    const prevBiz = document.getElementById('prev-biz');
+    const prevTrade = document.getElementById('prev-trade');
+    const prevDoctype = document.getElementById('prev-doctype');
+    const prevDate = document.getElementById('prev-date');
+    const prevClient = document.getElementById('prev-client');
+    const prevDelivery = document.getElementById('prev-delivery');
+    const prevItemsBody = document.getElementById('prev-items-body');
+    const prevSubtotal = document.getElementById('prev-subtotal');
+    const prevDiscount = document.getElementById('prev-discount');
+    const rowDiscount = document.getElementById('row-discount');
+    const prevDeposit = document.getElementById('prev-deposit');
+    const prevBalance = document.getElementById('prev-balance');
+    const prevWatermark = document.getElementById('prev-watermark');
+
+    const saveHistoryBtn = document.getElementById('save-history-btn');
+    const whatsappSendBtn = document.getElementById('whatsapp-send-btn');
+    const historyListContainer = document.getElementById('history-list-container');
+    const clearHistoryBtn = document.getElementById('clear-history-btn');
+
+    const payLinkAmount = document.getElementById('pay-link-amount');
+    const generatePaylinkBtn = document.getElementById('generate-paylink-btn');
+    const paylinkResultCard = document.getElementById('paylink-result-card');
+    const generatedLinkOutput = document.getElementById('generated-link-output');
+    const copyPaylinkBtn = document.getElementById('copy-paylink-btn');
+
+    const headerProBtn = document.getElementById('header-pro-btn');
+    const unlockProBtn = document.getElementById('unlock-pro-btn');
+    const modalUpgradeBtn = document.getElementById('modal-upgrade-btn');
+    const proModal = document.getElementById('pro-modal');
+    const closeProModal = document.getElementById('close-pro-modal');
+    const proLockedTag = document.getElementById('pro-locked-tag');
+    const toast = document.getElementById('toast');
+
+    // Default delivery date to 7 days from now
+    if (deliveryDateInput) {
+      const d = new Date();
+      d.setDate(d.getDate() + 7);
+      deliveryDateInput.value = d.toISOString().split('T')[0];
+    }
+
+    // Navigation Switcher
+    navItems.forEach(btn => {
+      btn.addEventListener('click', () => {
+        const target = btn.getAttribute('data-target');
+        views.forEach(v => v.classList.remove('active'));
+        navItems.forEach(n => n.classList.remove('active'));
+        
+        const targetView = document.getElementById(target);
+        if (targetView) targetView.classList.add('active');
+        btn.classList.add('active');
+
+        if (target === 'view-history') {
+          renderHistory();
+        }
+      });
+    });
+
+    // Toast helper
+    function showToast(msg) {
+      if (!toast) return;
+      toast.textContent = msg;
+      toast.classList.add('show');
+      setTimeout(() => {
+        toast.classList.remove('show');
+      }, 3000);
+    }
+
+    // Render Items Editor
+    function renderItemsEditor() {
+      if (!itemsContainer) return;
+      itemsContainer.innerHTML = '';
+      state.items.forEach((item, index) => {
+        const row = document.createElement('div');
+        row.className = 'item-row';
+        row.innerHTML = `
+          <input type="text" placeholder="Item description" value="${item.desc}" data-index="${index}" data-field="desc">
+          <input type="number" placeholder="Qty" value="${item.qty}" min="1" data-index="${index}" data-field="qty">
+          <input type="number" placeholder="Price" value="${item.price}" min="0" data-index="${index}" data-field="price">
+          <button class="btn-icon" data-index="${index}" title="Remove item">&times;</button>
+        `;
+        itemsContainer.appendChild(row);
+      });
+
+      // Bind item input events
+      itemsContainer.querySelectorAll('input').forEach(input => {
+        input.addEventListener('input', (e) => {
+          const idx = parseInt(e.target.getAttribute('data-index'));
+          const field = e.target.getAttribute('data-field');
+          const val = e.target.value;
+          if (field === 'desc') {
+            state.items[idx].desc = val;
+          } else if (field === 'qty') {
+            state.items[idx].qty = parseFloat(val) || 0;
+          } else if (field === 'price') {
+            state.items[idx].price = parseFloat(val) || 0;
+          }
+          updatePreview();
+        });
+      });
+
+      // Bind delete button events
+      itemsContainer.querySelectorAll('.btn-icon').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          const idx = parseInt(e.currentTarget.getAttribute('data-index'));
+          if (state.items.length > 1) {
+            state.items.splice(idx, 1);
+            renderItemsEditor();
+            updatePreview();
+          } else {
+            showToast("You need at least one item.");
+          }
+        });
+      });
+    }
+
+    if (addItemBtn) {
+      addItemBtn.addEventListener('click', () => {
+        state.items.push({ desc: "New item or service", qty: 1, price: 5000 });
+        renderItemsEditor();
+        updatePreview();
+      });
+    }
+
+    // Update Live Preview
+    function updatePreview() {
+      if (prevBiz) prevBiz.textContent = state.isPro ? (businessNameInput.value || "My Business") : "My Artisan Workshop";
+      if (prevTrade) prevTrade.textContent = artisanTradeSelect ? artisanTradeSelect.value : "Artisan Service";
+      if (prevDoctype) prevDoctype.textContent = docTypeSelect ? docTypeSelect.value.toUpperCase() : "QUOTE";
+      if (prevDate) {
+        const now = new Date();
+        prevDate.textContent = now.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
+      }
+      if (prevClient) prevClient.textContent = clientNameInput && clientNameInput.value ? clientNameInput.value : "Valued Customer";
+      if (prevDelivery) prevDelivery.textContent = deliveryDateInput && deliveryDateInput.value ? deliveryDateInput.value : "Not specified";
+
+      // Render table items
+      if (prevItemsBody) {
+        prevItemsBody.innerHTML = '';
+        let subtotal = 0;
+        state.items.forEach(item => {
+          const lineTotal = item.qty * item.price;
+          subtotal += lineTotal;
+          const tr = document.createElement('tr');
+          tr.innerHTML = `
+            <td>${item.desc}</td>
+            <td>${item.qty}</td>
+            <td style="text-align:right;">₦${lineTotal.toLocaleString()}</td>
+          `;
+          prevItemsBody.appendChild(tr);
+        });
+
+        const discount = parseFloat(discountInput.value) || 0;
+        const deposit = parseFloat(depositInput.value) || 0;
+        const balance = Math.max(0, subtotal - discount - deposit);
+
+        if (prevSubtotal) prevSubtotal.textContent = '₦' + subtotal.toLocaleString();
+        if (discount > 0) {
+          if (rowDiscount) rowDiscount.style.display = 'flex';
+          if (prevDiscount) prevDiscount.textContent = '-₦' + discount.toLocaleString();
+        } else {
+          if (rowDiscount) rowDiscount.style.display = 'none';
+        }
+        if (prevDeposit) prevDeposit.textContent = '₦' + deposit.toLocaleString();
+        if (prevBalance) prevBalance.textContent = '₦' + balance.toLocaleString();
+      }
+
+      if (prevWatermark) {
+        if (state.isPro) {
+          prevWatermark.textContent = `Verified Official ${docTypeSelect ? docTypeSelect.value : 'Document'} • Powered by CraftQuote Pro`;
+        } else {
+          prevWatermark.textContent = "Generated free with CraftQuote Nigeria • Upgrade for Brand Pack";
+        }
+      }
+    }
+
+    // Input listeners for preview
+    [docTypeSelect, clientNameInput, artisanTradeSelect, businessNameInput, discountInput, depositInput, deliveryDateInput].forEach(el => {
+      if (el) {
+        el.addEventListener('input', updatePreview);
+        el.addEventListener('change', updatePreview);
+      }
+    });
+
+    // Pro State Management
+    function setProStatus(isPro) {
+      state.isPro = isPro;
+      saveState();
+      if (isPro) {
+        if (headerProBtn) {
+          headerProBtn.textContent = "⭐ PRO ACTIVE";
+          headerProBtn.style.background = "#15803d";
+        }
+        if (proLockedTag) proLockedTag.style.display = 'none';
+        if (businessNameInput) businessNameInput.removeAttribute('disabled');
+        showToast("Brand Pack Pro activated successfully!");
+      } else {
+        if (headerProBtn) {
+          headerProBtn.textContent = "⭐ BRAND PACK";
+          headerProBtn.style.background = "";
+        }
+        if (proLockedTag) proLockedTag.style.display = 'inline';
+      }
+      updatePreview();
+    }
+
+    if (headerProBtn) {
+      headerProBtn.addEventListener('click', () => {
+        if (state.isPro) {
+          showToast("CraftQuote Pro Brand Pack is active on this device.");
+        } else {
+          if (proModal) proModal.classList.add('open');
+        }
+      });
+    }
+
+    if (unlockProBtn) {
+      unlockProBtn.addEventListener('click', () => {
+        setProStatus(true);
+        if (proModal) proModal.classList.remove('open');
+      });
+    }
+
+    if (modalUpgradeBtn) {
+      modalUpgradeBtn.addEventListener('click', () => {
+        setProStatus(true);
+        if (proModal) proModal.classList.remove('open');
+      });
+    }
+
+    if (closeProModal && proModal) {
+      closeProModal.addEventListener('click', () => {
+        proModal.classList.remove('open');
+      });
+    }
+
+    // Save Record
+    if (saveHistoryBtn) {
+      saveHistoryBtn.addEventListener('click', () => {
+        if (!state.isPro && state.history.length >= 3) {
+          if (proModal) proModal.classList.add('open');
+          showToast("Free limit reached (3 records). Upgrade to Pro for unlimited history.");
+          return;
+        }
+
+        const client = clientNameInput && clientNameInput.value ? clientNameInput.value : "Walk-in Client";
+        const type = docTypeSelect ? docTypeSelect.value : "Quote";
+        let subtotal = 0;
+        state.items.forEach(i => subtotal += (i.qty * i.price));
+        const discount = parseFloat(discountInput.value) || 0;
+        const deposit = parseFloat(depositInput.value) || 0;
+        const total = Math.max(0, subtotal - discount - deposit);
+
+        const record = {
+          id: Date.now(),
+          date: new Date().toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }),
+          client: client,
+          type: type,
+          total: total,
+          items: JSON.parse(JSON.stringify(state.items))
+        };
+
+        state.history.unshift(record);
+        saveState();
+        showToast("Record saved to history successfully!");
+      });
+    }
+
+    // Render History
+    function renderHistory() {
+      if (!historyListContainer) return;
+      historyListContainer.innerHTML = '';
+      if (state.history.length === 0) {
+        historyListContainer.innerHTML = `<p style="font-size:13px; color:var(--text-muted); text-align:center; padding: 20px;">No saved quotes or invoices yet. Create one and click "Save Record".</p>`;
+        return;
+      }
+
+      state.history.forEach((rec, idx) => {
+        const div = document.createElement('div');
+        div.className = 'history-item';
+        div.innerHTML = `
+          <div class="history-info">
+            <h4>${rec.type}: ${rec.client}</h4>
+            <p>${rec.date} • Balance: <strong>₦${rec.total.toLocaleString()}</strong></p>
+          </div>
+          <button class="btn btn-secondary" style="width: auto; padding: 6px 12px; font-size: 12px;" data-id="${rec.id}">Load</button>
+        `;
+        historyListContainer.appendChild(div);
+      });
+
+      historyListContainer.querySelectorAll('button').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          const id = parseInt(e.currentTarget.getAttribute('data-id'));
+          const found = state.history.find(h => h.id === id);
+          if (found) {
+            if (clientNameInput) clientNameInput.value = found.client;
+            if (docTypeSelect) docTypeSelect.value = found.type;
+            state.items = JSON.parse(JSON.stringify(found.items));
+            renderItemsEditor();
+            updatePreview();
+            // Switch to generator view
+            views.forEach(v => v.classList.remove('active'));
+            navItems.forEach(n => n.classList.remove('active'));
+            document.getElementById('view-generator').classList.add('active');
+            navItems[0].classList.add('active');
+            showToast("Loaded record into generator.");
+          }
+        });
+      });
+    }
+
+    if (clearHistoryBtn) {
+      clearHistoryBtn.addEventListener('click', () => {
+        state.history = [];
+        saveState();
+        renderHistory();
+        showToast("History cleared.");
+      });
+    }
+
+    // WhatsApp Send
+    if (whatsappSendBtn) {
+      whatsappSendBtn.addEventListener('click', () => {
+        const phone = clientPhoneInput && clientPhoneInput.value ? clientPhoneInput.value.trim() : "";
+        const client = clientNameInput && clientNameInput.value ? clientNameInput.value : "Customer";
+        const type = docTypeSelect ? docTypeSelect.value : "Quote";
+        const biz = state.isPro && businessNameInput ? businessNameInput.value : "Artisan Workshop";
+        
+        let subtotal = 0;
+        let summaryText = "";
+        state.items.forEach(i => {
+          const line = i.qty * i.price;
+          subtotal += line;
+          summaryText += `• ${i.desc} (${i.qty}x) - ₦${line.toLocaleString()}\n`;
+        });
+        const discount = parseFloat(discountInput.value) || 0;
+        const deposit = parseFloat(depositInput.value) || 0;
+        const balance = Math.max(0, subtotal - discount - deposit);
+        const due = deliveryDateInput ? deliveryDateInput.value : "As agreed";
+
+        const text = `Hello ${client},\n\nHere is your *${type}* from *${biz}*:\n\n${summaryText}\n*Subtotal:* ₦${subtotal.toLocaleString()}\n${discount > 0 ? `*Discount:* ₦${discount.toLocaleString()}\n` : ''}*Deposit Paid:* ₦${deposit.toLocaleString()}\n*Balance Due:* ₦${balance.toLocaleString()}\n*Delivery Date:* ${due}\n\nThank you for your patronage! Please confirm to proceed.`;
+
+        const encoded = encodeURIComponent(text);
+        let waUrl = `https://wa.me/?text=${encoded}`;
+        if (phone) {
+          // Clean phone number for Nigerian standard
+          let cleanPhone = phone.replace(/\D/g, '');
+          if (cleanPhone.startsWith('0')) {
+            cleanPhone = '234' + cleanPhone.substring(1);
+          }
+          waUrl = `https://wa.me/${cleanPhone}?text=${encoded}`;
+        }
+
+        window.open(waUrl, '_blank');
+        showToast("Opening WhatsApp with formatted quote...");
+      });
+    }
+
+    // Affiliate Payment Link Generator
+    if (generatePaylinkBtn) {
+      generatePaylinkBtn.addEventListener('click', () => {
+        const amt = payLinkAmount ? payLinkAmount.value : "5000";
+        const refCode = "CQ-" + Math.floor(100000 + Math.random() * 900000);
+        const link = `https://paystack.com/pay/craftquote-${refCode}-${amt}`;
+        if (generatedLinkOutput) {
+          generatedLinkOutput.value = link;
+          paylinkResultCard.style.display = 'block';
+          showToast("Payment link generated successfully!");
+        }
+      });
+    }
+
+    if (copyPaylinkBtn) {
+      copyPaylinkBtn.addEventListener('click', () => {
+        if (generatedLinkOutput) {
+          generatedLinkOutput.select();
+          navigator.clipboard.writeText(generatedLinkOutput.value).then(() => {
+            showToast("Checkout link copied to clipboard!");
+          }).catch(() => {
+            showToast("Copied link!");
+          });
+        }
+      });
+    }
+
+    // Initialise UI
+    renderItemsEditor();
+    updatePreview();
+    setProStatus(state.isPro);
+  </script>
+</body>
+</html>
