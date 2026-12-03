@@ -1,0 +1,753 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>SideHustle Blueprint Hub</title>
+<meta name="description" content="SideHustle Blueprint Hub – a micro-site that hosts a weekly series titled Side-Hustle Blueprint for Nigerian Teens, paired with live tools and templates.">
+<link rel="icon" href="🇳🇬">
+<style>
+  :root {
+    --bg-color: #0f172a;
+    --card-bg: #1e293b;
+    --card-border: #334155;
+    --text-main: #f8fafc;
+    --text-muted: #94a3b8;
+    --primary: #10b981;
+    --primary-hover: #059669;
+    --accent: #f59e0b;
+    --accent-hover: #d97706;
+    --danger: #ef4444;
+    --nav-bg: rgba(15, 23, 42, 0.95);
+    --safe-bottom: env(safe-area-inset-bottom, 20px);
+  }
+
+  [data-theme="light"] {
+    --bg-color: #f1f5f9;
+    --card-bg: #ffffff;
+    --card-border: #e2e8f0;
+    --text-main: #0f172a;
+    --text-muted: #64748b;
+    --primary: #059669;
+    --primary-hover: #047857;
+    --accent: #d97706;
+    --accent-hover: #b45309;
+    --nav-bg: rgba(241, 245, 249, 0.95);
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    background-color: var(--bg-color);
+    color: var(--text-main);
+    min-height: 100vh;
+    padding-bottom: calc(90px + var(--safe-bottom));
+    transition: background-color 0.3s ease, color 0.3s ease;
+  }
+
+  header {
+    background: var(--card-bg);
+    border-bottom: 1px solid var(--card-border);
+    padding: 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 700;
+    font-size: 1.1rem;
+  }
+
+  .brand span {
+    color: var(--primary);
+  }
+
+  .header-actions {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+  }
+
+  .icon-btn {
+    background: var(--card-border);
+    border: none;
+    color: var(--text-main);
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    font-size: 1.2rem;
+  }
+
+  main {
+    max-width: 600px;
+    margin: 0 auto;
+    padding: 16px;
+  }
+
+  .view {
+    display: none;
+  }
+
+  .view.active {
+    display: block;
+  }
+
+  .card {
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: 16px;
+    padding: 20px;
+    margin-bottom: 16px;
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+  }
+
+  h1 {
+    font-size: 1.5rem;
+    margin-bottom: 8px;
+  }
+
+  h2 {
+    font-size: 1.25rem;
+    margin-bottom: 12px;
+  }
+
+  p {
+    color: var(--text-muted);
+    font-size: 0.95rem;
+    line-height: 1.5;
+    margin-bottom: 16px;
+  }
+
+  .badge {
+    display: inline-block;
+    padding: 4px 10px;
+    background: rgba(16, 185, 129, 0.15);
+    color: var(--primary);
+    border-radius: 20px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    margin-bottom: 12px;
+  }
+
+  .video-container {
+    position: relative;
+    width: 100%;
+    padding-bottom: 56.25%;
+    background: linear-gradient(135deg, #111827, #1f2937);
+    border-radius: 12px;
+    overflow: hidden;
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .video-placeholder {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    color: #fff;
+    cursor: pointer;
+  }
+
+  .video-placeholder .play-circle {
+    width: 64px;
+    height: 64px;
+    background: var(--primary);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.8rem;
+    box-shadow: 0 4px 12px rgba(16, 185, 129, 0.4);
+    transition: transform 0.2s;
+  }
+
+  .video-placeholder:hover .play-circle {
+    transform: scale(1.08);
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    width: 100%;
+    padding: 14px 20px;
+    background: var(--primary);
+    color: #fff;
+    border: none;
+    border-radius: 12px;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s;
+    text-decoration: none;
+    margin-bottom: 10px;
+  }
+
+  .btn:hover {
+    background: var(--primary-hover);
+  }
+
+  .btn-accent {
+    background: var(--accent);
+  }
+  .btn-accent:hover {
+    background: var(--accent-hover);
+  }
+
+  .btn-outline {
+    background: transparent;
+    border: 1px solid var(--card-border);
+    color: var(--text-main);
+  }
+  .btn-outline:hover {
+    background: var(--card-border);
+  }
+
+  .episode-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .episode-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px;
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: 12px;
+    cursor: pointer;
+  }
+
+  .episode-item:hover {
+    border-color: var(--primary);
+  }
+
+  .episode-info h4 {
+    font-size: 1rem;
+    margin-bottom: 4px;
+  }
+
+  .episode-info p {
+    font-size: 0.85rem;
+    margin: 0;
+  }
+
+  .affiliate-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+
+  .affiliate-card {
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: 12px;
+    padding: 16px;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .affiliate-card .emoji-icon {
+    font-size: 2.5rem;
+    margin-bottom: 8px;
+  }
+
+  .affiliate-card h3 {
+    font-size: 1rem;
+    margin-bottom: 4px;
+  }
+
+  .affiliate-card p {
+    font-size: 0.8rem;
+    margin-bottom: 12px;
+  }
+
+  /* Fixed Bottom Navigation */
+  nav.bottom-nav {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    background: var(--nav-bg);
+    backdrop-filter: blur(10px);
+    border-top: 1px solid var(--card-border);
+    display: flex;
+    justify-content: space-around;
+    padding: 10px 0 calc(10px + var(--safe-bottom)) 0;
+    z-index: 1000;
+  }
+
+  .nav-item {
+    background: none;
+    border: none;
+    color: var(--text-muted);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    font-size: 0.75rem;
+    gap: 4px;
+    cursor: pointer;
+    flex: 1;
+  }
+
+  .nav-item.active {
+    color: var(--primary);
+    font-weight: 600;
+  }
+
+  .nav-item span.icon {
+    font-size: 1.4rem;
+  }
+
+  /* Toast Notification */
+  #toast {
+    position: fixed;
+    bottom: calc(90px + var(--safe-bottom));
+    left: 50%;
+    transform: translateX(-50%) translateY(100px);
+    background: var(--card-bg);
+    border: 1px solid var(--primary);
+    color: var(--text-main);
+    padding: 12px 20px;
+    border-radius: 30px;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+    font-size: 0.9rem;
+    font-weight: 500;
+    z-index: 2000;
+    transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    white-space: nowrap;
+  }
+
+  #toast.show {
+    transform: translateX(-50%) translateY(0);
+  }
+
+  /* Modal */
+  .modal-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0,0,0,0.6);
+    backdrop-filter: blur(4px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 3000;
+    padding: 20px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease;
+  }
+
+  .modal-overlay.active {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .modal-card {
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: 20px;
+    padding: 24px;
+    width: 100%;
+    max-width: 400px;
+    transform: scale(0.95);
+    transition: transform 0.2s ease;
+  }
+
+  .modal-overlay.active .modal-card {
+    transform: scale(1);
+  }
+
+  .modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 16px;
+  }
+
+  .modal-close {
+    background: none;
+    border: none;
+    color: var(--text-muted);
+    font-size: 1.5rem;
+    cursor: pointer;
+  }
+</style>
+</head>
+<body>
+
+  <header>
+    <div class="brand">
+      <span>🇳🇬</span> SideHustle Hub
+    </div>
+    <div class="header-actions">
+      <button class="icon-btn" id="themeToggleBtn" aria-label="Toggle Theme">🌓</button>
+    </div>
+  </header>
+
+  <main>
+    <!-- VIEW 1: HOME / CURRENT EPISODE -->
+    <section id="view-home" class="view active">
+      <div class="card">
+        <span class="badge" id="currentEpBadge">EPISODE 1 • LIVE</span>
+        <h1 id="currentEpTitle">Campus Laundry Delivery & Hostel Errands</h1>
+        <p id="currentEpDesc">Learn how Nigerian university students are making ₦50,000+ weekly running organized laundry pickup and hostel grocery delivery services.</p>
+        
+        <div class="video-container" id="videoContainerBox">
+          <div class="video-placeholder" id="videoPlaceholderBtn">
+            <div class="play-circle">▶</div>
+            <span style="font-weight: 600; font-size: 0.95rem;">Watch Blueprint Masterclass</span>
+          </div>
+        </div>
+
+        <button class="btn" id="downloadTemplateBtn">
+          📥 Download Free One-Page Business Template
+        </button>
+        <button class="btn btn-outline" id="shareEpBtn">
+          🔗 Share Episode via WhatsApp
+        </button>
+      </div>
+
+      <div class="card" style="background: linear-gradient(135deg, rgba(16,185,129,0.1), rgba(245,158,11,0.1)); border-color: var(--primary);">
+        <h2>🚀 Supercharge Your Hustle</h2>
+        <p>Ready to scale? Get the Pro Toolkit bundle with ready-made invoice templates, financial calculators, and verified client scripts.</p>
+        <button class="btn btn-accent" id="buyProBtn">
+          Unlock Pro Toolkit Bundle (₦3,500)
+        </button>
+      </div>
+    </section>
+
+    <!-- VIEW 2: EPISODES ARCHIVE -->
+    <section id="view-episodes" class="view">
+      <div class="card">
+        <h2>📚 All Episodes</h2>
+        <p>Catch up on previous weekly blueprints and master new income streams.</p>
+        <div class="episode-list" id="episodeListContainer">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 3: TOOLS & PARTNERS (AFFILIATES) -->
+    <section id="view-tools" class="view">
+      <div class="card">
+        <h2>🛠️ Recommended Tools</h2>
+        <p>The exact software, payment gateways, and platforms we recommend for building your Nigerian side hustle.</p>
+        
+        <div class="affiliate-grid">
+          <div class="affiliate-card">
+            <div class="emoji-icon">💳</div>
+            <h3>Paystack</h3>
+            <p>Accept instant card and bank transfers from customers easily.</p>
+            <a href="https://paystack.com" target="_blank" rel="noopener" class="btn" style="padding:8px 12px; font-size:0.85rem;">Get Started</a>
+          </div>
+          <div class="affiliate-card">
+            <div class="emoji-icon">👕</div>
+            <h3>Printful</h3>
+            <p>Start a print-on-demand custom merch brand with zero upfront inventory.</p>
+            <a href="https://www.printful.com" target="_blank" rel="noopener" class="btn" style="padding:8px 12px; font-size:0.85rem;">Try Printful</a>
+          </div>
+          <div class="affiliate-card">
+            <div class="emoji-icon">🌐</div>
+            <h3>Namecheap</h3>
+            <p>Secure your custom .com.ng or .ng domain name for cheap.</p>
+            <a href="https://www.namecheap.com" target="_blank" rel="noopener" class="btn" style="padding:8px 12px; font-size:0.85rem;">Buy Domain</a>
+          </div>
+          <div class="affiliate-card">
+            <div class="emoji-icon">📢</div>
+            <h3>Meta Ads</h3>
+            <p>Run targeted Instagram & WhatsApp ads to attract local buyers.</p>
+            <a href="https://business.facebook.com" target="_blank" rel="noopener" class="btn" style="padding:8px 12px; font-size:0.85rem;">Launch Ads</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 4: PRO TOOLKIT -->
+    <section id="view-pro" class="view">
+      <div class="card">
+        <h2>💎 Pro Toolkit Bundle</h2>
+        <p>Everything you need to look professional from day one. Instant download straight to your phone.</p>
+        
+        <ul style="margin: 0 0 20px 20px; color: var(--text-muted); font-size: 0.95rem; line-height: 1.8;">
+          <li>Automated Excel/Google Sheets P&L Ledger</li>
+          <li>Ready-to-use WhatsApp Sales Copy Templates</li>
+          <li>Professional Client Invoice & Receipt Generator</li>
+          <li>List of 50+ Verified Nigerian Wholesale Suppliers</li>
+        </ul>
+
+        <div style="text-align: center; margin-bottom: 20px;">
+          <span style="font-size: 2rem; font-weight: 700; color: var(--primary);">₦3,500</span>
+          <span style="text-decoration: line-through; color: var(--text-muted); margin-left: 8px;">₦15,000</span>
+        </div>
+
+        <button class="btn btn-accent" id="checkoutProBtn">
+          Securely Buy Now via Paystack
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <!-- FIXED BOTTOM NAVIGATION -->
+  <nav class="bottom-nav">
+    <button class="nav-item active" data-target="view-home">
+      <span class="icon">🏠</span>
+      <span>Home</span>
+    </button>
+    <button class="nav-item" data-target="view-episodes">
+      <span class="icon">📺</span>
+      <span>Episodes</span>
+    </button>
+    <button class="nav-item" data-target="view-tools">
+      <span class="icon">🧰</span>
+      <span>Tools</span>
+    </button>
+    <button class="nav-item" data-target="view-pro">
+      <span class="icon">⭐</span>
+      <span>Pro Kit</span>
+    </button>
+  </nav>
+
+  <!-- TOAST NOTIFICATION -->
+  <div id="toast">Notification message</div>
+
+  <!-- TEMPLATE DOWNLOAD MODAL -->
+  <div class="modal-overlay" id="templateModal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>📥 Download Template</h3>
+        <button class="modal-close" id="closeModalBtn">&times;</button>
+      </div>
+      <p id="modalTemplateTitle">Campus Laundry Business Model Canvas</p>
+      <p style="font-size: 0.85rem;">Enter your email to receive this instantly and get future templates right in your inbox.</p>
+      
+      <div style="margin-bottom: 16px;">
+        <input type="email" id="subscriberEmail" placeholder="yourname@gmail.com" style="width: 100%; padding: 12px; border-radius: 8px; border: 1px solid var(--card-border); background: var(--bg-color); color: var(--text-main); font-size: 1rem;">
+      </div>
+      
+      <button class="btn" id="confirmDownloadBtn">Download PDF Now</button>
+    </div>
+  </div>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const episodes = [
+    {
+      id: 1,
+      title: "Campus Laundry Delivery & Hostel Errands",
+      desc: "Learn how Nigerian university students are making ₦50,000+ weekly running organized laundry pickup and hostel grocery delivery services.",
+      status: "EPISODE 1 • LIVE",
+      templateName: "Campus_Laundry_Business_Canvas.pdf"
+    },
+    {
+      id: 2,
+      title: "WhatsApp Mini-Importation from China & Turkey",
+      desc: "Step-by-step blueprint on sourcing trending fashion items and gadgets, shipping via logistics partners, and selling out via WhatsApp status updates.",
+      status: "EPISODE 2",
+      templateName: "WhatsApp_Mini_Importation_Checklist.pdf"
+    },
+    {
+      id: 3,
+      title: "Freelance Smartphone Video Editing for Creators",
+      desc: "Turn your CapCut and InShot skills into a high-paying retainer service for Nigerian skit makers, coaches, and corporate brands.",
+      status: "EPISODE 3",
+      templateName: "Video_Editor_Client_Pitch_Script.pdf"
+    }
+  ];
+
+  let currentActiveEp = episodes[0];
+
+  const themeToggleBtn = document.getElementById('themeToggleBtn');
+  const navItems = document.querySelectorAll('.nav-item');
+  const views = document.querySelectorAll('.view');
+  const toast = document.getElementById('toast');
+  const currentEpBadge = document.getElementById('currentEpBadge');
+  const currentEpTitle = document.getElementById('currentEpTitle');
+  const currentEpDesc = document.getElementById('currentEpDesc');
+  const videoPlaceholderBtn = document.getElementById('videoPlaceholderBtn');
+  const downloadTemplateBtn = document.getElementById('downloadTemplateBtn');
+  const shareEpBtn = document.getElementById('shareEpBtn');
+  const buyProBtn = document.getElementById('buyProBtn');
+  const checkoutProBtn = document.getElementById('checkoutProBtn');
+  const episodeListContainer = document.getElementById('episodeListContainer');
+  const templateModal = document.getElementById('templateModal');
+  const closeModalBtn = document.getElementById('closeModalBtn');
+  const confirmDownloadBtn = document.getElementById('confirmDownloadBtn');
+  const modalTemplateTitle = document.getElementById('modalTemplateTitle');
+  const subscriberEmail = document.getElementById('subscriberEmail');
+
+  const savedTheme = localStorage.getItem('sh_theme') || 'dark';
+  document.documentElement.setAttribute('data-theme', savedTheme);
+
+  if (themeToggleBtn) {
+    themeToggleBtn.addEventListener('click', () => {
+      const current = document.documentElement.getAttribute('data-theme');
+      const next = current === 'dark' ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', next);
+      localStorage.setItem('sh_theme', next);
+      showToast(`Switched to ${next} mode`);
+    });
+  }
+
+  navItems.forEach(item => {
+    item.addEventListener('click', () => {
+      const targetId = item.getAttribute('data-target');
+      
+      navItems.forEach(nav => nav.classList.remove('active'));
+      item.classList.add('active');
+
+      views.forEach(v => v.classList.remove('active'));
+      const targetView = document.getElementById(targetId);
+      if (targetView) {
+        targetView.classList.add('active');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    });
+  });
+
+  function renderEpisodes() {
+    if (!episodeListContainer) return;
+    episodeListContainer.innerHTML = '';
+    episodes.forEach(ep => {
+      const div = document.createElement('div');
+      div.className = 'episode-item';
+      div.innerHTML = `
+        <div class="episode-info">
+          <h4>Ep ${ep.id}: ${ep.title}</h4>
+          <p>${ep.desc.substring(0, 60)}...</p>
+        </div>
+        <span style="font-size: 1.2rem;">▶️</span>
+      `;
+      div.addEventListener('click', () => {
+        currentActiveEp = ep;
+        if (currentEpBadge) currentEpBadge.textContent = `EPISODE ${ep.id} • SELECTED`;
+        if (currentEpTitle) currentEpTitle.textContent = ep.title;
+        if (currentEpDesc) currentEpDesc.textContent = ep.desc;
+        
+        document.querySelector('[data-target="view-home"]').click();
+        showToast(`Loaded Episode ${ep.id}`);
+      });
+      episodeListContainer.appendChild(div);
+    });
+  }
+  renderEpisodes();
+
+  function showToast(msg) {
+    if (!toast) return;
+    toast.textContent = msg;
+    toast.classList.add('show');
+    setTimeout(() => {
+      toast.classList.remove('show');
+    }, 3000);
+  }
+
+  if (videoPlaceholderBtn) {
+    videoPlaceholderBtn.addEventListener('click', () => {
+      showToast(`Playing Masterclass: ${currentActiveEp.title}`);
+    });
+  }
+
+  if (downloadTemplateBtn) {
+    downloadTemplateBtn.addEventListener('click', () => {
+      if (modalTemplateTitle) modalTemplateTitle.textContent = `${currentActiveEp.title} - Business Template`;
+      if (templateModal) templateModal.classList.add('active');
+    });
+  }
+
+  if (closeModalBtn) {
+    closeModalBtn.addEventListener('click', () => {
+      if (templateModal) templateModal.classList.remove('active');
+    });
+  }
+
+  if (templateModal) {
+    templateModal.addEventListener('click', (e) => {
+      if (e.target === templateModal) templateModal.classList.remove('active');
+    });
+  }
+
+  if (confirmDownloadBtn) {
+    confirmDownloadBtn.addEventListener('click', () => {
+      const emailVal = subscriberEmail ? subscriberEmail.value.trim() : '';
+      if (!emailVal || !emailVal.includes('@')) {
+        showToast('Please enter a valid email address');
+        return;
+      }
+      
+      try {
+        const subs = JSON.parse(localStorage.getItem('sh_subs') || '[]');
+        subs.push({ email: emailVal, date: new Date().toISOString() });
+        localStorage.setItem('sh_subs', JSON.stringify(subs));
+      } catch (e) {}
+
+      templateModal.classList.remove('active');
+      showToast('Template downloaded successfully! 🎉');
+      
+      const blob = new Blob([`SideHustle Blueprint Hub\nTemplate for: ${currentActiveEp.title}\nDownloaded on: ${new Date().toLocaleDateString()}`], { type: 'text/plain' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = currentActiveEp.templateName || 'Business_Template.txt';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    });
+  }
+
+  if (shareEpBtn) {
+    shareEpBtn.addEventListener('click', () => {
+      const text = encodeURIComponent(`Check out this Nigerian Side-Hustle Blueprint: "${currentActiveEp.title}". Watch and get free templates here: ${window.location.href}`);
+      window.open(`https://wa.me/?text=${text}`, '_blank');
+    });
+  }
+
+  const handleProCheckout = () => {
+    showToast('Redirecting to Paystack secure checkout...');
+    setTimeout(() => {
+      window.open('https://paystack.com', '_blank');
+    }, 1000);
+  };
+
+  if (buyProBtn) buyProBtn.addEventListener('click', handleProCheckout);
+  if (checkoutProBtn) checkoutProBtn.addEventListener('click', handleProCheckout);
+});
+</script>
+</body>
+</html>
