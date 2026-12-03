@@ -1,0 +1,638 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>SigmaShorts Script Engine & Reel Builder</title>
+<meta name="description" content="">
+<link rel="icon" href="🎬">
+<style>
+:root {
+  --bg-color: #0b0f19;
+  --surface-color: #161e2e;
+  --surface-hover: #1f293d;
+  --primary: #f59e0b;
+  --primary-hover: #d97706;
+  --accent: #3b82f6;
+  --text-main: #f3f4f6;
+  --text-muted: #9ca3af;
+  --border: #374151;
+  --danger: #ef4444;
+  --success: #10b981;
+  --safe-bottom: env(safe-area-inset-bottom, 20px);
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  background-color: var(--bg-color);
+  color: var(--text-main);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  padding-bottom: calc(80px + var(--safe-bottom));
+}
+
+header {
+  background-color: var(--surface-color);
+  border-bottom: 1px solid var(--border);
+  padding: 16px;
+  text-align: center;
+  position: sticky;
+  top: 0;
+  z-index: 50;
+}
+
+header h1 {
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+header p {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  margin-top: 2px;
+}
+
+main {
+  flex: 1;
+  padding: 16px;
+  max-width: 600px;
+  width: 100%;
+  margin: 0 auto;
+}
+
+.view-section {
+  display: none;
+}
+
+.view-section.active {
+  display: block;
+}
+
+.card {
+  background-color: var(--surface-color);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 16px;
+  margin-bottom: 16px;
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+}
+
+.card h2 {
+  font-size: 1.1rem;
+  margin-bottom: 12px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+label {
+  display: block;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  margin-bottom: 6px;
+}
+
+input, textarea, select {
+  width: 100%;
+  background-color: var(--bg-color);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 12px;
+  color: var(--text-main);
+  font-size: 0.95rem;
+  margin-bottom: 14px;
+  outline: none;
+  transition: border-color 0.2s;
+}
+
+input:focus, textarea:focus, select:focus {
+  border-color: var(--primary);
+}
+
+textarea {
+  resize: vertical;
+  min-height: 90px;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  background-color: var(--primary);
+  color: #000;
+  font-weight: 700;
+  font-size: 0.95rem;
+  padding: 14px;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background-color 0.2s, transform 0.1s;
+  box-shadow: 0 4px 12px rgba(245, 158, 11, 0.2);
+}
+
+.btn:active {
+  transform: scale(0.98);
+}
+
+.btn:hover {
+  background-color: var(--primary-hover);
+}
+
+.btn-secondary {
+  background-color: var(--surface-hover);
+  color: var(--text-main);
+  border: 1px solid var(--border);
+  box-shadow: none;
+}
+
+.btn-secondary:hover {
+  background-color: var(--border);
+}
+
+.btn-danger {
+  background-color: rgba(239, 68, 68, 0.15);
+  color: var(--danger);
+  border: 1px solid rgba(239, 68, 68, 0.3);
+  box-shadow: none;
+}
+
+.btn-danger:hover {
+  background-color: rgba(239, 68, 68, 0.25);
+}
+
+.script-output {
+  background-color: var(--bg-color);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 14px;
+  margin-top: 14px;
+  white-space: pre-wrap;
+  font-family: monospace;
+  font-size: 0.85rem;
+  line-height: 1.5;
+  max-height: 300px;
+  overflow-y: auto;
+}
+
+.saved-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.saved-item {
+  background-color: var(--surface-hover);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.saved-item-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.saved-item-title {
+  font-weight: 600;
+  font-size: 0.95rem;
+}
+
+.saved-item-date {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+.saved-item-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 6px;
+}
+
+.saved-item-actions button {
+  padding: 6px 12px;
+  font-size: 0.8rem;
+  width: auto;
+}
+
+.bottom-nav {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background-color: var(--surface-color);
+  border-top: 1px solid var(--border);
+  display: flex;
+  justify-content: space-around;
+  padding: 8px 8px calc(8px + var(--safe-bottom)) 8px;
+  z-index: 100;
+}
+
+.nav-item {
+  background: none;
+  border: none;
+  color: var(--text-muted);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.75rem;
+  font-weight: 500;
+  cursor: pointer;
+  flex: 1;
+  padding: 6px 0;
+  border-radius: 6px;
+  transition: color 0.2s, background-color 0.2s;
+}
+
+.nav-item.active {
+  color: var(--primary);
+  background-color: var(--surface-hover);
+}
+
+.nav-item span.icon {
+  font-size: 1.25rem;
+}
+
+.flex-row {
+  display: flex;
+  gap: 10px;
+}
+
+.flex-row > * {
+  flex: 1;
+}
+
+.empty-state {
+  text-align: center;
+  padding: 30px 16px;
+  color: var(--text-muted);
+  font-size: 0.9rem;
+}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>🎬 SigmaShorts Engine</h1>
+  <p id="live-clock">Loading live clock...</p>
+</header>
+
+<main>
+  <!-- VIEW 1: SCRIPT GENERATOR -->
+  <section id="view-generator" class="view-section active">
+    <div class="card">
+      <h2>⚡ Sigma Reel Script Generator</h2>
+      <p style="font-size: 0.850rem; color: var(--text-muted); margin-bottom: 14px;">
+        Generate viral sigma/stoic short-form video frameworks with hooks, visual cues, and audio cues instantly.
+      </p>
+
+      <label for="topic-input">Core Theme / Subject</label>
+      <input type="text" id="topic-input" placeholder="e.g., Silent focus, Michael Olise, Patrick Bateman, Unbothered hustle">
+
+      <label for="aesthetic-select">Aesthetic Style</label>
+      <select id="aesthetic-select">
+        <option value="sigma">Sigma Male / Stoic Calm</option>
+        <option value="football">Elite Footballer / Gritty Grind</option>
+        <option value="business">Silent Execution / Boss Mindset</option>
+        <option value="mystery">Unbothered / Dark Cinematic</option>
+      </select>
+
+      <label for="duration-select">Target Duration</label>
+      <select id="duration-select">
+        <option value="15s">15 Seconds (Rapid Loop)</option>
+        <option value="30s">30 Seconds (Standard Narrative)</option>
+        <option value="45s">45 Seconds (Deep Impact)</option>
+      </select>
+
+      <button type="button" id="generate-btn" class="btn">🚀 Generate Script</button>
+
+      <div id="script-result-container" style="display: none;">
+        <div class="script-output" id="script-output-text"></div>
+        <div class="flex-row" style="margin-top: 14px;">
+          <button type="button" id="copy-script-btn" class="btn btn-secondary">📋 Copy</button>
+          <button type="button" id="save-script-btn" class="btn">💾 Save Script</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- VIEW 2: SAVED SCRIPTS -->
+  <section id="view-saved" class="view-section">
+    <div class="card">
+      <h2>📚 Saved Reel Scripts</h2>
+      <div id="saved-scripts-list" class="saved-list">
+        <!-- Rendered via JS -->
+      </div>
+    </div>
+  </section>
+
+  <!-- VIEW 3: HOOK & IDEA VAULT -->
+  <section id="view-vault" class="view-section">
+    <div class="card">
+      <h2>🧠 Viral Hook Vault</h2>
+      <p style="font-size: 0.850rem; color: var(--text-muted); margin-bottom: 14px;">
+        Tap any hook to copy it instantly and feed your next short-form masterpiece.
+      </p>
+      <div id="hook-vault-list" class="saved-list">
+        <!-- Rendered via JS -->
+      </div>
+    </div>
+  </section>
+</main>
+
+<nav class="bottom-nav">
+  <button type="button" class="nav-item active" data-target="view-generator">
+    <span class="icon">⚡</span>
+    <span>Generator</span>
+  </button>
+  <button type="button" class="nav-item" data-target="view-saved">
+    <span class="icon">📚</span>
+    <span>Saved</span>
+  </button>
+  <button type="button" class="nav-item" data-target="view-vault">
+    <span class="icon">🧠</span>
+    <span>Vault</span>
+  </button>
+</nav>
+
+<script>
+(function() {
+  // Navigation Handler
+  const navItems = document.querySelectorAll('.nav-item');
+  const viewSections = document.querySelectorAll('.view-section');
+
+  navItems.forEach(item => {
+    item.addEventListener('click', () => {
+      const targetId = item.getAttribute('data-target');
+      
+      navItems.forEach(nav => nav.classList.remove('active'));
+      item.classList.add('active');
+
+      viewSections.forEach(section => {
+        if (section.id === targetId) {
+          section.classList.add('active');
+        } else {
+          section.classList.remove('active');
+        }
+      });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+  });
+
+  // Live Clock Updater
+  const clockEl = document.getElementById('live-clock');
+  function updateClock() {
+    if (!clockEl) return;
+    const now = new Date();
+    const options = { 
+      weekday: 'short', 
+      year: 'numeric', 
+      month: 'short', 
+      day: 'numeric', 
+      hour: '2-digit', 
+      minute: '2-digit', 
+      second: '2-digit',
+      hour12: true 
+    };
+    clockEl.textContent = now.toLocaleString('en-US', options);
+  }
+  updateClock();
+  setInterval(updateClock, 1000);
+
+  // Script Generator Logic
+  const generateBtn = document.getElementById('generate-btn');
+  const topicInput = document.getElementById('topic-input');
+  const aestheticSelect = document.getElementById('aesthetic-select');
+  const durationSelect = document.getElementById('duration-select');
+  const scriptResultContainer = document.getElementById('script-result-container');
+  const scriptOutputText = document.getElementById('script-output-text');
+  const copyScriptBtn = document.getElementById('copy-script-btn');
+  const saveScriptBtn = document.getElementById('save-script-btn');
+
+  let currentGeneratedScript = null;
+
+  const hookTemplates = [
+    "Rule #5: Learn to leave without saying a word...",
+    "Most men will never understand this level of silence.",
+    "Watch how they change when you stop explaining yourself.",
+    "They waited for him to react. He just smiled.",
+    "Discipline isn't doing what you feel like. It's executing in silence."
+  ];
+
+  function generateScriptContent(topic, aesthetic, duration) {
+    const cleanTopic = topic.trim() || "Silent Focus & Execution";
+    const selectedHook = hookTemplates[Math.floor(Math.random() * hookTemplates.length)];
+
+    return `🎬 SIGMA REEL SCRIPT (${duration.toUpperCase()})
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+THEME: ${cleanTopic.toUpperCase()}
+ESTHETIC: ${aesthetic.toUpperCase()}
+
+1) HOOK (0s - 3s):
+• Visual: Close-up intense gaze or iconic slow-motion cinematic cut. Text overlay: "${selectedHook}"
+• Audio: Gritty, heavy bass rap drop or low-fi atmospheric drone.
+
+2) BODY / ESCALATION (3s - ${parseInt(duration)-3}s):
+• Visual: Rapid cuts showing discipline, background work, unbothered posture, ignoring outside noise.
+• Key Action: Focus entirely on the mission. Let results speak louder than unneeded chatter.
+
+3) LOOP / OUTRO (Last 3s):
+• Visual: Final subtle smirk or unbreakable eye contact looping seamlessly back into the hook.
+• Audio: Fade out instantly on the beat drop.`;
+  }
+
+  if (generateBtn) {
+    generateBtn.addEventListener('click', () => {
+      const topic = topicInput ? topicInput.value : '';
+      const aesthetic = aestheticSelect ? aestheticSelect.value : 'sigma';
+      const duration = durationSelect ? durationSelect.value : '15s';
+
+      const scriptText = generateScriptContent(topic, aesthetic, duration);
+      currentGeneratedScript = {
+        title: topic.trim() || 'Untitled Sigma Script',
+        aesthetic,
+        duration,
+        content: scriptText,
+        date: new Date().toISOString()
+      };
+
+      if (scriptOutputText) scriptOutputText.textContent = scriptText;
+      if (scriptResultContainer) scriptResultContainer.style.display = 'block';
+    });
+  }
+
+  if (copyScriptBtn) {
+    copyScriptBtn.addEventListener('click', () => {
+      if (!currentGeneratedScript) return;
+      navigator.clipboard.writeText(currentGeneratedScript.content).then(() => {
+        const originalText = copyScriptBtn.textContent;
+        copyScriptBtn.textContent = '✅ Copied!';
+        setTimeout(() => { copyScriptBtn.textContent = originalText; }, 2000);
+      }).catch(err => {
+        alert('Failed to copy text.');
+      });
+    });
+  }
+
+  // LocalStorage Persistence for Saved Scripts
+  const SAVED_SCRIPTS_KEY = 'sigma_shorts_saved_scripts_v1';
+  
+  function getSavedScripts() {
+    try {
+      const data = localStorage.getItem(SAVED_SCRIPTS_KEY);
+      return data ? JSON.parse(data) : [];
+    } catch(e) {
+      return [];
+    }
+  }
+
+  function saveScriptsToStorage(scripts) {
+    try {
+      localStorage.setItem(SAVED_SCRIPTS_KEY, JSON.stringify(scripts));
+    } catch(e) {}
+  }
+
+  const savedScriptsListEl = document.getElementById('saved-scripts-list');
+
+  function renderSavedScripts() {
+    if (!savedScriptsListEl) return;
+    const scripts = getSavedScripts();
+
+    if (scripts.length === 0) {
+      savedScriptsListEl.innerHTML = '<div class="empty-state">No saved scripts yet. Generate and save one!</div>';
+      return;
+    }
+
+    savedScriptsListEl.innerHTML = '';
+    scripts.forEach((item, index) => {
+      const itemEl = document.createElement('div');
+      itemEl.className = 'saved-item';
+
+      const dateStr = new Date(item.date).toLocaleDateString('en-US', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+
+      itemEl.innerHTML = `
+        <div class="saved-item-header">
+          <span class="saved-item-title">${escapeHtml(item.title)}</span>
+          <span class="saved-item-date">${dateStr}</span>
+        </div>
+        <div style="font-size: 0.8rem; color: var(--text-muted);">Style: ${item.aesthetic} | Duration: ${item.duration}</div>
+        <div class="script-output" style="margin-top:6px; max-height:120px; font-size:0.75rem;">${escapeHtml(item.content)}</div>
+        <div class="saved-item-actions">
+          <button type="button" class="btn btn-secondary copy-saved-btn" data-index="${index}">📋 Copy</button>
+          <button type="button" class="btn btn-danger delete-saved-btn" data-index="${index}">🗑 Delete</button>
+        </div>
+      `;
+      savedScriptsListEl.appendChild(itemEl);
+    });
+
+    // Wire up dynamic buttons
+    document.querySelectorAll('.copy-saved-btn').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        const idx = e.currentTarget.getAttribute('data-index');
+        const scripts = getSavedScripts();
+        if (scripts[idx]) {
+          navigator.clipboard.writeText(scripts[idx].content).then(() => {
+            const orig = e.currentTarget.textContent;
+            e.currentTarget.textContent = '✅ Copied';
+            setTimeout(() => { e.currentTarget.textContent = orig; }, 1500);
+          });
+        }
+      });
+    });
+
+    document.querySelectorAll('.delete-saved-btn').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        const idx = e.currentTarget.getAttribute('data-index');
+        let scripts = getSavedScripts();
+        scripts.splice(idx, 1);
+        saveScriptsToStorage(scripts);
+        renderSavedScripts();
+      });
+    });
+  }
+
+  if (saveScriptBtn) {
+    saveScriptBtn.addEventListener('click', () => {
+      if (!currentGeneratedScript) return;
+      let scripts = getSavedScripts();
+      scripts.unshift(currentGeneratedScript);
+      saveScriptsToStorage(scripts);
+      renderSavedScripts();
+      const orig = saveScriptBtn.textContent;
+      saveScriptBtn.textContent = '✅ Saved!';
+      setTimeout(() => { saveScriptBtn.textContent = orig; }, 2000);
+    });
+  }
+
+  // Viral Hook Vault
+  const hookVaultListEl = document.getElementById('hook-vault-list');
+  const vaultHooks = [
+    { title: "Rule #5: Learn to leave without saying a word...", category: "Stoic / Silent" },
+    { title: "Most men will never understand this level of silence.", category: "Ego / Sigma" },
+    { title: "Watch how they change when you stop explaining yourself.", category: "Mindset" },
+    { title: "They waited for him to react. He just smiled.", category: "Composure" },
+    { title: "Discipline isn't doing what you feel like. It's executing in silence.", category: "Grind" },
+    { title: "Never announce your next move. Let the results scream.", category: "Strategy" }
+  ];
+
+  function renderHookVault() {
+    if (!hookVaultListEl) return;
+    hookVaultListEl.innerHTML = '';
+    vaultHooks.forEach((hook, i) => {
+      const el = document.createElement('div');
+      el.className = 'saved-item';
+      el.innerHTML = `
+        <div class="saved-item-header">
+          <span class="saved-item-title">"${escapeHtml(hook.title)}"</span>
+        </div>
+        <div style="font-size: 0.75rem; color: var(--primary);">Category: ${escapeHtml(hook.category)}</div>
+        <div class="saved-item-actions" style="margin-top: 4px;">
+          <button type="button" class="btn btn-secondary copy-hook-btn" data-hook="${escapeHtml(hook.title)}">📋 Copy Hook</button>
+        </div>
+      `;
+      hookVaultListEl.appendChild(el);
+    });
+
+    document.querySelectorAll('.copy-hook-btn').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        const text = e.currentTarget.getAttribute('data-hook');
+        navigator.clipboard.writeText(text).then(() => {
+          const orig = e.currentTarget.textContent;
+          e.currentTarget.textContent = '✅ Hook Copied!';
+          setTimeout(() => { e.currentTarget.textContent = orig; }, 1500);
+        });
+      });
+    });
+  }
+
+  function escapeHtml(str) {
+    return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#039;');
+  }
+
+  // Initial render
+  renderSavedScripts();
+  renderHookVault();
+})();
+</script>
+</body>
+</html>
