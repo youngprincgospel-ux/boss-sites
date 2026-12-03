@@ -1,0 +1,925 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>NaijaGigMatch — Freelance Gig Matcher for Nigerian Talent</title>
+<meta name="description" content="Freelance Gig Matcher for Nigerian Talent. This should help: Aggregates micro‑task listings from global freelance platforms, filters them by skills prevale">
+    <link rel="icon" href="🇳🇬">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/js/all.min.js" integrity="sha512-fD9DI5bZwQxOi7M50nnN0h1DP9kOrqTj/jWbV3a28hE1fH0aC5P6H3O0YxZg6Zg7Jz8K7s1f7Z1Z1Z1Z1Zg==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+    <style>
+        :root {
+            --primary: #008751;
+            --primary-dark: #006b40;
+            --primary-light: #e6f4ed;
+            --accent: #f4b400;
+            --dark: #1f2937;
+            --light: #f9fafb;
+            --gray: #9ca3af;
+            --gray-light: #f3f4f6;
+            --border: #e5e7eb;
+            --danger: #dc2626;
+            --success: #16a34a;
+            --safe-bottom: env(safe-area-inset-bottom, 20px);
+            --font-stack: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: var(--font-stack);
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: var(--light);
+            color: var(--dark);
+            line-height: 1.5;
+            padding-bottom: calc(80px + var(--safe-bottom));
+        }
+
+        header {
+            background: #ffffff;
+            border-bottom: 1px solid var(--border);
+            padding: 16px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 1.15rem;
+            font-weight: 700;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .currency-toggle {
+            background: var(--gray-light);
+            border: 1px solid var(--border);
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+            color: var(--dark);
+        }
+
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 16px;
+        }
+
+        .card {
+            background: #ffffff;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 16px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.02);
+        }
+
+        h2 {
+            font-size: 1.1rem;
+            margin-bottom: 12px;
+            color: var(--dark);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .form-group {
+            margin-bottom: 12px;
+        }
+
+        label {
+            display: block;
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-bottom: 6px;
+            color: #4b5563;
+        }
+
+        select, input, textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-size: 0.95rem;
+            background: #fff;
+            color: var(--dark);
+        }
+
+        select:focus, input:focus, textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px var(--primary-light);
+        }
+
+        .btn {
+            background: var(--primary);
+            color: #fff;
+            border: none;
+            width: 100%;
+            padding: 12px;
+            border-radius: 8px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: background 0.2s;
+        }
+
+        .btn:active {
+            transform: scale(0.98);
+        }
+
+        .btn-outline {
+            background: transparent;
+            border: 1px solid var(--primary);
+            color: var(--primary);
+        }
+
+        .btn-accent {
+            background: var(--accent);
+            color: #1f2937;
+        }
+
+        .skills-chips {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-top: 8px;
+        }
+
+        .chip {
+            background: var(--gray-light);
+            border: 1px solid var(--border);
+            padding: 6px 10px;
+            border-radius: 16px;
+            font-size: 0.8rem;
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .chip.active {
+            background: var(--primary-light);
+            border-color: var(--primary);
+            color: var(--primary-dark);
+            font-weight: 600;
+        }
+
+        .gig-item {
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 14px;
+            margin-bottom: 12px;
+            background: #fff;
+            position: relative;
+        }
+
+        .gig-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 8px;
+        }
+
+        .gig-title {
+            font-size: 1rem;
+            font-weight: 700;
+            color: var(--dark);
+        }
+
+        .gig-pay {
+            font-weight: 700;
+            color: var(--success);
+            font-size: 0.95rem;
+            white-space: nowrap;
+        }
+
+        .gig-meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            font-size: 0.8rem;
+            color: var(--gray);
+            margin-bottom: 12px;
+        }
+
+        .gig-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .badge {
+            background: var(--primary-light);
+            color: var(--primary-dark);
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        /* Bottom Nav */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: #ffffff;
+            border-top: 1px solid var(--border);
+            display: flex;
+            justify-content: space-around;
+            padding: 10px 0 calc(10px + var(--safe-bottom)) 0;
+            z-index: 1000;
+        }
+
+        .nav-item {
+            background: none;
+            border: none;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            font-size: 0.75rem;
+            color: var(--gray);
+            cursor: pointer;
+            flex: 1;
+        }
+
+        .nav-item.active {
+            color: var(--primary);
+            font-weight: 600;
+        }
+
+        .nav-item i {
+            font-size: 1.2rem;
+            margin-bottom: 2px;
+        }
+
+        .view-section {
+            display: none;
+        }
+
+        .view-section.active {
+            display: block;
+        }
+
+        /* Toast */
+        #toast {
+            position: fixed;
+            bottom: 80px;
+            left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            background: var(--dark);
+            color: #fff;
+            padding: 10px 20px;
+            border-radius: 25px;
+            font-size: 0.85rem;
+            z-index: 2000;
+            transition: transform 0.3s ease;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            text-align: center;
+            max-width: 90%;
+        }
+
+        #toast.show {
+            transform: translateX(-50%) translateY(0);
+        }
+
+        .modal {
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0,0,0,0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 3000;
+            padding: 16px;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.2s;
+        }
+
+        .modal.show {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .modal-content {
+            background: #fff;
+            width: 100%;
+            max-width: 500px;
+            border-radius: 12px;
+            padding: 20px;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .course-card {
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 14px;
+            margin-bottom: 12px;
+            background: #fff;
+        }
+
+        .char-count {
+            font-size: 0.75rem;
+            color: var(--gray);
+            text-align: right;
+            margin-top: 4px;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="logo">
+            <i class="fa-solid fa-briefcase"></i> NaijaGigMatch
+        </div>
+        <button class="currency-toggle" id="currencyToggleBtn" type="button">₦ NGN / $ USD</button>
+    </header>
+
+    <div class="container">
+        
+        <!-- VIEW 1: GIG FEED -->
+        <section id="view-gigs" class="view-section active">
+            <div class="card">
+                <h2><i class="fa-solid fa-filter"></i> Filter & Match Gigs</h2>
+                <div class="form-group">
+                    <label for="searchInput">Search Gigs / Keywords</label>
+                    <input type="text" id="searchInput" placeholder="e.g. Content writing, Figma, Python">
+                </div>
+                <div class="form-group">
+                    <label>Filter by Skill Set</label>
+                    <div class="skills-chips" id="filterSkillChips">
+                        <span class="chip active" data-skill="all">All Skills</span>
+                        <span class="chip" data-skill="Content Writing">Content Writing</span>
+                        <span class="chip" data-skill="Graphic Design">Graphic Design</span>
+                        <span class="chip" data-skill="Virtual Assistant">Virtual Assistant</span>
+                        <span class="chip" data-skill="Web Development">Web Development</span>
+                        <span class="chip" data-skill="Video Editing">Video Editing</span>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="platformFilter">Platform Source</label>
+                    <select id="platformFilter">
+                        <option value="all">All Platforms (Upwork, Fiverr, Toptal, etc.)</option>
+                        <option value="Upwork">Upwork</option>
+                        <option value="Fiverr">Fiverr</option>
+                        <option value="Remote.co">Remote.co</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="card" style="background: linear-gradient(135deg, #e6f4ed, #f3f4f6); border-color: var(--primary);">
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                    <div>
+                        <h3 style="font-size: 0.95rem; color: var(--primary-dark); margin-bottom: 4px;">🚀 Boost Your Earnings</h3>
+                        <p style="font-size: 0.8rem; color: #4b5563;">Get verified international accounts & claim $30+ setup bonus.</p>
+                    </div>
+                    <button class="btn" style="width: auto; padding: 8px 14px; font-size: 0.8rem;" id="claimBonusBtn" type="button">Claim</button>
+                </div>
+            </div>
+
+            <h2 style="font-size: 1rem; margin: 16px 0 8px 0;">Available Micro-Gigs (<span id="gigCount">0</span>)</h2>
+            <div id="gigListContainer">
+                <!-- Injected via JS -->
+            </div>
+        </section>
+
+        <!-- VIEW 2: AI PROMPT GENERATOR -->
+        <section id="view-ai" class="view-section">
+            <div class="card">
+                <h2><i class="fa-solid fa-wand-magic-sparkles"></i> AI Proposal & Prompt Builder</h2>
+                <p style="font-size: 0.85rem; color: var(--gray); margin-bottom: 12px;">Generate high-converting freelance proposals optimized for Nigerian freelancers winning global remote contracts.</p>
+                
+                <div class="form-group">
+                    <label for="jobTitleInput">Job Title / Role</label>
+                    <input type="text" id="jobTitleInput" placeholder="e.g. Senior React Developer">
+                </div>
+
+                <div class="form-group">
+                    <label for="jobDescInput">Client Job Description / Requirements</label>
+                    <textarea id="jobDescInput" rows="4" placeholder="Paste the client's job description here..."></textarea>
+                    <div class="char-count"><span id="charCount">0</span> characters</div>
+                </div>
+
+                <div class="form-group">
+                    <label for="toneSelect">Proposal Tone</label>
+                    <select id="toneSelect">
+                        <option value="Professional">Professional & Formal</option>
+                        <option value="Confident">Confident & Direct</option>
+                        <option value="Friendly">Friendly & Conversational</option>
+                    </select>
+                </div>
+
+                <button class="btn" id="generateProposalBtn" type="button"><i class="fa-solid fa-bolt"></i> Generate Proposal</button>
+            </div>
+
+            <div class="card" id="proposalResultCard" style="display: none;">
+                <h2><i class="fa-solid fa-file-lines"></i> Generated Proposal</h2>
+                <textarea id="proposalOutput" rows="6" style="margin-bottom: 12px;"></textarea>
+                <button class="btn btn-outline" id="copyProposalBtn" type="button"><i class="fa-solid fa-copy"></i> Copy to Clipboard</button>
+            </div>
+        </section>
+
+        <!-- VIEW 3: SKILLS & COURSES -->
+        <section id="view-courses" class="view-section">
+            <div class="card">
+                <h2><i class="fa-solid fa-graduation-cap"></i> Sponsored Skill Upgrades</h2>
+                <p style="font-size: 0.85rem; color: var(--gray); margin-bottom: 12px;">Upskill with industry-recognized certifications tailored for global remote marketplaces.</p>
+                <div id="courseListContainer">
+                    <!-- Injected via JS -->
+                </div>
+            </div>
+        </section>
+
+        <!-- VIEW 4: PREMIUM ALERTS & PROFILE -->
+        <section id="view-profile" class="view-section">
+            <div class="card">
+                <h2><i class="fa-solid fa-crown"></i> Premium Match Alerts</h2>
+                <p style="font-size: 0.85rem; color: var(--gray); margin-bottom: 12px;">Get instant WhatsApp & Email alerts the moment high-paying international gigs matching your skill drop.</p>
+                
+                <div id="subStatusBox" style="background: var(--gray-light); padding: 12px; border-radius: 8px; margin-bottom: 12px; font-size: 0.85rem;">
+                    Status: <strong id="subStatusText" style="color: var(--danger);">Free Tier</strong>
+                </div>
+
+                <button class="btn btn-accent" id="subscribeBtn" type="button"><i class="fa-solid fa-star"></i> Upgrade to VIP Alerts (₦3,500/mo)</button>
+            </div>
+
+            <div class="card">
+                <h2><i class="fa-solid fa-user-gear"></i> Freelancer Profile</h2>
+                <div class="form-group">
+                    <label for="userNameInput">Your Full Name</label>
+                    <input type="text" id="userNameInput" placeholder="e.g. Chinedu Okafor">
+                </div>
+                <div class="form-group">
+                    <label for="userWhatsAppInput">WhatsApp Phone Number</label>
+                    <input type="tel" id="userWhatsAppInput" placeholder="08012345678">
+                </div>
+                <button class="btn" id="saveProfileBtn" type="button"><i class="fa-solid fa-floppy-disk"></i> Save Profile</button>
+            </div>
+        </section>
+
+    </div>
+
+    <!-- BOTTOM NAVIGATION -->
+    <nav class="bottom-nav">
+        <button class="nav-item active" data-target="view-gigs" type="button">
+            <i class="fa-solid fa-magnifying-glass-dollar"></i>
+            <span>Gigs</span>
+        </button>
+        <button class="nav-item" data-target="view-ai" type="button">
+            <i class="fa-solid fa-wand-magic-sparkles"></i>
+            <span>AI Prompt</span>
+        </button>
+        <button class="nav-item" data-target="view-courses" type="button">
+            <i class="fa-solid fa-graduation-cap"></i>
+            <span>Courses</span>
+        </button>
+        <button class="nav-item" data-target="view-profile" type="button">
+            <i class="fa-solid fa-user"></i>
+            <span>Profile</span>
+        </button>
+    </nav>
+
+    <!-- TOAST NOTIFICATION -->
+    <div id="toast">Notification message</div>
+
+    <!-- MODAL -->
+    <div class="modal" id="genericModal">
+        <div class="modal-content">
+            <h1 id="modalTitle" style="margin-bottom: 10px;">Notice</h2>
+            <p id="modalBody" style="font-size: 0.9rem; margin-bottom: 16px; color: #4b5563;"></p>
+            <button class="btn" id="modalCloseBtn" type="button">Got It</button>
+        </div>
+    </div>
+
+    <script>
+        // State management
+        const state = {
+            currency: 'NGN', // NGN or USD
+            rate: 1450, // 1 USD = 1450 NGN approx
+            selectedSkill: 'all',
+            searchQuery: '',
+            platform: 'all',
+            bookmarkedGigs: [],
+            profile: { name: '', whatsapp: '', isSubscribed: false },
+            gigs: [
+                {
+                    id: 1,
+                    title: 'Senior Content Writer for Web3 / Fintech Blog',
+                    platform: 'Upwork',
+                    skill: 'Content Writing',
+                    payUSD: 350,
+                    type: 'Fixed Price',
+                    timeAgo: '2 hours ago',
+                    link: 'https://www.upwork.com/freelance-jobs/apply/~fintech-writer'
+                },
+                {
+                    id: 2,
+                    title: 'Figma UI/UX Designer for Mobile E-Commerce App',
+                    platform: 'Fiverr',
+                    skill: 'Graphic Design',
+                    payUSD: 500,
+                    type: 'Fixed Price',
+                    timeAgo: '4 hours ago',
+                    link: 'https://www.fiverr.com/gigs/mobile-uiux-design'
+                },
+                {
+                    id: 3,
+                    title: 'Virtual Assistant & Social Media Community Manager',
+                    platform: 'Remote.co',
+                    skill: 'Virtual Assistant',
+                    payUSD: 200,
+                    type: 'Monthly',
+                    timeAgo: '1 hour ago',
+                    link: 'https://remote.co/remote-jobs/va-manager'
+                },
+                {
+                    id: 4,
+                    title: 'Fullstack React & Node.js Dashboard Bug Fixes',
+                    platform: 'Upwork',
+                    skill: 'Web Development',
+                    payUSD: 600,
+                    type: 'Fixed Price',
+                    timeAgo: '30 mins ago',
+                    link: 'https://www.upwork.com/freelance-jobs/apply/~react-dev'
+                },
+                {
+                    id: 5,
+                    title: 'Reels & TikTok Short-Form Video Editor',
+                    platform: 'Fiverr',
+                    skill: 'Video Editing',
+                    payUSD: 250,
+                    type: 'Fixed Price',
+                    timeAgo: '5 hours ago',
+                    link: 'https://www.fiverr.com/gigs/video-editor'
+                },
+                {
+                    id: 6,
+                    title: 'SEO Blog Post Writer for SaaS Startup',
+                    platform: 'Upwork',
+                    skill: 'Content Writing',
+                    payUSD: 150,
+                    type: 'Milestone',
+                    timeAgo: '6 hours ago',
+                    link: 'https://www.upwork.com/freelance-jobs/apply/~seo-writer'
+                }
+            ],
+            courses: [
+                { id: 1, title: 'Upwork Top-Rated Mastery Blueprint', provider: 'NaijaRemote Hub', priceNGN: 15000, link: '#' },
+                { id: 2, title: 'Fiverr Pro Gig Ranking & SEO Formula', provider: 'Lagos Freelance Academy', priceNGN: 12500, link: '#' },
+                { id: 3, title: 'High-Ticket Remote Client Acquisition Masterclass', provider: 'Global Talent Africa', priceNGN: 25000, link: '#' }
+            ]
+        };
+
+        // Load storage
+        try {
+            const savedBookmarks = localStorage.getItem('naija_bookmarks');
+            if (savedBookmarks) state.bookmarkedGigs = JSON.parse(savedBookmarks);
+            const savedProfile = localStorage.getItem('naija_profile');
+            if (savedProfile) state.profile = JSON.parse(savedProfile);
+        } catch (e) {
+            console.error('Storage error', e);
+        }
+
+        // DOM elements
+        const currencyToggleBtn = document.getElementById('currencyToggleBtn');
+        const searchInput = document.getElementById('searchInput');
+        const platformFilter = document.getElementById('platformFilter');
+        const filterSkillChips = document.getElementById('filterSkillChips');
+        const gigListContainer = document.getElementById('gigListContainer');
+        const gigCount = document.getElementById('gigCount');
+        const claimBonusBtn = document.getElementById('claimBonusBtn');
+        
+        const jobTitleInput = document.getElementById('jobTitleInput');
+        const jobDescInput = document.getElementById('jobDescInput');
+        const charCount = document.getElementById('charCount');
+        const toneSelect = document.getElementById('toneSelect');
+        const generateProposalBtn = document.getElementById('generateProposalBtn');
+        const proposalResultCard = document.getElementById('proposalResultCard');
+        const proposalOutput = document.getElementById('proposalOutput');
+        const copyProposalBtn = document.getElementById('copyProposalBtn');
+
+        const courseListContainer = document.getElementById('courseListContainer');
+        const subStatusText = document.getElementById('subStatusText');
+        const subscribeBtn = document.getElementById('subscribeBtn');
+        const userNameInput = document.getElementById('userNameInput');
+        const userWhatsAppInput = document.getElementById('userWhatsAppInput');
+        const saveProfileBtn = document.getElementById('saveProfileBtn');
+
+        const toast = document.getElementById('toast');
+        const genericModal = document.getElementById('genericModal');
+        const modalTitle = document.getElementById('modalTitle');
+        const modalBody = document.getElementById('modalBody');
+        const modalCloseBtn = document.getElementById('modalCloseBtn');
+        const navButtons = document.querySelectorAll('.nav-item');
+        const viewSections = document.querySelectorAll('.view-section');
+
+        // Helper functions
+        function showToast(message) {
+            if (!toast) return;
+            toast.textContent = message;
+            toast.classList.add('show');
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 3000);
+        }
+
+        function formatMoney(usdAmount) {
+            if (state.currency === 'USD') {
+                return `$${usdAmount}`;
+            } else {
+                const ngnAmount = usdAmount * state.rate;
+                return `₦${ngnAmount.toLocaleString()}`;
+            }
+        }
+
+        function renderGigs() {
+            if (!gigListContainer) return;
+            const filtered = state.gigs.filter(gig => {
+                const matchesSearch = gig.title.toLowerCase().includes(state.searchQuery.toLowerCase()) || gig.skill.toLowerCase().includes(state.searchQuery.toLowerCase());
+                const matchesSkill = state.selectedSkill === 'all' || gig.skill === state.selectedSkill;
+                const matchesPlatform = state.platform === 'all' || gig.platform === state.platform;
+                return matchesSearch && matchesSkill && matchesPlatform;
+            });
+
+            if (gigCount) gigCount.textContent = filtered.length;
+
+            if (filtered.length === 0) {
+                gigListContainer.innerHTML = `<div class="card" style="text-align:center; color:var(--gray); padding:30px;">No gigs found matching your filters. Try clearing search or skill filter.</div>`;
+                return;
+            }
+
+            gigListContainer.innerHTML = filtered.map(gig => `
+                <div class="gig-item">
+                    <div class="gig-header">
+                        <div class="gig-title">${escapeHtml(gig.title)}</div>
+                        <div class="gig-pay">${formatMoney(gig.payUSD)}</div>
+                    </div>
+                    <div class="gig-meta">
+                        <span><i class="fa-solid fa-globe"></i> ${escapeHtml(gig.platform)}</span>
+                        <span class="badge">${escapeHtml(gig.skill)}</span>
+                        <span><i class="fa-regular fa-clock"></i> ${escapeHtml(gig.timeAgo)}</span>
+                    </div>
+                    <div class="gig-actions">
+                        <a href="${escapeHtml(gig.link)}" target="_blank" rel="noopener noreferrer" class="btn" style="flex:1; text-decoration:none; font-size:0.85rem; padding:8px;">
+                            <i class="fa-solid fa-arrow-up-right-from-square"></i> Apply on ${escapeHtml(gig.platform)}
+                        </a>
+                        <button class="btn btn-outline bookmark-btn" data-id="${gig.id}" style="width:auto; padding:8px 12px;" type="button">
+                            <i class="fa-${state.bookmarkedGigs.includes(gig.id) ? 'solid' : 'regular'} fa-bookmark"></i>
+                        </button>
+                        <button class="btn btn-outline share-gig-btn" data-title="${escapeHtml(gig.title)}" data-pay="${formatMoney(gig.payUSD)}" data-link="${escapeHtml(gig.link)}" style="width:auto; padding:8px 12px;" type="button">
+                            <i class="fa-solid fa-share-nodes"></i>
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+
+            // Wire up dynamic card buttons
+            document.querySelectorAll('.bookmark-btn').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const id = Number(e.currentTarget.getAttribute('data-id'));
+                    toggleBookmark(id);
+                });
+            });
+
+            document.querySelectorAll('.share-gig-btn').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const title = e.currentTarget.getAttribute('data-title');
+                    const pay = e.currentTarget.getAttribute('data-pay');
+                    const link = e.currentTarget.getAttribute('data-link');
+                    shareGigWhatsApp(title, pay, link);
+                });
+            });
+        }
+
+        function toggleBookmark(id) {
+            const index = state.bookmarkedGigs.indexOf(id);
+            if (index > -1) {
+                state.bookmarkedGigs.splice(index, 1);
+                showToast('Removed from bookmarks');
+            } else {
+                state.bookmarkedGigs.push(id);
+                showToast('Gig bookmarked successfully');
+            }
+            try {
+                localStorage.setItem('naija_bookmarks', JSON.stringify(state.bookmarkedGigs));
+            } catch (e) {}
+            renderGigs();
+        }
+
+        function shareGigWhatsApp(title, pay, link) {
+            const text = `🔥 *Remote Gig Alert* 🔥\n*${title}*\n💰 Pay: ${pay}\n🔗 Apply here: ${link}\n\n_Found via NaijaGigMatch_`;
+            const whatsappUrl = `https://wa.me/?text=${encodeURIComponent(text)}`;
+            window.open(whatsappUrl, '_blank');
+        }
+
+        function renderCourses() {
+            if (!courseListContainer) return;
+            courseListContainer.innerHTML = state.courses.map(course => `
+                <div class="course-card">
+                    <div style="font-weight:700; font-size:0.95rem; margin-bottom:4px;">${escapeHtml(course.title)}</div>
+                    <div style="font-size:0.8rem; color:var(--gray); margin-bottom:8px;">Instructor: ${escapeHtml(course.provider)}</div>
+                    <div style="display:flex; justify-content:space-between; align-items:center;">
+                        <span style="font-weight:700; color:var(--success);">₦${course.priceNGN.toLocaleString()}</span>
+                        <button class="btn course-enroll-btn" data-title="${escapeHtml(course.title)}" style="width:auto; padding:6px 12px; font-size:0.8rem;" type="button">Enroll Now</button>
+                    </div>
+                </div>
+            `).join('');
+
+            document.querySelectorAll('.course-enroll-btn').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const title = e.currentTarget.getAttribute('data-title');
+                    openModal('Course Enrollment', `You selected "${title}". To start your training with verified sponsor credits, connect your payment method or contact our WhatsApp advisor.`);
+                });
+            });
+        }
+
+        function openModal(title, body) {
+            if (!genericModal) return;
+            if (modalTitle) modalTitle.textContent = title;
+            if (modalBody) modalBody.textContent = body;
+            genericModal.classList.add('show');
+        }
+
+        function closeModalFunc() {
+            if (genericModal) genericModal.classList.remove('show');
+        }
+
+        function escapeHtml(str) {
+            return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+        }
+
+        // Event Listeners setup
+        if (currencyToggleBtn) {
+            currencyToggleBtn.addEventListener('click', () => {
+                state.currency = state.currency === 'NGN' ? 'USD' : 'NGN';
+                currencyToggleBtn.textContent = state.currency === 'NGN' ? '₦ NGN / $ USD' : '$ USD / ₦ NGN';
+                renderGigs();
+                showToast(`Currency switched to ${state.currency}`);
+            });
+        }
+
+        if (searchInput) {
+            searchInput.addEventListener('input', (e) => {
+                state.searchQuery = e.target.value.trim();
+                renderGigs();
+            });
+        }
+
+        if (platformFilter) {
+            platformFilter.addEventListener('change', (e) => {
+                state.platform = e.target.value;
+                renderGigs();
+            });
+        }
+
+        if (filterSkillChips) {
+            filterSkillChips.querySelectorAll('.chip').forEach(chip => {
+                chip.addEventListener('click', (e) => {
+                    filterSkillChips.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+                    e.currentTarget.classList.add('active');
+                    state.selectedSkill = e.currentTarget.getAttribute('data-skill');
+                    renderGigs();
+                });
+            });
+        }
+
+        if (claimBonusBtn) {
+            claimBonusBtn.addEventListener('click', () => {
+                openModal('Affiliate Setup Bonus', 'To claim your $30 Upwork/Fiverr setup bonus, ensure your profile region is set correctly and use our verified partner invite link during registration. WhatsApp us for step-by-step guidance.');
+            });
+        }
+
+        if (jobDescInput) {
+            jobDescInput.addEventListener('input', (e) => {
+                const len = e.target.value.length;
+                if (charCount) charCount.textContent = len;
+            });
+        }
+
+        if (generateProposalBtn) {
+            generateProposalBtn.addEventListener('click', () => {
+                const title = jobTitleInput ? jobTitleInput.value.trim() : '';
+                const desc = jobDescInput ? jobDescInput.value.trim() : '';
+                const tone = toneSelect ? toneSelect.value : 'Professional';
+
+                if (!title) {
+                    showToast('Please enter a job title');
+                    return;
+                }
+
+                let intro = `Hello,\n\nI reviewed your project description for "${title}" and I am confident I can deliver exceptional results.`;
+                if (tone === 'Confident') {
+                    intro = `Hi there,\n\nYour search for a top-tier expert for "${title}" ends here. I have hands-on experience executing exact requirements like yours.`;
+                } else if (tone === 'Friendly') {
+                    intro = `Hello!\n\nI hope you're having a wonderful day. I read through your requirements for "${title}" and I'd love to help bring your vision to life!`;
+                }
+
+                const proposalText = `${intro}\n\nHere is how I plan to approach your project:\n1. Analyze core deliverables and establish milestones.\n2. Execute rapid iterations with clear communication.\n3. Deliver fully tested and polished output on schedule.\n\nLet's chat briefly to discuss your timeline!\n\nBest regards,\n${state.profile.name || 'Professional Freelancer'}`;
+
+                if (proposalOutput) proposalOutput.value = proposalText;
+                if (proposalResultCard) proposalResultCard.style.display = 'block';
+                showToast('Proposal generated successfully!');
+            });
+        }
+
+        if (copyProposalBtn) {
+            copyProposalBtn.addEventListener('click', () => {
+                if (proposalOutput) {
+                    proposalOutput.select();
+                    navigator.clipboard.writeText(proposalOutput.value).then(() => {
+                        showToast('Proposal copied to clipboard!');
+                    }).catch(() => {
+                        showToast('Failed to copy. Please copy manually.');
+                    });
+                }
+            });
+        }
+
+        if (subscribeBtn) {
+            subscribeBtn.addEventListener('click', () => {
+                state.profile.isSubscribed = true;
+                try {
+                    localStorage.setItem('naija_profile', JSON.stringify(state.profile));
+                } catch(e) {}
+                if (subStatusText) {
+                    subStatusText.textContent = 'VIP Active (All Alerts Unlocked)';
+                    subStatusText.style.color = 'var(--success)';
+                }
+                showToast('Successfully upgraded to VIP Match Alerts!');
+            });
+        }
+
+        if (saveProfileBtn) {
+            saveProfileBtn.addEventListener('click', () => {
+                const name = userNameInput ? userNameInput.value.trim() : '';
+                const whatsapp = userWhatsAppInput ? userWhatsAppInput.value.trim() : '';
+                if (!name || !whatsapp) {
+                    showToast('Please fill in both name and WhatsApp number');
+                    return;
+                }
+                state.profile.name = name;
+                state.profile.whatsapp = whatsapp;
+                try {
+                    localStorage.setItem('naija_profile', JSON.stringify(state.profile));
+                } catch(e) {}
+                showToast('Profile saved successfully!');
+            });
+        }
+
+        // Navigation switching
+        navButtons.forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                const targetId = e.currentTarget.getAttribute('data-target');
+                navButtons.forEach(b => b.classList.remove('active'));
+                e.currentTarget.classList.add('active');
+
+                viewSections.forEach(sec => {
+                    sec.classList.remove('active');
+                    if (sec.id === targetId) {
+                        sec.classList.add('active');
+                    }
+                });
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            });
+        });
+
+        if (modalCloseBtn) {
+            modalCloseBtn.addEventListener('click', closeModalFunc);
+        }
+
+        if (genericModal) {
+            genericModal.addEventListener('click', (e) => {
+                if (e.target === genericModal) closeModalFunc();
+            });
+        }
+
+        // Init profile fields if stored
+        if (state.profile.name && userNameInput) userNameInput.value = state.profile.name;
+        if (state.profile.whatsapp && userWhatsAppInput) userWhatsAppInput.value = state.profile.whatsapp;
+        if (state.profile.isSubscribed && subStatusText) {
+            subStatusText.textContent = 'VIP Active (All Alerts Unlocked)';
+            subStatusText.style.color = 'var(--success)';
+        }
+
+        // Initial render
+        renderGigs();
+        renderCourses();
+    </script>
+</body>
+</html>
