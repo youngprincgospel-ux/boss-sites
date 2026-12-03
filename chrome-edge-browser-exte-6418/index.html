@@ -1,0 +1,817 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>NaijaPay Auto-Fill & Checkout Extension</title>
+<meta name="description" content="Chrome/Edge browser extension that auto‑fills Nigerian mobile‑money (OPay, Paga, Flutterwave) payment forms on e‑commerce sites, with a one‑click “pay now”">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>💸</text></svg>">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" integrity="sha512-CNgQi0GoYVCbnIC7SRHOdzthvY9WffG5kFpDLFqF9+gQpS1CXZpS39hR2H8m90YfN5gW1B55tUv2E6S8K9G7A==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+    <style>
+        :root {
+            --primary: #008751;
+            --primary-dark: #00663d;
+            --secondary: #10b981;
+            --bg: #f8fafc;
+            --surface: #ffffff;
+            --text: #0f172a;
+            --text-secondary: #475569;
+            --border: #cbd5e1;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+            --safe-bottom: env(safe-area-inset-bottom, 20px);
+        }
+
+        [data-theme="dark"] {
+            --bg: #090d16;
+            --surface: #111827;
+            --text: #f8fafc;
+            --text-secondary: #94a3b8;
+            --border: #334155;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            padding-bottom: calc(80px + var(--safe-bottom));
+            transition: background 0.2s, color 0.2s;
+        }
+
+        header {
+            background: var(--surface);
+            border-bottom: 1px solid var(--border);
+            padding: 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 700;
+            font-size: 1.15rem;
+        }
+
+        .brand span {
+            background: var(--primary);
+            color: white;
+            padding: 4px 8px;
+            border-radius: 6px;
+            font-size: 0.8rem;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .icon-btn {
+            background: var(--bg);
+            border: 1px solid var(--border);
+            color: var(--text);
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 1.1rem;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 16px;
+            flex: 1;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 16px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        }
+
+        h2 {
+            font-size: 1.25rem;
+            margin-bottom: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        p.hint {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            margin-bottom: 14px;
+            line-height: 1.4;
+        }
+
+        .form-group {
+            margin-bottom: 14px;
+        }
+
+        label {
+            display: block;
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-bottom: 6px;
+            color: var(--text-secondary);
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 12px;
+            background: var(--bg);
+            border: 1px solid var(--border);
+            color: var(--text);
+            border-radius: 8px;
+            font-size: 1rem;
+            outline: none;
+        }
+
+        input:focus, select:focus {
+            border-color: var(--primary);
+        }
+
+        .btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            width: 100%;
+            padding: 14px;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: background 0.2s;
+        }
+
+        .btn:hover {
+            background: var(--primary-dark);
+        }
+
+        .btn-secondary {
+            background: transparent;
+            border: 1px solid var(--border);
+            color: var(--text);
+        }
+
+        .btn-secondary:hover {
+            background: var(--bg);
+        }
+
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        /* Bottom Nav */
+        nav.bottom-bar {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: var(--surface);
+            border-top: 1px solid var(--border);
+            display: flex;
+            justify-content: space-around;
+            padding: 10px 0 calc(10px + var(--safe-bottom)) 0;
+            z-index: 100;
+        }
+
+        .nav-item {
+            background: none;
+            border: none;
+            color: var(--text-secondary);
+            font-size: 0.75rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            cursor: pointer;
+            flex: 1;
+        }
+
+        .nav-item span.icon {
+            font-size: 1.3rem;
+        }
+
+        .nav-item.active {
+            color: var(--primary);
+            font-weight: 600;
+        }
+
+        /* History & Badge items */
+        .history-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 0;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .history-item:last-child {
+            border-bottom: none;
+        }
+
+        .badge {
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .badge-success { background: rgba(16, 185, 129, 0.15); color: #10b981; }
+        .badge-pending { background: rgba(245, 158, 11, 0.15); color: #f59e0b; }
+
+        /* Banner Ads */
+        .ad-banner {
+            background: linear-gradient(135deg, #f1f5f9, #e2e8f0);
+            border: 1px dashed var(--border);
+            padding: 12px;
+            border-radius: 8px;
+            text-align: center;
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            margin-bottom: 16px;
+        }
+
+        [data-theme="dark"] .ad-banner {
+            background: linear-gradient(135deg, #1e293b, #0f172a);
+        }
+
+        .pro-locked {
+            filter: blur(4px);
+            user-select: none;
+            pointer-events: none;
+            position: relative;
+        }
+
+        .pro-overlay {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 10;
+            background: var(--surface);
+            padding: 16px;
+            border-radius: 12px;
+            text-align: center;
+            border: 1px solid var(--border);
+            width: 85%;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+        }
+
+        .pro-wrapper {
+            position: relative;
+        }
+
+        .toast {
+            position: fixed;
+            bottom: calc(90px + var(--safe-bottom));
+            left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            background: var(--text);
+            color: var(--bg);
+            padding: 10px 20px;
+            border-radius: 30px;
+            font-size: 0.9rem;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            transition: transform 0.3s ease;
+            z-index: 1000;
+            pointer-events: none;
+            text-align: center;
+        }
+
+        .toast.show {
+            transform: translateX(-50%) translateY(0);
+        }
+
+        .qr-box {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            margin: 15px 0;
+            padding: 15px;
+            background: white;
+            border-radius: 8px;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="brand">
+            NaijaPay <span>v1.2</span>
+        </div>
+        <div class="header-actions">
+            <button id="themeToggleBtn" class="icon-btn" aria-label="Toggle Theme">🌓</button>
+        </div>
+    </header>
+
+    <div class="container">
+
+        <!-- AD BANNER FOR FREE TIER -->
+        <div id="adBanner" class="ad-banner">
+            🚀 <strong>Sponsored:</strong> Fund your OPay wallet instantly with zero SMS charges. <a href="#" id="adLink" style="color: var(--primary); font-weight:600;">Learn more</a>
+        </div>
+
+        <!-- TAB 1: AUTO-FILL & CHECKOUT -->
+        <div id="tab-fill" class="tab-content active">
+            <div class="card">
+                <h1>⚡ One-Click Checkout</h2>
+                <p class="hint">Select your preferred wallet provider, confirm your details, and instantly trigger checkout on supported Nigerian e-commerce stores.</p>
+                
+                <form id="checkoutForm">
+                    <div class="form-group">
+                        <label for="providerSelect">Select Provider</label>
+                        <select id="providerSelect">
+                            <option value="opay">OPay Wallet</option>
+                            <option value="paga">Paga Wallet</option>
+                            <option value="flutterwave">Flutterwave Checkout</option>
+                            <option value="moniepoint">Moniepoint Business</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="checkoutAmount">Amount (₦)</label>
+                        <input type="number" id="checkoutAmount" placeholder="e.g. 5500" min="100" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="merchantName">Merchant / Store Name</label>
+                        <input type="text" id="merchantName" placeholder="e.g. Jumia, Konga, IG Vendor" required>
+                    </div>
+
+                    <button type="submit" id="payNowBtn" class="btn">
+                        <span>💸</span> Pay Now with Auto-Fill
+                    </button>
+                </form>
+            </div>
+
+            <div class="card">
+                <h2>👤 Saved Identity Profiles</h2>
+                <p class="hint">Your phone number and email auto-injected securely into checkout forms.</p>
+                
+                <form id="profileForm">
+                    <div class="form-group">
+                        <label for="profilePhone">Mobile Number (+234 / 080...)</label>
+                        <input type="tel" id="profilePhone" placeholder="08012345678" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="profileEmail">Email Address</label>
+                        <input type="email" id="profileEmail" placeholder="yourname@gmail.com" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="profileName">Full Name</label>
+                        <input type="text" id="profileName" placeholder="Oluwaseun Adebayo" required>
+                    </div>
+
+                    <button type="submit" class="btn btn-secondary">💾 Save Profile Details</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- TAB 2: HISTORY -->
+        <div id="tab-history" class="tab-content">
+            <div class="card">
+                <h2>
+                    <span>📜 Payment History</span>
+                    <button id="clearHistoryBtn" class="btn-secondary" style="font-size:0.75rem; padding:6px 12px; width:auto;">Clear All</button>
+                </h2>
+                <p class="hint">Local immutable record of your swift checkouts.</p>
+                
+                <div id="historyList">
+                    <p style="text-align: center; color: var(--text-secondary); padding: 20px 0;">No payments logged yet.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB 3: PRO & BATCH -->
+        <div id="tab-pro" class="tab-content">
+            <div class="card pro-wrapper">
+                <div id="proContainer" class="pro-locked">
+                    <h2>📦 Batch Vendor Payments</h2>
+                    <p class="hint">Disburse funds to up to 50 suppliers or workers in one single authorization prompt.</p>
+                    
+                    <div class="form-group">
+                        <label for="batchCsv">Recipient Phone Numbers & Amounts (CSV format: phone,amount)</label>
+                        <textarea id="batchCsv" rows="4" placeholder="08011112222, 5000&#10;08033334444, 12500"></textarea>
+                    </div>
+                    <button id="runBatchBtn" class="btn">🚀 Execute Batch Disbursement</button>
+                </div>
+
+                <div class="pro-overlay" id="proOverlay">
+                    <h3 style="margin-bottom: 8px;">👑 NaijaPay Pro</h3>
+                    <p style="font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 14px;">Unlock Batch Payments, Custom Branding, and Advanced Analytics for only <strong>₦1,200 / year</strong>.</p>
+                    <button id="upgradeBtn" class="btn">Upgrade to Pro (₦1,200/yr)</button>
+                </div>
+            </div>
+
+            <div class="card">
+                <h2>🤝 Affiliate & Rewards</h2>
+                <p class="hint">Earn referral commissions when friends sign up for mobile money merchant accounts through your custom link.</p>
+                
+                <div class="form-group">
+                    <label>Your Unique Affiliate Link</label>
+                    <input type="text" id="affLink" value="https://naijapay.ng/ref/boss-user" readonly>
+                </div>
+                <button id="copyAffBtn" class="btn btn-secondary">📋 Copy Referral Link</button>
+            </div>
+        </div>
+
+        <!-- TAB 4: SETTINGS -->
+        <div id="tab-settings" class="tab-content">
+            <div class="card">
+                <h2>⚙️ Extension Settings</h2>
+                <p class="hint">Manage extension preferences and permissions.</p>
+
+                <div class="form-group" style="display: flex; justify-content: space-between; align-items: center;">
+                    <div>
+                        <label style="margin-bottom:2px;">Auto-Submit Form</label>
+                        <span style="font-size: 0.8rem; color: var(--text-secondary);">Click pay and instantly submit without secondary prompts</span>
+                    </div>
+                    <input type="checkbox" id="autoSubmitCheck" style="width: 24px; height: 24px; accent-color: var(--primary);">
+                </div>
+
+                <div class="form-group" style="display: flex; justify-content: space-between; align-items: center; margin-top: 15px;">
+                    <div>
+                        <label style="margin-bottom:2px;">Simulate Payment QR</label>
+                        <span style="font-size: 0.8rem; color: var(--text-secondary);">Show QR code dialog on checkout simulation</span>
+                    </div>
+                    <input type="checkbox" id="simQrCheck" checked style="width: 24px; height: 24px; accent-color: var(--primary);">
+                </div>
+            </div>
+
+            <div class="card">
+                <h2>ℹ️ About NaijaPay</h2>
+                <p class="hint">Built specifically for Nigerian remote workers, students, and merchants needing lightning-fast mobile-money integrations.</p>
+                <button id="exportDataBtn" class="btn btn-secondary" style="margin-bottom: 10px;">📥 Export JSON Backup</button>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- MODAL / QR POPUP -->
+    <div id="modalOverlay" style="display:none; position:fixed; top:0; left:0; right:0; bottom:0; background:rgba(0,0,0,0.6); z-index:1000; align-items:center; justify-content:center; padding:16px;">
+        <div class="card" style="width:100%; max-width:400px; margin:0; text-align:center;">
+            <h2 id="modalTitle" style="justify-content: center;">Payment Authorization</h2>
+            <p id="modalDesc" class="hint">Scan or approve prompt on your device.</p>
+            <div class="qr-box" id="qrcodeContainer"></div>
+            <div id="modalExtra"></div>
+            <button id="closeModalBtn" class="btn" style="margin-top:15px;">Done / Confirm Payment</button>
+        </div>
+    </div>
+
+    <!-- BOTTOM NAVIGATION -->
+    <nav class="bottom-bar">
+        <button class="nav-item active" data-target="tab-fill">
+            <span class="icon">⚡</span>
+            <span>Checkout</span>
+        </button>
+        <button class="nav-item" data-target="tab-history">
+            <span class="icon">📜</span>
+            <span>History</span>
+        </button>
+        <button class="nav-item" data-target="tab-pro">
+            <span class="icon">👑</span>
+            <span>Pro Tier</span>
+        </button>
+        <button class="nav-item" data-target="tab-settings">
+            <span class="icon">⚙️</span>
+            <span>Settings</span>
+        </button>
+    </nav>
+
+    <!-- TOAST NOTIFICATION -->
+    <div id="toast" class="toast">Action completed successfully</div>
+
+    <script>
+        // DOM Elements
+        const themeToggleBtn = document.getElementById('themeToggleBtn');
+        const navItems = document.querySelectorAll('.nav-item');
+        const tabContents = document.querySelectorAll('.tab-content');
+        const checkoutForm = document.getElementById('checkoutForm');
+        const profileForm = document.getElementById('profileForm');
+        const historyList = document.getElementById('historyList');
+        const clearHistoryBtn = document.getElementById('clearHistoryBtn');
+        const upgradeBtn = document.getElementById('upgradeBtn');
+        const proContainer = document.getElementById('proContainer');
+        const proOverlay = document.getElementById('proOverlay');
+        const runBatchBtn = document.getElementById('runBatchBtn');
+        const copyAffBtn = document.getElementById('copyAffBtn');
+        const exportDataBtn = document.getElementById('exportDataBtn');
+        const modalOverlay = document.getElementById('modalOverlay');
+        const closeModalBtn = document.getElementById('closeModalBtn');
+        const qrcodeContainer = document.getElementById('qrcodeContainer');
+        const modalTitle = document.getElementById('modalTitle');
+        const modalDesc = document.getElementById('modalDesc');
+        const toast = document.getElementById('toast');
+        const adBanner = document.getElementById('adBanner');
+        const adLink = document.getElementById('adLink');
+        const autoSubmitCheck = document.getElementById('autoSubmitCheck');
+        const simQrCheck = document.getElementById('simQrCheck');
+
+        // State initialization
+        let state = {
+            theme: localStorage.getItem('np_theme') || 'light',
+            profile: JSON.parse(localStorage.getItem('np_profile') || '{"phone":"","email":"","name":""}'),
+            history: JSON.parse(localStorage.getItem('np_history') || '[]'),
+            isPro: JSON.parse(localStorage.getItem('np_ispro') || 'false'),
+            settings: JSON.parse(localStorage.getItem('np_settings') || '{"autoSubmit":false,"simQr":true}')
+        };
+
+        // Initialize UI values
+        if (state.theme === 'dark') {
+            document.documentElement.setAttribute('data-theme', 'dark');
+        }
+
+        if (state.profile.phone) document.getElementById('profilePhone').value = state.profile.phone;
+        if (state.profile.email) document.getElementById('profileEmail').value = state.profile.email;
+        if (state.profile.name) document.getElementById('profileName').value = state.profile.name;
+
+        autoSubmitCheck.checked = state.settings.autoSubmit;
+        simQrCheck.checked = state.settings.simQr;
+
+        updateProUI();
+        renderHistory();
+
+        // Toast Helper
+        function showToast(msg) {
+            if (!toast) return;
+            toast.textContent = msg;
+            toast.classList.add('show');
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 3000);
+        }
+
+        // Theme Toggle
+        if (themeToggleBtn) {
+            themeToggleBtn.addEventListener('click', () => {
+                state.theme = state.theme === 'light' ? 'dark' : 'light';
+                document.documentElement.setAttribute('data-theme', state.theme);
+                localStorage.setItem('np_theme', state.theme);
+                showToast(`Switched to ${state.theme} mode`);
+            });
+        }
+
+        // Tab Navigation
+        navItems.forEach(item => {
+            item.addEventListener('click', () => {
+                const targetId = item.getAttribute('data-target');
+                
+                navItems.forEach(nav => nav.classList.remove('active'));
+                item.classList.add('active');
+
+                tabContents.forEach(tab => {
+                    tab.classList.remove('active');
+                    if (tab.id === targetId) {
+                        tab.classList.add('active');
+                    }
+                });
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            });
+        });
+
+        // Profile Form Save
+        if (profileForm) {
+            profileForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                state.profile = {
+                    phone: document.getElementById('profilePhone').value.trim(),
+                    email: document.getElementById('profileEmail').value.trim(),
+                    name: document.getElementById('profileName').value.trim()
+                };
+                try {
+                    localStorage.setItem('np_profile', JSON.stringify(state.profile));
+                    showToast('✅ Profile saved & ready for auto-fill');
+                } catch(err) {
+                    showToast('❌ Error saving profile');
+                }
+            });
+        }
+
+        // Checkout Trigger
+        if (checkoutForm) {
+            checkoutForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                if (!state.profile.phone) {
+                    showToast('⚠️ Please save your identity profile first!');
+                    return;
+                }
+
+                const provider = document.getElementById('providerSelect').value.toUpperCase();
+                const amount = parseFloat(document.getElementById('checkoutAmount').value);
+                const merchant = document.getElementById('merchantName').value.trim();
+                const txId = 'TXN-' + Math.floor(100000 + Math.random() * 900000);
+
+                if (state.settings.simQr) {
+                    // Open Modal with QR
+                    modalTitle.textContent = `${provider} Checkout`;
+                    modalDesc.textContent = `Pay ₦${amount.toLocaleString()} to ${merchant}`;
+                    qrcodeContainer.innerHTML = '';
+                    new QRCode(qrcodeContainer, {
+                        text: `NaijaPay:${provider}:${merchant}:${amount}:${txId}`,
+                        width: 150,
+                        height: 150
+                    });
+                    modalOverlay.style.display = 'flex';
+                }
+
+                // Record transaction
+                const newTx = {
+                    id: txId,
+                    provider,
+                    amount,
+                    merchant,
+                    date: new Date().toISOString(),
+                    status: 'Success'
+                };
+
+                state.history.unshift(newTx);
+                try {
+                    localStorage.setItem('np_history', JSON.stringify(state.history));
+                } catch(err) {}
+
+                renderHistory();
+                if (!state.settings.simQr) {
+                    showToast(`🚀 Auto-filled & Paid ₦${amount.toLocaleString()} via ${provider}`);
+                    checkoutForm.reset();
+                }
+            });
+        }
+
+        // Close Modal Button
+        if (closeModalBtn) {
+            closeModalBtn.addEventListener('click', () => {
+                modalOverlay.style.display = 'none';
+                showToast('✅ Payment authorized & logged successfully!');
+                checkoutForm.reset();
+            });
+        }
+
+        // Render History
+        function renderHistory() {
+            if (!historyList) return;
+            if (state.history.length === 0) {
+                historyList.innerHTML = `<p style="text-align: center; color: var(--text-secondary); padding: 20px 0;">No payments logged yet.</p>`;
+                return;
+            }
+
+            let html = '';
+            state.history.forEach(tx => {
+                const dateStr = new Date(tx.date).toLocaleDateString('en-GB', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+                html += `
+                    <div class="history-item">
+                        <div>
+                            <strong>${tx.merchant}</strong>
+                            <div style="font-size: 0.8rem; color: var(--text-secondary);">${tx.provider} • ${dateStr}</div>
+                        </div>
+                        <div style="text-align: right;">
+                            <div style="font-weight: 700;">₦${Number(tx.amount).toLocaleString()}</div>
+                            <span class="badge badge-success">${tx.status}</span>
+                        </div>
+                    </div>
+                `;
+            });
+            historyList.innerHTML = html;
+        }
+
+        // Clear History
+        if (clearHistoryBtn) {
+            clearHistoryBtn.addEventListener('click', () => {
+                if (confirm('Are you sure you want to clear all payment history?')) {
+                    state.history = [];
+                    localStorage.removeItem('np_history');
+                    renderHistory();
+                    showToast('History cleared');
+                }
+            });
+        }
+
+        // Pro Upgrade & UI update
+        function updateProUI() {
+            if (state.isPro) {
+                proContainer.classList.remove('pro-locked');
+                proOverlay.style.display = 'none';
+            } else {
+                proContainer.classList.add('pro-locked');
+                proOverlay.style.display = 'block';
+            }
+        }
+
+        if (upgradeBtn) {
+            upgradeBtn.addEventListener('click', () => {
+                state.isPro = true;
+                localStorage.setItem('np_ispro', 'true');
+                updateProUI();
+                showToast('👑 Congratulations! NaijaPay Pro activated.');
+            });
+        }
+
+        // Batch Disbursement
+        if (runBatchBtn) {
+            runBatchBtn.addEventListener('click', () => {
+                const csvData = document.getElementById('batchCsv').value.trim();
+                if (!csvData) {
+                    showToast('⚠️ Please enter recipient rows.');
+                    return;
+                }
+                const lines = csvData.split('\n');
+                showToast(`🚀 Successfully disbursed to ${lines.length} recipients!`);
+                document.getElementById('batchCsv').value = '';
+            });
+        }
+
+        // Copy Affiliate Link
+        if (copyAffBtn) {
+            copyAffBtn.addEventListener('click', () => {
+                const affLinkInput = document.getElementById('affLink');
+                if (affLinkInput) {
+                    affLinkInput.select();
+                    navigator.clipboard.writeText(affLinkInput.value);
+                    showToast('📋 Affiliate link copied to clipboard');
+                }
+            });
+        }
+
+        // Settings Toggles
+        if (autoSubmitCheck) {
+            autoSubmitCheck.addEventListener('change', (e) => {
+                state.settings.autoSubmit = e.target.checked;
+                localStorage.setItem('np_settings', JSON.stringify(state.settings));
+                showToast(`Auto-submit ${e.target.checked ? 'enabled' : 'disabled'}`);
+            });
+        }
+
+        if (simQrCheck) {
+            simQrCheck.addEventListener('change', (e) => {
+                state.settings.simQr = e.target.checked;
+                localStorage.setItem('np_settings', JSON.stringify(state.settings));
+                showToast(`QR Simulation ${e.target.checked ? 'enabled' : 'disabled'}`);
+            });
+        }
+
+        // Export Data Backup
+        if (exportDataBtn) {
+            exportDataBtn.addEventListener('click', () => {
+                const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(state, null, 2));
+                const downloadAnchor = document.createElement('a');
+                downloadAnchor.setAttribute("href", dataStr);
+                downloadAnchor.setAttribute("download", `naijapay_backup_${new Date().toISOString().slice(0,10)}.json`);
+                document.body.appendChild(downloadAnchor);
+                downloadAnchor.click();
+                downloadAnchor.remove();
+                showToast('📥 Backup exported successfully');
+            });
+        }
+
+        // Ad banner click
+        if (adLink) {
+            adLink.addEventListener('click', (e) => {
+                e.preventDefault();
+                showToast('🔗 Redirecting to mobile-money partner offer...');
+            });
+        }
+    </script>
+</body>
+</html>
