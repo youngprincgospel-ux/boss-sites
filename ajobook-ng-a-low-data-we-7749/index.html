@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>AjoBook NG – Savings Group Manager</title>
+<meta name="description" content="AjoBook NG — a low-data web app for informal savings groups (ajo/esusu/adashi) where the treasurer loads members, weekly contribution amount and payout ord">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>📔</text></svg>">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+:root{
+  --primary:#0066ff;
+  --bg:#f9f9f9;
+  --txt:#222;
+  --accent:#ff6600;
+}
+html{box-sizing:border-box;font-family:sans-serif;background:var(--bg);color:var(--txt);}
+*,*:before,*:after{box-sizing:inherit;}
+body{margin:0;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);}
+header{padding:1rem;text-align:center;background:var(--primary);color:#fff;}
+#datetime{font-size:0.9rem;margin-top:0.3rem;}
+main{padding:1rem;padding-bottom:calc(4rem + env(safe-area-inset-bottom));}
+section{display:none;}
+section.active{display:block;}
+button, input[type="text"], input[type="number"]{
+  font-size:1rem;
+  padding:0.8rem;
+  margin:0.3rem 0;
+  width:100%;
+  border:1px solid #ccc;
+  border-radius:4px;
+}
+button{
+  background:var(--primary);
+  color:#fff;
+  border:none;
+  min-height:44px;
+}
+button:disabled{
+  background:#999;
+}
+.list-item{
+  display:flex;justify-content:space-between;align-items:center;padding:0.5rem 0;
+  border-bottom:1px solid #e0e0e0;
+}
+.list-item button{width:auto;padding:0.4rem 0.8rem;margin-left:0.5rem;background:var(--accent);}
+nav{
+  position:fixed;bottom:0;left:0;right:0;
+  display:flex;justify-content:space-around;
+  background:#fff;border-top:1px solid #ccc;
+  padding:env(safe-area-inset-bottom) 0 0.5rem;
+}
+nav button{
+  flex:1;margin:0 0.2rem;background:transparent;color:var(--primary);border:none;
+}
+nav button.active{font-weight:bold;color:var(--accent);}
+table{width:100%;border-collapse:collapse;margin-top:1rem;}
+th,td{border:1px solid #ddd;padding:0.5rem;text-align:left;}
+th{background:#f0f0f0;}
+</style>
+</head>
+<body>
+<header>
+  <h1>AjoBook NG</h1>
+  <div id="datetime" aria-live="polite"></div>
+</header>
+<main id="content">
+  <!-- Setup Section -->
+  <section id="setup" class="active" aria-label="Setup">
+    <h2>Group Setup</h2>
+    <label for="groupName">Group name</label>
+    <input type="text" id="groupName" placeholder="e.g., Market Women Ajo">
+    <label for="contribAmt">Weekly contribution (₦)</label>
+    <input type="number" id="contribAmt" min="0" placeholder="e.g., 500">
+    <h3>Members (<span id="memberCount">0</span>)</h3>
+    <div id="memberList" aria-live="polite"></div>
+    <label for="memberName">Add member name</label>
+    <input type="text" id="memberName" placeholder="Member name">
+    <button id="addMemberBtn">Add Member</button>
+    <p id="premiumNotice" style="color:var(--accent);display:none;">Upgrade to premium for unlimited members.</p>
+  </section>
+
+  <!-- Contributions Section -->
+  <section id="contribute" aria-label="Contributions">
+    <h2>Weekly Contributions</h2>
+    <div id="weekInfo"></div>
+    <div id="payList"></div>
+    <button id="saveWeekBtn">Save Week</button>
+  </section>
+
+  <!-- History Section -->
+  <section id="history" aria-label="History">
+    <h2>Payout History</h2>
+    <div id="historyContent"></div>
+    <button id="exportBtn">Export CSV</button>
+  </section>
+</main>
+
+<nav aria-label="Main navigation">
+  <button data-target="setup" class="active">Setup</button>
+  <button data-target="contribute">Contribute</button>
+  <button data-target="history">History</button>
+</nav>
+
+<script>
+(function(){
+  // Safe element query
+  function $(id){return document.getElementById(id);}
+  // State
+  let state = {
+    groupName:'',
+    contribution:0,
+    members:[],
+    weeks:[],
+    premium:false
+  };
+  // Load state
+  try{
+    const saved = localStorage.getItem('ajobook_state');
+    if(saved) state = JSON.parse(saved);
+  }catch(e){}
+  // Save state
+  function saveState(){
+    try{localStorage.setItem('ajobook_state',JSON.stringify(state));}catch(e){}
+  }
+  // Update datetime
+  function updateTime(){
+    const now = new Date();
+    const options={weekday:'short',year:'numeric',month:'short',day:'numeric',hour:'2-digit',minute:'2-digit',second:'2-digit'};
+    $('datetime').textContent = now.toLocaleString(undefined,options);
+  }
+  setInterval(updateTime,1000);
+  updateTime();
+
+  // Navigation
+  const navButtons = document.querySelectorAll('nav button');
+  navButtons.forEach(btn=>{
+    btn.addEventListener('click',function(){
+      const target = this.getAttribute('data-target');
+      document.querySelectorAll('section').forEach(sec=>sec.classList.toggle('active',sec.id===target));
+      navButtons.forEach(b=>b.classList.toggle('active',b===this));
+    });
+  });
+
+  // Render Setup
+  function renderSetup(){
+    $('groupName').value = state.groupName;
+    $('contribAmt').value = state.contribution||'';
+    const list = $('memberList');
+    list.innerHTML='';
+    state.members.sort((a,b)=>a.order-b.order).forEach(m=>{
+      const div=document.createElement('div');
+      div.className='list-item';
+      const span=document.createElement('span');
+      span.textContent=m.name;
+      const controls=document.createElement('div');
+      const up=document.createElement('button');
+      up.textContent='↑';
+      up.title='Move up';
+      up.disabled = m.order===1;
+      up.addEventListener('click',()=>{moveMember(m.id,-1);});
+      const down=document.createElement('button');
+      down.textContent='↓';
+      down.title='Move down';
+      down.disabled = m.order===state.members.length;
+      down.addEventListener('click',()=>{moveMember(m.id,1);});
+      const del=document.createElement('button');
+      del.textContent='✕';
+      del.title='Delete';
+      del.addEventListener('click',()=>{deleteMember(m.id);});
+      controls.append(up,down,del);
+      div.append(span,controls);
+      list.appendChild(div);
+    });
+    $('memberCount').textContent=state.members.length;
+    if(!state.premium && state.members.length>=10){
+      $('addMemberBtn').disabled=true;
+      $('premiumNotice').style.display='block';
+    }else{
+      $('addMemberBtn').disabled=false;
+      $('premiumNotice').style.display='none';
+    }
+  }
+
+  function moveMember(id,delta){
+    const idx=state.members.findIndex(m=>m.id===id);
+    if(idx===-1) return;
+    const newIdx=idx+delta;
+    if(newIdx<0||newIdx>=state.members.length) return;
+    const a=state.members[idx];
+    const b=state.members[newIdx];
+    const tmp=a.order;
+    a.order=b.order;
+    b.order=tmp;
+    renderSetup();
+    saveState();
+  }
+
+  function deleteMember(id){
+    state.members = state.members.filter(m=>m.id!==id);
+    // reassign order
+    state.members.forEach((m,i)=>m.order=i+1);
+    renderSetup();
+    saveState();
+  }
+
+  // Add member
+  $('addMemberBtn').addEventListener('click',function(){
+    const name=$('memberName').value.trim();
+    if(!name) return;
+    const id=Date.now()+Math.random();
+    const order=state.members.length+1;
+    state.members.push({id,name,order});
+    $('memberName').value='';
+    renderSetup();
+    saveState();
+  });
+
+  // Save group name & amount
+  $('groupName').addEventListener('input',function(){
+    state.groupName=this.value.trim();
+    saveState();
+  });
+  $('contribAmt').addEventListener('input',function(){
+    const val=parseInt(this.value,10);
+    state.contribution = isNaN(val)?0:val;
+    saveState();
+  });
+
+  // Contributions view
+  function renderContribute(){
+    const weekInfo=$('weekInfo');
+    const weekNum = state.weeks.length+1;
+    const today=new Date();
+    weekInfo.textContent=`Week ${weekNum} – ${today.toLocaleDateString()}`;
+    const payList=$('payList');
+    payList.innerHTML='';
+    state.members.sort((a,b)=>a.order-b.order).forEach(m=>{
+      const div=document.createElement('div');
+      div.className='list-item';
+      const label=document.createElement('label');
+      label.textContent=m.name;
+      const chk=document.createElement('input');
+      chk.type='checkbox';
+      chk.id='pay_'+m.id;
+      label.htmlFor=chk.id;
+      div.append(label,chk);
+      payList.appendChild(div);
+    });
+  }
+
+  $('saveWeekBtn').addEventListener('click',function(){
+    const paid=[];
+    state.members.forEach(m=>{
+      const chk=document.getElementById('pay_'+m.id);
+      if(chk && chk.checked) paid.push(m.name);
+    });
+    const week={date:new Date().toISOString(),paid};
+    state.weeks.push(week);
+    renderContribute();
+    renderHistory();
+    saveState();
+  });
+
+  // History view
+  function renderHistory(){
+    const container=$('historyContent');
+    container.innerHTML='';
+    if(state.weeks.length===0){
+      container.textContent='No history yet.';
+      return;
+    }
+    const table=document.createElement('table');
+    const thead=document.createElement('thead');
+    const tr=document.createElement('tr');
+    ['Week','Date','Paid Members','Unpaid Members'].forEach(txt=>{const th=document.createElement('th');th.textContent=txt;tr.appendChild(th);});
+    thead.appendChild(tr);
+    table.appendChild(thead);
+    const tbody=document.createElement('tbody');
+    state.weeks.forEach((w,i)=>{
+      const tr=document.createElement('tr');
+      const tdWeek=document.createElement('td');tdWeek.textContent=i+1;
+      const tdDate=document.createElement('td');tdDate.textContent=new Date(w.date).toLocaleDateString();
+      const tdPaid=document.createElement('td');tdPaid.textContent=w.paid.join(', ')||'—';
+      const unpaid=state.members.filter(m=>!w.paid.includes(m.name)).map(m=>m.name);
+      const tdUnpaid=document.createElement('td');tdUnpaid.textContent=unpaid.join(', ')||'—';
+      tr.append(tdWeek,tdDate,tdPaid,tdUnpaid);
+      tbody.appendChild(tr);
+    });
+    table.appendChild(tbody);
+    container.appendChild(table);
+  }
+
+  // Export CSV
+  $('exportBtn').addEventListener('click',function(){
+    let csv='Week,Date,Paid,Unpaid\n';
+    state.weeks.forEach((w,i)=>{
+      const paid=w.paid.join('|');
+      const unpaid=state.members.filter(m=>!w.paid.includes(m.name)).map(m=>m.name).join('|');
+      csv+=`${i+1},${new Date(w.date).toISOString()},${paid},${unpaid}\n`;
+    });
+    const blob=new Blob([csv],{type:'text/csv;charset=utf-8;'});
+    const url=URL.createObjectURL(blob);
+    const a=document.createElement('a');
+    a.href=url;
+    a.download='ajobook_history.csv';
+    a.click();
+    URL.revokeObjectURL(url);
+  });
+
+  // Initial render
+  renderSetup();
+  renderContribute();
+  renderHistory();
+})();
+</script>
+</body>
+</html>
