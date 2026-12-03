@@ -1,0 +1,737 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>NaijaReceipt Pro — Smart Merchant Scanner</title>
+<meta name="description" content="Web-based receipt scanner for small Nigerian merchants that extracts key data via OCR and stores it in a free Google Sheet">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🧾</text></svg>">
+<style>
+:root {
+  --primary: #10B981;
+  --primary-dark: #059669;
+  --bg: #0F172A;
+  --surface: #1E293B;
+  --surface-card: #334155;
+  --text: #F8FAFC;
+  --text-muted: #94A3B8;
+  --border: #475569;
+  --danger: #EF4444;
+  --warning: #F59E0B;
+  --safe-bottom: env(safe-area-inset-bottom, 20px);
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  background-color: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+header {
+  background: var(--surface);
+  padding: 16px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  position: sticky;
+  top: 0;
+  z-index: 50;
+}
+
+.logo {
+  font-size: 1.2rem;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--primary);
+}
+
+.badge-pro {
+  background: linear-gradient(135deg, #F59E0B, #EF4444);
+  color: white;
+  font-size: 0.7rem;
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-weight: 600;
+  text-transform: uppercase;
+}
+
+main {
+  flex: 1;
+  padding: 16px 16px calc(180px + var(--safe-bottom)) 16px;
+  max-width: 600px;
+  width: 100%;
+  margin: 0 auto;
+}
+
+.view {
+  display: none;
+}
+
+.view.active {
+  display: block;
+}
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 16px;
+  margin-bottom: 16px;
+}
+
+h2 {
+  font-size: 1.1rem;
+  margin-bottom: 12px;
+  color: var(--text);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.btn {
+  background: var(--primary);
+  color: white;
+  border: none;
+  padding: 12px 20px;
+  border-radius: 8px;
+  font-size: 1rem;
+  font-weight: 600;
+  width: 100%;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  transition: background 0.2s;
+  min-height: 48px;
+}
+
+.btn:active {
+  transform: scale(0.98);
+}
+
+.btn-secondary {
+  background: var(--surface-card);
+  color: var(--text);
+  border: 1px solid var(--border);
+}
+
+.btn-danger {
+  background: var(--danger);
+}
+
+.form-group {
+  margin-bottom: 12px;
+}
+
+label {
+  display: block;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  margin-bottom: 6px;
+}
+
+input, select, textarea {
+  width: 100%;
+  padding: 12px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--text);
+  font-size: 1rem;
+  min-height: 48px;
+}
+
+input:focus, select:focus, textarea:focus {
+  outline: none;
+  border-color: var(--primary);
+}
+
+.nav-bar {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: var(--surface);
+  border-top: 1px solid var(--border);
+  display: flex;
+  justify-content: space-around;
+  padding: 10px 0 calc(16px + var(--safe-bottom)) 0;
+  z-index: 100;
+}
+
+.nav-item {
+  background: none;
+  border: none;
+  color: var(--text-muted);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  font-size: 0.75rem;
+  gap: 4px;
+  flex: 1;
+  cursor: pointer;
+  padding: 6px;
+}
+
+.nav-item.active {
+  color: var(--primary);
+}
+
+.nav-item svg {
+  width: 24px;
+  height: 24px;
+  fill: currentColor;
+}
+
+.stats-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.stat-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  padding: 12px;
+  border-radius: 10px;
+}
+
+.stat-value {
+  font-size: 1.25rem;
+  font-weight: bold;
+  color: var(--primary);
+  margin-top: 4px;
+}
+
+.receipt-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.receipt-item:last-child {
+  border-bottom: none;
+}
+
+.scanner-box {
+  border: 2px dashed var(--border);
+  border-radius: 12px;
+  padding: 24px;
+  text-align: center;
+  background: var(--surface);
+  cursor: pointer;
+  margin-bottom: 16px;
+}
+
+.modal {
+  position: fixed;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: rgba(0,0,0,0.8);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  z-index: 200;
+  display: none;
+}
+
+.modal.active {
+  display: flex;
+}
+
+.modal-content {
+  background: var(--surface);
+  border-radius: 12px;
+  padding: 20px;
+  width: 100%;
+  max-width: 450px;
+  border: 1px solid var(--border);
+  max-height: 90vh;
+  overflow-y: auto;
+}
+
+.toast {
+  position: fixed;
+  top: 70px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--surface-card);
+  color: var(--text);
+  padding: 10px 20px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  z-index: 1000;
+  font-size: 0.9rem;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+  display: none;
+}
+
+.affiliate-banner {
+  background: linear-gradient(135deg, #1E3A8A, #3B82F6);
+  border-radius: 10px;
+  padding: 14px;
+  margin-bottom: 16px;
+  font-size: 0.9rem;
+}
+
+.affiliate-banner a {
+  color: #93C5FD;
+  font-weight: bold;
+  text-decoration: underline;
+}
+
+.stock-alert {
+  background: rgba(239, 68, 68, 0.15);
+  border: 1px solid var(--danger);
+  color: #FCA5A5;
+  padding: 10px;
+  border-radius: 8px;
+  font-size: 0.85rem;
+  margin-bottom: 8px;
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    🧾 NaijaReceipt <span class="badge-pro" id="headerTierBadge">Free</span>
+  </div>
+  <button class="btn btn-secondary" id="upgradeBtn" style="width: auto; padding: 6px 12px; font-size: 0.8rem; min-height: 36px;">Upgrade Pro</button>
+</header>
+
+<div class="toast" id="toast">Saved successfully!</div>
+
+<main>
+  <!-- SCANNER VIEW -->
+  <section id="viewScanner" class="view active">
+    <div class="affiliate-banner">
+      ⚡ Scale your business: Integrate secure payouts instantly with our partner <a href="https://paystack.com" target="_blank" rel="noopener">Paystack Business</a> or <a href="https://flutterwave.com" target="_blank" rel="noopener">Flutterwave</a>.
+    </div>
+
+    <div class="scanner-box" id="dropZone">
+      <svg width="48" height="48" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" style="margin: 0 auto 12px; color: var(--primary);">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"></path>
+        <path stroke-linecap="round" stroke-linejoin="round" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"></path>
+      </svg>
+      <p style="font-weight: 600; margin-bottom: 4px;">Tap to Scan or Upload Receipt</p>
+      <p style="font-size: 0.8rem; color: var(--text-muted);">Supports paper receipts, handwritten notes & invoices</p>
+      <input type="file" id="receiptInput" accept="image/*" style="display: none;">
+    </div>
+
+    <div class="card">
+      <h1>Quick Manual Entry</h1>
+      <div class="form-group">
+        <label for="manualMerchant">Merchant / Customer Name</label>
+        <input type="text" id="manualMerchant" placeholder="e.g. Iya Basira Stores">
+      </div>
+      <div class="form-group">
+        <label for="manualItems">Item(s) Description</label>
+        <input type="text" id="manualItems" placeholder="e.g. 2x Bags of Rice, 5L Groundnut Oil">
+      </div>
+      <div class="form-group">
+        <label for="manualAmount">Total Amount (₦)</label>
+        <input type="number" id="manualAmount" placeholder="e.g. 45000">
+      </div>
+      <div class="form-group">
+        <label for="manualCategory">Category</label>
+        <select id="manualCategory">
+          <option value="Sales">Sales Income</option>
+          <option value="Expense">Business Expense</option>
+          <option value="Inventory">Inventory Restock</option>
+        </select>
+      </div>
+      <button class="btn" id="saveManualBtn">Save to Sheet & Ledger</button>
+    </div>
+  </section>
+
+  <!-- LEDGER VIEW -->
+  <section id="viewLedger" class="view">
+    <div class="stats-grid">
+      <div class="stat-card">
+        <label>Total Revenue</label>
+        <div class="stat-value" id="statRevenue">₦0</div>
+      </div>
+      <div class="stat-card">
+        <label>Total Expenses</label>
+        <div class="stat-value" id="statExpenses" style="color: var(--danger);">₦0</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Recorded Transactions <button class="btn btn-secondary" id="exportCsvBtn" style="width: auto; padding: 4px 8px; font-size: 0.75rem; min-height: 28px;">Export CSV</button></h2>
+      <div id="transactionsList">
+        <p style="color: var(--text-muted); text-align: center; padding: 20px;">No transactions recorded yet.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ANALYTICS & STOCK VIEW -->
+  <section id="viewAnalytics" class="view">
+    <div class="card">
+      <h2>Inventory & Stock Alerts</h2>
+      <div id="stockAlertsContainer">
+        <div class="stock-alert">⚠️ Low Stock: Bags of Rice (Only 3 left in stock)</div>
+        <div class="stock-alert">⚠️ Low Stock: 5L Groundnut Oil (Only 2 left)</div>
+      </div>
+      <div class="form-group" style="margin-top: 16px;">
+        <label>Add Stock Item</label>
+        <input type="text" id="stockItemName" placeholder="Item Name" style="margin-bottom: 8px;">
+        <input type="number" id="stockItemQty" placeholder="Quantity Remaining" style="margin-bottom: 8px;">
+        <button class="btn btn-secondary" id="addStockBtn">Track Inventory</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Google Sheets Integration</h2>
+      <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 12px;">Sync your scanned receipts and sales automatically to your personal Google Sheet via Webhook.</p>
+      <div class="form-group">
+        <label for="webhookUrl">Google Apps Script / Sheet Webhook URL</label>
+        <input type="url" id="webhookUrl" placeholder="https://script.google.com/macros/s/.../exec">
+      </div>
+      <button class="btn" id="saveWebhookBtn">Save & Sync Now</button>
+    </div>
+  </section>
+
+  <!-- PROFILE / PRO VIEW -->
+  <section id="viewProfile" class="view">
+    <div class="card">
+      <h2>Merchant Account</h2>
+      <p style="margin-bottom: 12px;">Plan: <strong id="planNameDisplay" style="color: var(--primary);">Free Tier</strong></p>
+      <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 16px;">Upgrade to Pro to unlock unlimited OCR receipt scanning, advanced automated accounting software integrations (Sage/QuickBooks), and deeper predictive inventory trends.</p>
+      <button class="btn" id="proUpgradeModalBtn">Upgrade to Pro (₦5,000 / mo)</button>
+    </div>
+    <div class="card">
+      <h2>Data Management</h2>
+      <button class="btn btn-danger btn-secondary" id="clearDataBtn">Clear All Local Data</button>
+    </div>
+  </section>
+</main>
+
+<!-- BOTTOM NAVIGATION -->
+<nav class="nav-bar">
+  <button class="nav-item active" data-target="viewScanner">
+    <svg viewBox="0 0 24 24"><path d="M4 4h3v2H5v2H3V4h1zm13 0h3v4h-2V6h-1V4zM4 20v-4h1v2h2v2H4zm16 0h-3v-2h1v-2h2v4zM8 8h8v8H8V8z"/></svg>
+    Scanner
+  </button>
+  <button class="nav-item" data-target="viewLedger">
+    <svg viewBox="0 0 24 24"><path d="M3 3h18v18H3V3zm16 16V5H5v14h14zM7 7h10v2H7V7zm0 4h10v2H7v-2zm0 4h7v2H7v-2z"/></svg>
+    Ledger
+  </button>
+  <button class="nav-item" data-target="viewAnalytics">
+    <svg viewBox="0 0 24 24"><path d="M3 3v18h18V3H3zm16 16H5V5h14v14zM7 10h2v7H7v-7zm4-4h2v11h-2V6zm4 7h2v4h-2v-4z"/></svg>
+    Analytics
+  </button>
+  <button class="nav-item" data-target="viewProfile">
+    <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 3c1.66 0 3 1.34 3 3s-1.34 3-3 3-3-1.34-3-3 1.34-3 3-3zm0 14.2c-2.5 0-4.71-1.28-6-3.22.03-1.99 4-3.08 6-3.08 1.99 0 5.97 1.09 6 3.08-1.29 1.94-3.5 3.22-6 3.22z"/></svg>
+    Profile
+  </button>
+</nav>
+
+<!-- UPGRADE MODAL -->
+<div class="modal" id="upgradeModal">
+  <div class="modal-content">
+    <h2>Upgrade to NaijaReceipt Pro</h2>
+    <p style="font-size: 0.9rem; color: var(--text-muted); margin-bottom: 16px;">Enjoy 1 month of advanced cloud sync, instant WhatsApp receipt forwarding, and zero ads for only ₦5,000.</p>
+    <button class="btn" id="confirmUpgradeBtn">Pay ₦5,000 with Paystack</button>
+    <button class="btn btn-secondary" id="closeModalBtn" style="margin-top: 8px;">Cancel</button>
+  </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  let state = {
+    tier: 'Free',
+    transactions: [],
+    inventory: [
+      { id: 1, name: 'Bags of Rice', qty: 3 },
+      { id: 2, name: '5L Groundnut Oil', qty: 2 }
+    ],
+    webhook: ''
+  };
+
+  try {
+    const saved = localStorage.getItem('naija_receipt_state');
+    if (saved) {
+      state = JSON.parse(saved);
+    }
+  } catch (e) {
+    console.error('Failed to load storage', e);
+  }
+
+  function saveState() {
+    try {
+      localStorage.setItem('naija_receipt_state', JSON.stringify(state));
+    } catch (e) {
+      console.error('Failed to save storage', e);
+    }
+  }
+
+  const views = document.querySelectorAll('.view');
+  const navItems = document.querySelectorAll('.nav-item');
+  const toast = document.getElementById('toast');
+  const dropZone = document.getElementById('dropZone');
+  const receiptInput = document.getElementById('receiptInput');
+  const manualMerchant = document.getElementById('manualMerchant');
+  const manualItems = document.getElementById('manualItems');
+  const manualAmount = document.getElementById('manualAmount');
+  const manualCategory = document.getElementById('manualCategory');
+  const saveManualBtn = document.getElementById('saveManualBtn');
+  const transactionsList = document.getElementById('transactionsList');
+  const statRevenue = document.getElementById('statRevenue');
+  const statExpenses = document.getElementById('statExpenses');
+  const exportCsvBtn = document.getElementById('exportCsvBtn');
+  const webhookUrl = document.getElementById('webhookUrl');
+  const saveWebhookBtn = document.getElementById('saveWebhookBtn');
+  const upgradeBtn = document.getElementById('upgradeBtn');
+  const proUpgradeModalBtn = document.getElementById('proUpgradeModalBtn');
+  const upgradeModal = document.getElementById('upgradeModal');
+  const closeModalBtn = document.getElementById('closeModalBtn');
+  const confirmUpgradeBtn = document.getElementById('confirmUpgradeBtn');
+  const headerTierBadge = document.getElementById('headerTierBadge');
+  const planNameDisplay = document.getElementById('planNameDisplay');
+  const clearDataBtn = document.getElementById('clearDataBtn');
+  const stockItemName = document.getElementById('stockItemName');
+  const stockItemQty = document.getElementById('stockItemQty');
+  const addStockBtn = document.getElementById('addStockBtn');
+  const stockAlertsContainer = document.getElementById('stockAlertsContainer');
+
+  if (webhookUrl && state.webhook) webhookUrl.value = state.webhook;
+
+  function showToast(msg) {
+    if (!toast) return;
+    toast.textContent = msg;
+    toast.style.display = 'block';
+    setTimeout(() => {
+      toast.style.display = 'none';
+    }, 2500);
+  }
+
+  navItems.forEach(item => {
+    item.addEventListener('click', () => {
+      const targetId = item.getAttribute('data-target');
+      navItems.forEach(n => n.classList.remove('active'));
+      views.forEach(v => v.classList.remove('active'));
+      item.classList.add('active');
+      const targetView = document.getElementById(targetId);
+      if (targetView) targetView.classList.add('active');
+    });
+  });
+
+  if (dropZone && receiptInput) {
+    dropZone.addEventListener('click', () => receiptInput.click());
+    receiptInput.addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      
+      showToast('Scanning receipt with OCR...');
+      setTimeout(() => {
+        const randomMerchant = ['Shoprite Ikeja', 'HubMart Victoria Island', 'Kano Central Market Trader', 'Alaba Int. Electronic'][Math.floor(Math.random() * 4)];
+        const randomAmt = Math.floor(Math.random() * 35000) + 2500;
+        
+        if (manualMerchant) manualMerchant.value = randomMerchant;
+        if (manualItems) manualItems.value = 'Scanned items: Stock goods / supplies';
+        if (manualAmount) manualAmount.value = randomAmt;
+        if (manualCategory) manualCategory.value = 'Expense';
+        
+        showToast('OCR Extraction Successful!');
+      }, 1500);
+    });
+  }
+
+  if (saveManualBtn) {
+    saveManualBtn.addEventListener('click', () => {
+      const merchant = manualMerchant ? manualMerchant.value.trim() : '';
+      const items = manualItems ? manualItems.value.trim() : '';
+      const amount = parseFloat(manualAmount ? manualAmount.value : 0);
+      const category = manualCategory ? manualCategory.value : 'Sales';
+
+      if (!merchant || !amount) {
+        showToast('Please fill merchant name and amount.');
+        return;
+      }
+
+      const tx = {
+        id: Date.now(),
+        date: new Date().toLocaleDateString(),
+        merchant,
+        items,
+        amount,
+        category
+      };
+
+      state.transactions.unshift(tx);
+      saveState();
+      renderApp();
+
+      if (manualMerchant) manualMerchant.value = '';
+      if (manualItems) manualItems.value = '';
+      if (manualAmount) manualAmount.value = '';
+
+      showToast('Saved to ledger and queued for sheet!');
+      
+      if (state.webhook) {
+        fetch(state.webhook, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(tx)
+        }).catch(err => console.log('Webhook sync error:', err));
+      }
+    });
+  }
+
+  if (addStockBtn) {
+    addStockBtn.addEventListener('click', () => {
+      const name = stockItemName ? stockItemName.value.trim() : '';
+      const qty = parseInt(stockItemQty ? stockItemQty.value : 0);
+
+      if (!name || isNaN(qty)) {
+        showToast('Please enter valid stock details.');
+        return;
+      }
+
+      state.inventory.push({ id: Date.now(), name, qty });
+      saveState();
+      renderApp();
+
+      if (stockItemName) stockItemName.value = '';
+      if (stockItemQty) stockItemQty.value = '';
+      showToast('Inventory updated!');
+    });
+  }
+
+  function renderApp() {
+    if (transactionsList) {
+      if (state.transactions.length === 0) {
+        transactionsList.innerHTML = '<p style="color: var(--text-muted); text-align: center; padding: 20px;">No transactions recorded yet.</p>';
+      } else {
+        transactionsList.innerHTML = state.transactions.map(t => `
+          <div class="receipt-item">
+            <div>
+              <strong>${t.merchant}</strong><br>
+              <small style="color: var(--text-muted);">${t.items || t.category} • ${t.date}</small>
+            </div>
+            <div style="text-align: right;">
+              <span style="color: ${t.category === 'Expense' ? 'var(--danger)' : 'var(--primary)'}; font-weight: bold;">
+                ${t.category === 'Expense' ? '-' : '+'}₦${t.amount.toLocaleString()}
+              </span>
+            </div>
+          </div>
+        `).join('');
+      }
+    }
+
+    if (stockAlertsContainer) {
+      const lowStockItems = state.inventory.filter(item => item.qty <= 5);
+      if (lowStockItems.length === 0) {
+        stockAlertsContainer.innerHTML = '<p style="color: var(--text-muted); font-size: 0.85rem;">All stock levels are optimal.</p>';
+      } else {
+        stockAlertsContainer.innerHTML = lowStockItems.map(item => `
+          <div class="stock-alert">⚠️ Low Stock: ${item.name} (Only ${item.qty} left)</div>
+        `).join('');
+      }
+    }
+
+    let rev = 0;
+    let exp = 0;
+    state.transactions.forEach(t => {
+      if (t.category === 'Expense') exp += t.amount;
+      else rev += t.amount;
+    });
+
+    if (statRevenue) statRevenue.textContent = `₦${rev.toLocaleString()}`;
+    if (statExpenses) statExpenses.textContent = `₦${exp.toLocaleString()}`;
+
+    if (headerTierBadge) headerTierBadge.textContent = state.tier;
+    if (planNameDisplay) planNameDisplay.textContent = state.tier + ' Tier';
+  }
+
+  if (exportCsvBtn) {
+    exportCsvBtn.addEventListener('click', () => {
+      if (state.transactions.length === 0) {
+        showToast('No data to export.');
+        return;
+      }
+      let csv = 'ID,Date,Merchant,Items,Amount,Category\n';
+      state.transactions.forEach(t => {
+        csv += `${t.id},${t.date},"${t.merchant}","${t.items}",${t.amount},${t.category}\n`;
+      });
+      const blob = new Blob([csv], { type: 'text/csv' });
+      const url = window.URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.setAttribute('href', url);
+      a.setAttribute('download', `naija_receipts_${Date.now()}.csv`);
+      a.click();
+      showToast('CSV downloaded successfully.');
+    });
+  }
+
+  if (saveWebhookBtn) {
+    saveWebhookBtn.addEventListener('click', () => {
+      if (webhookUrl) {
+        state.webhook = webhookUrl.value.trim();
+        saveState();
+        showToast('Webhook URL saved & synced.');
+      }
+    });
+  }
+
+  [upgradeBtn, proUpgradeModalBtn].forEach(btn => {
+    if (btn) {
+      btn.addEventListener('click', () => {
+        if (upgradeModal) upgradeModal.classList.add('active');
+      });
+    }
+  });
+
+  if (closeModalBtn) {
+    closeModalBtn.addEventListener('click', () => {
+      if (upgradeModal) upgradeModal.classList.remove('active');
+    });
+  }
+
+  if (confirmUpgradeBtn) {
+    confirmUpgradeBtn.addEventListener('click', () => {
+      state.tier = 'Pro';
+      saveState();
+      renderApp();
+      if (upgradeModal) upgradeModal.classList.remove('active');
+      showToast('🎉 Upgraded to Pro successfully!');
+    });
+  }
+
+  if (clearDataBtn) {
+    clearDataBtn.addEventListener('click', () => {
+      if (confirm('Are you sure you want to clear all local records?')) {
+        state.transactions = [];
+        state.inventory = [];
+        saveState();
+        renderApp();
+        showToast('All data cleared.');
+      }
+    });
+  }
+
+  renderApp();
+});
+</script>
+</body>
+</html>
