@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AgriPulse NG</title>
+<meta name="description" content="AgriPulse NG – a low‑data web dashboard that aggregates real‑time market prices for staple crops (tomatoes, maize, rice) from multiple Nigerian wholesale markets.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='0.9em' font-size='90'%3E🌾%3C/text%3E%3C/svg%3E">
+<style>
+:root{
+  --bg:#f5f5f5;
+  --txt:#111;
+  --accent:#006400;
+  --card:#fff;
+  --border:#ddd;
+}
+html{box-sizing:border-box;font-family:sans-serif;background:var(--bg);color:var(--txt);}
+*,*::before,*::after{box-sizing:inherit;margin:0;padding:0;}
+body{
+  padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+}
+header{
+  background:var(--accent);
+  color:#fff;
+  padding:1rem;
+  text-align:center;
+}
+h1{font-size:1.5rem;}
+main{
+  padding:1rem;
+  /* extra bottom padding to keep content clear of the fixed bar */
+  padding-bottom:calc(1rem + 80px + env(safe-area-inset-bottom));
+  max-width:600px;
+  margin:auto;
+}
+section{
+  margin-bottom:2rem;
+  background:var(--card);
+  border:1px solid var(--border);
+  border-radius:8px;
+  padding:1rem;
+}
+h2{
+  font-size:1.2rem;
+  margin-bottom:0.5rem;
+  color:var(--accent);
+}
+#price-list{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:0.5rem;
+}
+.price-card{
+  background:var(--bg);
+  border:1px solid var(--border);
+  border-radius:6px;
+  padding:0.5rem;
+  text-align:center;
+}
+.price-card span{
+  display:block;
+  font-weight:bold;
+}
+button{
+  min-height:44px;
+  padding:0.5rem 1rem;
+  background:var(--accent);
+  color:#fff;
+  border:none;
+  border-radius:6px;
+  font-size:1rem;
+  cursor:pointer;
+}
+button:disabled{
+  opacity:0.6;
+  cursor:not-allowed;
+}
+label{
+  display:block;
+  margin-top:1rem;
+  font-weight:600;
+}
+select{
+  width:100%;
+  padding:0.5rem;
+  margin-top:0.3rem;
+  border:1px solid var(--border);
+  border-radius:6px;
+}
+.switch{
+  position:relative;
+  display:inline-block;
+  width:48px;
+  height:28px;
+  margin-right:0.5rem;
+  vertical-align:middle;
+}
+.switch input{
+  opacity:0;
+  width:0;
+  height:0;
+}
+.slider{
+  position:absolute;
+  cursor:pointer;
+  top:0;left:0;right:0;bottom:0;
+  background:#ccc;
+  transition:.4s;
+  border-radius:28px;
+}
+.slider:before{
+  position:absolute;
+  content:"";
+  height:22px;width:22px;
+  left:3px;bottom:3px;
+  background:#fff;
+  transition:.4s;
+  border-radius:50%;
+}
+input:checked+.slider{
+  background:var(--accent);
+}
+input:checked+.slider:before{
+  transform:translateX(20px);
+}
+.bottom-bar{
+  position:fixed;
+  left:0;right:0;bottom:0;
+  background:#fff;
+  border-top:1px solid var(--border);
+  display:flex;
+  justify-content:space-around;
+  padding:0.3rem 0;
+}
+.bottom-btn{
+  flex:1;
+  margin:0 0.2rem;
+  background:none;
+  color:var(--accent);
+  border:1px solid var(--accent);
+}
+.bottom-btn:active{
+  background:var(--accent);
+  color:#fff;
+}
+@media (min-width:600px){
+  body{font-size:1rem;}
+}
+</style>
+</head>
+<body>
+<header>
+  <h1>AgriPulse NG</h1>
+</header>
+<main id="main-content">
+  <section id="price-section">
+    <h2>Market Prices</h2>
+    <div id="price-list" aria-live="polite"></div>
+    <p id="last-updated"></p>
+    <button id="refresh-btn">Refresh Prices</button>
+  </section>
+  <section id="settings-section">
+    <h2>Settings</h2>
+    <label for="market-select">Market</label>
+    <select id="market-select" aria-label="Select market"></select>
+
+    <label class="switch">
+      <input type="checkbox" id="subscribe-toggle" aria-label="Subscribe to remove ads">
+      <span class="slider"></span>
+    </label>
+    <span>Subscribe (remove ads)</span>
+
+    <label class="switch">
+      <input type="checkbox" id="sms-toggle" aria-label="Enable SMS alerts">
+      <span class="slider"></span>
+    </label>
+    <span>SMS Alerts</span>
+  </section>
+</main>
+<footer class="bottom-bar">
+  <button id="home-btn" class="bottom-btn">Home</button>
+  <button id="settings-btn" class="bottom-btn">Settings</button>
+</footer>
+<script>
+(() => {
+  const dummyData = {
+    "Lagos Central": { tomatoes: 350, maize: 210, rice: 480 },
+    "Abuja North": { tomatoes: 340, maize: 205, rice: 470 },
+    "Kano West":   { tomatoes: 330, maize: 200, rice: 460 }
+  };
+  const crops = ["tomatoes","maize","rice"];
+  const priceListEl = document.getElementById("price-list");
+  const lastUpdatedEl = document.getElementById("last-updated");
+  const refreshBtn = document.getElementById("refresh-btn");
+  const marketSelect = document.getElementById("market-select");
+  const subscribeToggle = document.getElementById("subscribe-toggle");
+  const smsToggle = document.getElementById("sms-toggle");
+  const homeBtn = document.getElementById("home-btn");
+  const settingsBtn = document.getElementById("settings-btn");
+  const mainContent = document.getElementById("main-content");
+
+  const storage = {
+    get(key, fallback) {
+      try {
+        const v = localStorage.getItem(key);
+        return v===null ? fallback : JSON.parse(v);
+      } catch {
+        return fallback;
+      }
+    },
+    set(key, value) {
+      try { localStorage.setItem(key, JSON.stringify(value)); } catch {}
+    }
+  };
+
+  function initMarkets() {
+    if (!marketSelect) return;
+    Object.keys(dummyData).forEach(m => {
+      const opt = document.createElement("option");
+      opt.value = m;
+      opt.textContent = m;
+      marketSelect.appendChild(opt);
+    });
+    const saved = storage.get("selectedMarket", Object.keys(dummyData)[0]);
+    marketSelect.value = saved;
+  }
+
+  function renderPrices(data) {
+    if (!priceListEl) return;
+    priceListEl.innerHTML = "";
+    crops.forEach(crop => {
+      const card = document.createElement("div");
+      card.className = "price-card";
+
+      const name = document.createElement("div");
+      name.textContent = crop.charAt(0).toUpperCase() + crop.slice(1);
+      const value = document.createElement("span");
+      value.textContent = "₦" + (data[crop] ?? "—");
+
+      card.appendChild(name);
+      card.appendChild(value);
+      priceListEl.appendChild(card);
+    });
+  }
+
+  function fetchPrices(market) {
+    return new Promise(resolve => {
+      setTimeout(() => {
+        const base = dummyData[market];
+        const variation = {};
+        crops.forEach(c => {
+          const delta = Math.floor(Math.random()*11)-5;
+          variation[c] = base[c] + delta;
+        });
+        resolve(variation);
+      }, 500);
+    });
+  }
+
+  async function refreshPrices() {
+    if (!refreshBtn) return;
+    refreshBtn.disabled = true;
+    const market = marketSelect?.value || Object.keys(dummyData)[0];
+    try {
+      const data = await fetchPrices(market);
+      renderPrices(data);
+      const now = new Date();
+      lastUpdatedEl.textContent = "Last updated: " + now.toLocaleString();
+    } finally {
+      refreshBtn.disabled = false;
+    }
+  }
+
+  if (refreshBtn) refreshBtn.addEventListener("click", refreshPrices);
+  if (marketSelect) marketSelect.addEventListener("change", e => {
+    storage.set("selectedMarket", e.target.value);
+    refreshPrices();
+  });
+  if (subscribeToggle) {
+    subscribeToggle.checked = storage.get("subscribed", false);
+    subscribeToggle.addEventListener("change", e => storage.set("subscribed", e.target.checked));
+  }
+  if (smsToggle) {
+    smsToggle.checked = storage.get("smsEnabled", false);
+    smsToggle.addEventListener("change", e => storage.set("smsEnabled", e.target.checked));
+  }
+  if (homeBtn) homeBtn.addEventListener("click", () => {
+    mainContent.scrollTo({top:0,behavior:"smooth"});
+  });
+  if (settingsBtn) settingsBtn.addEventListener("click", () => {
+    const settingsSection = document.getElementById("settings-section");
+    if (settingsSection) settingsSection.scrollIntoView({behavior:"smooth"});
+  });
+
+  initMarkets();
+  refreshPrices();
+
+  setInterval(() => {
+    const now = new Date();
+    document.title = `AgriPulse NG – ${now.toLocaleTimeString()}`;
+  }, 60000);
+})();
+</script>
+</body>
+</html>
