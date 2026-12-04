@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Daily Exam‑Prep WhatsApp Micro‑Lesson Service</title>
+<meta name="description" content="Daily Exam‑Prep WhatsApp Micro‑Lesson Service. This should help: Delivers bite‑size WAEC/NECO/JAMB study tips, practice questions, and timetable reminders ">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='0.9em' font-size='90'%3E📚%3C/text%3E%3C/svg%3E">
+<style>
+:root{
+  --primary:#0066cc;
+  --bg:#f9f9f9;
+  --text:#111;
+  --contrast:#fff;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --primary:#66aaff;
+    --bg:#111;
+    --text:#eee;
+    --contrast:#000;
+  }
+}
+html,body{
+  margin:0;
+  padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  font-family:system-ui,sans-serif;
+  background:var(--bg);
+  color:var(--text);
+  min-height:100vh;
+  display:flex;
+  flex-direction:column;
+}
+header{
+  text-align:center;
+  padding:1rem;
+  background:var(--primary);
+  color:var(--contrast);
+}
+main{
+  flex:1;
+  padding:1rem;
+  /* Ensure content never hides behind the fixed bottom bar */
+  padding-bottom:calc(3rem + env(safe-area-inset-bottom));
+}
+h1{
+  margin:0;
+  font-size:1.5rem;
+}
+p{
+  line-height:1.5;
+}
+form{
+  display:flex;
+  flex-direction:column;
+  gap:0.75rem;
+}
+label{
+  font-weight:600;
+}
+input, select, button{
+  font:inherit;
+  padding:0.75rem;
+  border:1px solid #ccc;
+  border-radius:4px;
+}
+input:focus, select:focus, button:focus{
+  outline:2px solid var(--primary);
+  outline-offset:2px;
+}
+button{
+  background:var(--primary);
+  color:var(--contrast);
+  border:none;
+  cursor:pointer;
+  min-height:44px;
+}
+button:active{
+  background:#004999;
+}
+footer{
+  text-align:center;
+  padding:0.5rem;
+  background:var(--primary);
+  color:var(--contrast);
+  font-size:0.85rem;
+}
+.fixed-bottom{
+  position:fixed;
+  left:0;
+  right:0;
+  bottom:0;
+  background:var(--primary);
+  color:var(--contrast);
+  text-align:center;
+  padding:0.5rem env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  min-height:2.5rem;
+}
+</style>
+</head>
+<body>
+<header>
+  <h1>📚 Daily Exam‑Prep</h1>
+  <div id="currentTime" aria-live="polite"></div>
+</header>
+<main id="mainContent">
+  <section id="intro">
+    <p>Get bite‑size WAEC, NECO &amp; JAMB study tips, practice questions, and timetable reminders on WhatsApp each morning. Free tier is ad‑supported; upgrade for premium content.</p>
+  </section>
+  <section id="formSection">
+    <form id="signupForm" novalidate>
+      <label for="phone">WhatsApp Phone (e.g., +2348xxxxxxxx)</label>
+      <input type="tel" id="phone" name="phone" placeholder="+2348..." required aria-required="true">
+      
+      <label for="exam">Select Exam</label>
+      <select id="exam" name="exam" required aria-required="true">
+        <option value="">Choose…</option>
+        <option value="WAEC">WAEC</option>
+        <option value="NECO">NECO</option>
+        <option value="JAMB">JAMB</option>
+      </select>
+      
+      <fieldset>
+        <legend>Tier</legend>
+        <label><input type="radio" name="tier" value="free" checked> Free (ads)</label>
+        <label><input type="radio" name="tier" value="premium"> Premium ($2/month)</label>
+      </fieldset>
+      
+      <button type="submit">Start Service</button>
+    </form>
+  </section>
+  <section id="statusSection" hidden>
+    <h2>Your Subscription</h2>
+    <p id="subDetails"></p>
+    <button id="cancelBtn">Cancel Subscription</button>
+  </section>
+</main>
+<div class="fixed-bottom">
+  © 2026 Daily Exam‑Prep
+</div>
+
+<script>
+(() => {
+  // Utility shortcuts
+  const $ = (id) => document.getElementById(id);
+  const formatTime = (date) => date.toLocaleTimeString([], {hour:'2-digit', minute:'2-digit', second:'2-digit'});
+  const formatDate = (date) => date.toLocaleDateString([], {weekday:'short', year:'numeric', month:'short', day:'numeric'});
+  const getNextReminder = () => {
+    const now = new Date();
+    const next = new Date(now);
+    next.setHours(7,0,0,0);
+    if (now >= next) next.setDate(next.getDate() + 1);
+    return next;
+  };
+  const saveSub = (data) => {
+    try { localStorage.setItem('examPrepSub', JSON.stringify(data)); } catch (e) {}
+  };
+  const loadSub = () => {
+    try { return JSON.parse(localStorage.getItem('examPrepSub')); } catch (e) { return null; }
+  };
+  const clearSub = () => {
+    try { localStorage.removeItem('examPrepSub'); } catch (e) {}
+  };
+
+  // Live clock
+  const timeEl = $('currentTime');
+  const updateTime = () => {
+    if (!timeEl) return;
+    const now = new Date();
+    timeEl.textContent = `${formatDate(now)} ${formatTime(now)}`;
+  };
+  setInterval(updateTime, 1000);
+  updateTime();
+
+  // Elements
+  const form = $('signupForm');
+  const statusSec = $('statusSection');
+  const subDetails = $('subDetails');
+  const cancelBtn = $('cancelBtn');
+  const formSec = $('formSection');
+
+  // Render subscription status
+  const renderStatus = () => {
+    const sub = loadSub();
+    if (sub) {
+      const next = new Date(sub.nextReminder);
+      subDetails.textContent = `Phone: ${sub.phone} | Exam: ${sub.exam} | Tier: ${sub.tier} | Next reminder: ${formatDate(next)} ${formatTime(next)}`;
+      statusSec.hidden = false;
+      formSec.hidden = true;
+    } else {
+      statusSec.hidden = true;
+      formSec.hidden = false;
+    }
+  };
+
+  // Form submission
+  if (form) {
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const phone = $('phone')?.value.trim();
+      const exam = $('exam')?.value;
+      const tier = document.querySelector('input[name="tier"]:checked')?.value;
+      if (!phone || !exam) {
+        alert('Please fill all required fields.');
+        return;
+      }
+      const nextReminder = getNextReminder();
+      const sub = { phone, exam, tier, nextReminder: nextReminder.toISOString() };
+      saveSub(sub);
+      renderStatus();
+    });
+  }
+
+  // Cancel subscription
+  if (cancelBtn) {
+    cancelBtn.addEventListener('click', () => {
+      if (confirm('Cancel your subscription?')) {
+        clearSub();
+        renderStatus();
+      }
+    });
+  }
+
+  // Initial UI state
+  renderStatus();
+})();
+</script>
+</body>
+</html>
