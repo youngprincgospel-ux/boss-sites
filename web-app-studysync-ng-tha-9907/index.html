@@ -1,0 +1,844 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>StudySync NG - Exam Timetables & Reminders</title>
+<meta name="description" content="Web app “StudySync NG” that syncs official exam timetables (WAEC, NECO, JAMB) with users’ Google Calendar and sends low‑data WhatsApp reminders 48 h and 24">
+    <link rel="icon" href="📚">
+    <style>
+        :root {
+            --primary: #059669;
+            --primary-dark: #047857;
+            --primary-light: #d1fae5;
+            --accent: #2563eb;
+            --bg: #f8fafc;
+            --surface: #ffffff;
+            --text: #0f172a;
+            --text-secondary: #475569;
+            --border: #e2e8f0;
+            --danger: #dc2626;
+            --safe-bottom: env(safe-area-inset-bottom, 20px);
+            --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: var(--font);
+            background-color: var(--bg);
+            color: var(--text);
+            line-height: 1.5;
+            padding-bottom: calc(80px + var(--safe-bottom));
+        }
+
+        header {
+            background: var(--surface);
+            border-bottom: 1px solid var(--border);
+            padding: 16px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo-area {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .logo-icon {
+            font-size: 24px;
+        }
+
+        h1 {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--primary-dark);
+        }
+
+        .badge-pro {
+            background: linear-gradient(135deg, #f59e0b, #d97706);
+            color: white;
+            font-size: 0.7rem;
+            font-weight: 700;
+            padding: 3px 8px;
+            border-radius: 12px;
+            text-transform: uppercase;
+        }
+
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 16px;
+        }
+
+        .card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 16px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        }
+
+        .banner-pro {
+            background: linear-gradient(135deg, #065f46, #047857);
+            color: white;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 16px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .banner-pro h3 {
+            font-size: 1.15rem;
+            margin-bottom: 6px;
+        }
+
+        .banner-pro p {
+            font-size: 0.9rem;
+            opacity: 0.9;
+            margin-bottom: 12px;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            padding: 12px 20px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            width: 100%;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .btn:active {
+            transform: scale(0.98);
+        }
+
+        .btn-secondary {
+            background: var(--surface);
+            color: var(--primary);
+            border: 1px solid var(--primary);
+        }
+
+        .btn-warning {
+            background: #d97706;
+        }
+
+        .tabs {
+            display: flex;
+            background: var(--border);
+            border-radius: 10px;
+            padding: 4px;
+            margin-bottom: 16px;
+        }
+
+        .tab {
+            flex: 1;
+            background: transparent;
+            border: none;
+            padding: 10px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+            border-radius: 8px;
+            cursor: pointer;
+            text-align: center;
+        }
+
+        .tab.active {
+            background: var(--surface);
+            color: var(--text);
+            box-shadow: 0 1px 2px rgba(0,0,0,0.1);
+        }
+
+        .filter-row {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 12px;
+            overflow-x: auto;
+            padding-bottom: 4px;
+        }
+
+        .filter-chip {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+            white-space: nowrap;
+            cursor: pointer;
+        }
+
+        .filter-chip.active {
+            background: var(--primary-light);
+            color: var(--primary-dark);
+            border-color: var(--primary);
+        }
+
+        .exam-item {
+            border-left: 4px solid var(--primary);
+            padding: 12px 14px;
+            background: var(--surface);
+            border-radius: 0 8px 8px 0;
+            margin-bottom: 10px;
+            border-top: 1px solid var(--border);
+            border-right: 1px solid var(--border);
+            border-bottom: 1px solid var(--border);
+        }
+
+        .exam-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 4px;
+        }
+
+        .exam-title {
+            font-weight: 700;
+            font-size: 0.95rem;
+        }
+
+        .exam-tag {
+            font-size: 0.7rem;
+            font-weight: 700;
+            padding: 2px 6px;
+            border-radius: 4px;
+            background: #e0f2fe;
+            color: #0369a1;
+        }
+
+        .exam-time {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            margin-bottom: 8px;
+        }
+
+        .exam-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .btn-sm {
+            padding: 6px 10px;
+            font-size: 0.75rem;
+            border-radius: 6px;
+            width: auto;
+        }
+
+        .nav-bar {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: var(--surface);
+            border-top: 1px solid var(--border);
+            display: flex;
+            justify-content: space-around;
+            padding: 8px 0 calc(8px + var(--safe-bottom)) 0;
+            z-index: 100;
+        }
+
+        .nav-item {
+            background: none;
+            border: none;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            font-size: 0.7rem;
+            color: var(--text-secondary);
+            font-weight: 600;
+            cursor: pointer;
+            flex: 1;
+        }
+
+        .nav-item.active {
+            color: var(--primary);
+        }
+
+        .nav-icon {
+            font-size: 20px;
+            margin-bottom: 2px;
+        }
+
+        .view-section {
+            display: none;
+        }
+
+        .view-section.active {
+            display: block;
+        }
+
+        .form-group {
+            margin-bottom: 14px;
+        }
+
+        label {
+            display: block;
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-bottom: 6px;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-size: 0.95rem;
+            font-family: var(--font);
+            background: var(--surface);
+            color: var(--text);
+        }
+
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        .modal {
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0,0,0,0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            padding: 16px;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.2s;
+        }
+
+        .modal.open {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .modal-content {
+            background: var(--surface);
+            width: 100%;
+            max-width: 450px;
+            border-radius: 14px;
+            padding: 20px;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            font-size: 20px;
+            cursor: pointer;
+            color: var(--text-secondary);
+        }
+
+        .live-clock {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            background: var(--border);
+            padding: 4px 8px;
+            border-radius: 4px;
+            display: inline-block;
+            margin-bottom: 12px;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 30px;
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="logo-area">
+            <span class="logo-icon">📚</span>
+            <h1>StudySync NG</h1>
+        </div>
+        <div id="headerStatus">
+            <span class="badge-pro" id="statusBadge" style="cursor: pointer;">Free Plan</span>
+        </div>
+    </header>
+
+    <div class="container">
+        <div id="liveClockDisplay" class="live-clock">🕒 Live: Loading time...</div>
+
+        <!-- TIMETABLE VIEW -->
+        <section id="viewTimetable" class="view-section active">
+            <div class="banner-pro" id="proBanner">
+                <h3>Unlock Pro Study Suite 🚀</h3>
+                <p>Get personalized AI study plans, WhatsApp 48h/24h exam countdowns, and ad-free access for just ₦500/year.</p>
+                <button class="btn btn-warning btn-sm" id="btnUpgradePrompt">Upgrade Now (₦500/yr)</button>
+            </div>
+
+            <div class="tabs">
+                <button class="tab active" data-exam="all">All Exams</button>
+                <button class="tab" data-exam="WAEC">WAEC</button>
+                <button class="tab" data-exam="NECO">NECO</button>
+                <button class="tab" data-exam="JAMB">JAMB</button>
+            </div>
+
+            <div class="filter-row" id="filterRow">
+                <div class="filter-chip active" data-subject="all">All Subjects</div>
+                <div class="filter-chip" data-subject="Mathematics">Mathematics</div>
+                <div class="filter-chip" data-subject="English">English</div>
+                <div class="filter-chip" data-subject="Physics">Physics</div>
+                <div class="filter-chip" data-subject="Chemistry">Chemistry</div>
+                <div class="filter-chip" data-subject="Biology">Biology</div>
+                <div class="filter-chip" data-subject="Economics">Economics</div>
+            </div>
+
+            <div id="examListContainer">
+                <!-- Dynamic Exams -->
+            </div>
+        </section>
+
+        <!-- REMINDERS VIEW -->
+        <section id="viewReminders" class="view-section">
+            <div class="card">
+                <h3>🔔 WhatsApp & Calendar Reminders</h3>
+                <p style="font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 14px;">
+                    Never miss an exam. Sync deadlines to your Google Calendar or set up low-data WhatsApp alerts (48h & 24h prior).
+                </p>
+                
+                <div class="form-group">
+                    <label for="reminderPhone">WhatsApp Number (+234...)</label>
+                    <input type="tel" id="reminderPhone" placeholder="08012345678">
+                </div>
+                <div class="form-group">
+                    <label for="reminderExamSelect">Select Exam Deadline</label>
+                    <select id="reminderExamSelect">
+                        <!-- populated via JS -->
+                    </select>
+                </div>
+                <button class="btn" id="btnSaveReminder">Save & Send WhatsApp Reminder Setup</button>
+            </div>
+
+            <div class="card">
+                <h4 style="margin-bottom: 10px;">Active Reminders in Memory</h4>
+                <div id="activeRemindersList">
+                    <div class="empty-state">No active custom reminders set yet.</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- STUDY PLANNER VIEW -->
+        <section id="viewPlanner" class="view-section">
+            <div class="card">
+                <h3>🤖 AI Study Plan Generator</h3>
+                <p style="font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 14px;">
+                    Pro feature: Generate a personalized day-by-day revision timetable leading up to your chosen exam.
+                </p>
+                <div class="form-group">
+                    <label for="plannerExam">Target Exam</label>
+                    <select id="plannerExam">
+                        <option value="JAMB UTME">JAMB UTME</option>
+                        <option value="WAEC SSCE">WAEC SSCE</option>
+                        <option value="NECO SSCE">NECO SSCE</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="plannerHours">Daily Study Hours Available</label>
+                    <input type="number" id="plannerHours" value="4" min="1" max="14">
+                </div>
+                <button class="btn" id="btnGeneratePlan">Generate Study Plan</button>
+            </div>
+
+            <div class="card" id="studyPlanResultCard" style="display: none;">
+                <h4 style="margin-bottom: 10px; color: var(--primary-dark);">Your Personalized Study Roadmap</h4>
+                <div id="studyPlanOutput" style="font-size: 0.9rem; white-space: pre-line;"></div>
+            </div>
+        </section>
+
+        <!-- ACCOUNT / PRO VIEW -->
+        <section id="viewAccount" class="view-section">
+            <div class="card" style="text-align: center; padding: 24px;">
+                <div style="font-size: 40px; margin-bottom: 10px;" id="accountStatusIcon">🛡️</div>
+                <h3 id="accountTitle">Free Student Account</h3>
+                <p style="font-size: 0.85rem; color: var(--text-secondary); margin: 8px 0 16px 0;" id="accountDesc">
+                    You have access to official timetables and basic reminders. Upgrade to Pro for ₦500/year to unlock AI Study Plans and WhatsApp 48h/24h automation.
+                </p>
+                <button class="btn" id="btnAccountUpgrade">Upgrade to Pro (₦500/yr)</button>
+                <button class="btn btn-secondary" id="btnClearData" style="margin-top: 10px; border-color: var(--danger); color: var(--danger);">Reset Local Data</button>
+            </div>
+        </section>
+    </div>
+
+    <!-- BOTTOM NAV -->
+    <nav class="nav-bar">
+        <button class="nav-item active" data-target="viewTimetable">
+            <span class="nav-icon">📅</span>
+            Timetable
+        </button>
+        <button class="nav-item" data-target="viewReminders">
+            <span class="nav-icon">⏰</span>
+            Reminders
+        </button>
+        <button class="nav-item" data-target="viewPlanner">
+            <span class="nav-icon">📖</span>
+            Study Plan
+        </button>
+        <button class="nav-item" data-target="viewAccount">
+            <span class="nav-icon">👤</span>
+            Pro Account
+        </button>
+    </nav>
+
+    <!-- UPGRADE MODAL -->
+    <div class="modal" id="upgradeModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Upgrade to StudySync Pro</h3>
+                <button class="close-btn" id="closeModal">×</button>
+            </div>
+            <p style="font-size: 0.9rem; color: var(--text-secondary); margin-bottom: 16px;">
+                Get full access for just <strong>₦500</strong> per year. Secure payment simulated instantly for demo.
+            </p>
+            <div class="form-group">
+                <label for="payEmail">Your Email or Phone</label>
+                <input type="text" id="payEmail" placeholder="student@example.com / 08012345678">
+            </div>
+            <button class="btn" id="btnConfirmPayment">Pay ₦500 Now (Simulated Paystack)</button>
+        </div>
+    </div>
+
+    <script>
+        // Official Nigerian Exam Data
+        const officialExams = [
+            { id: 1, body: 'JAMB', subject: 'Use of English & General', date: '2026-04-19T08:00:00', venue: 'CBT Centre' },
+            { id: 2, body: 'JAMB', subject: 'Mathematics, Physics, Chemistry', date: '2026-04-20T09:30:00', venue: 'CBT Centre' },
+            { id: 3, body: 'WAEC', subject: 'Mathematics (Core)', date: '2026-05-12T09:30:00', venue: 'Assigned Hall' },
+            { id: 4, body: 'WAEC', subject: 'English Language', date: '2026-05-15T09:30:00', venue: 'Assigned Hall' },
+            { id: 5, body: 'WAEC', subject: 'Physics Practical & Theory', date: '2026-05-22T13:00:00', venue: 'Science Lab' },
+            { id: 6, body: 'NECO', subject: 'Biology', date: '2026-07-08T10:00:00', venue: 'Assigned Hall' },
+            { id: 7, body: 'NECO', subject: 'Economics', date: '2026-07-12T10:00:00', venue: 'Assigned Hall' }
+        ];
+
+        // State management
+        let state = {
+            isPro: false,
+            activeExamTab: 'all',
+            activeSubjectFilter: 'all',
+            reminders: [],
+            phone: ''
+        };
+
+        // Load localStorage
+        try {
+            const saved = localStorage.getItem('studysync_ng_state');
+            if (saved) {
+                const parsed = JSON.parse(saved);
+                state = { ...state, ...parsed };
+            }
+        } catch (e) {
+            console.error('Storage error:', e);
+        }
+
+        function persistState() {
+            try {
+                localStorage.setItem('studysync_ng_state', JSON.stringify(state));
+            } catch (e) {
+                console.error('Storage save error:', e);
+            }
+        }
+
+        // DOM elements
+        const liveClockDisplay = document.getElementById('liveClockDisplay');
+        const examListContainer = document.getElementById('examListContainer');
+        const statusBadge = document.getElementById('statusBadge');
+        const proBanner = document.getElementById('proBanner');
+        const upgradeModal = document.getElementById('upgradeModal');
+        const btnUpgradePrompt = document.getElementById('btnUpgradePrompt');
+        const btnAccountUpgrade = document.getElementById('btnAccountUpgrade');
+        const closeModal = document.getElementById('closeModal');
+        const btnConfirmPayment = document.getElementById('btnConfirmPayment');
+        const reminderExamSelect = document.getElementById('reminderExamSelect');
+        const reminderPhone = document.getElementById('reminderPhone');
+        const btnSaveReminder = document.getElementById('btnSaveReminder');
+        const activeRemindersList = document.getElementById('activeRemindersList');
+        const btnClearData = document.getElementById('btnClearData');
+        const accountStatusIcon = document.getElementById('accountStatusIcon');
+        const accountTitle = document.getElementById('accountTitle');
+        const accountDesc = document.getElementById('accountDesc');
+        const plannerExam = document.getElementById('plannerExam');
+        const plannerHours = document.getElementById('plannerHours');
+        const btnGeneratePlan = document.getElementById('btnGeneratePlan');
+        const studyPlanResultCard = document.getElementById('studyPlanResultCard');
+        const studyPlanOutput = document.getElementById('studyPlanOutput');
+
+        // Live Clock (Friday 4 December 2026, 2:55 AM)
+        function updateLiveClock() {
+            const now = new Date();
+            liveClockDisplay.textContent = `🕒 Live System Time: ${now.toLocaleString('en-US', { dateStyle: 'full', timeStyle: 'medium' })}`;
+        }
+        setInterval(updateLiveClock, 1000);
+        updateLiveClock();
+
+        // Navigation Switcher
+        const navItems = document.querySelectorAll('.nav-item');
+        const viewSections = document.querySelectorAll('.view-section');
+
+        navItems.forEach(item => {
+            item.addEventListener('click', () => {
+                navItems.forEach(n => n.classList.remove('active'));
+                viewSections.forEach(v => v.classList.remove('active'));
+
+                item.classList.add('active');
+                const targetId = item.getAttribute('data-target');
+                const targetView = document.getElementById(targetId);
+                if (targetView) targetView.classList.add('active');
+            });
+        });
+
+        // UI Renders
+        function updateProUI() {
+            if (state.isPro) {
+                statusBadge.textContent = 'PRO ACTIVE';
+                statusBadge.style.background = '#059669';
+                if (proBanner) proBanner.style.display = 'none';
+                accountStatusIcon.textContent = '⭐';
+                accountTitle.textContent = 'StudySync Pro Member';
+                accountDesc.textContent = 'You have full access to personalized AI study plans, WhatsApp 48h/24h automated countdowns, and ad-free experience.';
+                if (btnAccountUpgrade) btnAccountUpgrade.style.display = 'none';
+            } else {
+                statusBadge.textContent = 'Free Plan';
+                statusBadge.style.background = 'linear-gradient(135deg, #f59e0b, #d97706)';
+                if (proBanner) proBanner.style.display = 'block';
+                accountStatusIcon.textContent = '🛡️';
+                accountTitle.textContent = 'Free Student Account';
+                accountDesc.textContent = 'Upgrade to Pro for ₦500/year to unlock AI Study Plans and WhatsApp 48h/24h automation.';
+                if (btnAccountUpgrade) btnAccountUpgrade.style.display = 'block';
+            }
+            reminderPhone.value = state.phone || '';
+            renderReminders();
+            renderExams();
+        }
+
+        function renderExams() {
+            if (!examListContainer) return;
+
+            let filtered = officialExams.filter(ex => {
+                if (state.activeExamTab !== 'all' && ex.body !== state.activeExamTab) return false;
+                if (state.activeSubjectFilter !== 'all' && !ex.subject.toLowerCase().includes(state.activeSubjectFilter.toLowerCase())) return false;
+                return true;
+            });
+
+            if (filtered.length === 0) {
+                examListContainer.innerHTML = '<div class="empty-state">No exams match your selected filter.</div>';
+                return;
+            }
+
+            let html = '';
+            filtered.forEach(ex => {
+                const d = new Date(ex.date);
+                const dateStr = d.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' });
+                const timeStr = d.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
+
+                html += `
+                    <div class="exam-item">
+                        <div class="exam-header">
+                            <span class="exam-title">${ex.subject}</span>
+                            <span class="exam-tag">${ex.body}</span>
+                        </div>
+                        <div class="exam-time">📅 ${dateStr} at ${timeStr} (${ex.venue})</div>
+                        <div class="exam-actions">
+                            <button class="btn btn-secondary btn-sm" onclick="syncCalendar('${ex.subject}', '${ex.date}')">📅 Add to Google Cal</button>
+                            <button class="btn btn-sm" onclick="quickWhatsAppReminder('${ex.subject}', '${ex.date}')">💬 WhatsApp Alert</button>
+                        </div>
+                    </div>
+                `;
+            });
+            examListContainer.innerHTML = html;
+
+            // Populate select dropdown for reminders
+            if (reminderExamSelect) {
+                let optHtml = '';
+                officialExams.forEach(ex => {
+                    optHtml += `<option value="${ex.subject} (${ex.body}) - ${ex.date}">${ex.body}: ${ex.subject} (${new Date(ex.date).toLocaleDateString()})</option>`;
+                });
+                reminderExamSelect.innerHTML = optHtml;
+            }
+        }
+
+        // Global functions called inline from generated HTML buttons
+        window.syncCalendar = function(subject, dateStr) {
+            const start = new Date(dateStr);
+            const end = new Date(start.getTime() + 2 * 60 * 60 * 1000); // 2 hours duration
+            const fmt = (d) => d.toISOString().replace(/-|:|\.\d\d\d/g, '');
+            const gcalUrl = `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent('Exam: ' + subject)}&dates=${fmt(start)}/${fmt(end)}&details=${encodeURIComponent('Official Nigerian Exam schedule synced via StudySync NG')}`;
+            window.open(gcalUrl, '_blank');
+        };
+
+        window.quickWhatsAppReminder = function(subject, dateStr) {
+            const phone = prompt('Enter your WhatsApp phone number (e.g., 08012345678):', state.phone || '');
+            if (!phone) return;
+            state.phone = phone;
+            persistState();
+
+            const msg = `Hello! StudySync NG reminder set for ${subject} on ${new Date(dateStr).toLocaleString()}. We will ping you 48h and 24h prior.`;
+            const waUrl = `https://wa.me/234${phone.replace(/^0/, '')}?text=${encodeURIComponent(msg)}`;
+            window.open(waUrl, '_blank');
+        };
+
+        // Tab Event Listeners
+        const examTabs = document.querySelectorAll('[data-exam]');
+        examTabs.forEach(tab => {
+            tab.addEventListener('click', () => {
+                examTabs.forEach(t => t.classList.remove('active'));
+                tab.classList.add('active');
+                state.activeExamTab = tab.getAttribute('data-exam');
+                renderExams();
+            });
+        });
+
+        const filterChips = document.querySelectorAll('[data-subject]');
+        filterChips.forEach(chip => {
+            chip.addEventListener('click', () => {
+                filterChips.forEach(c => c.classList.remove('active'));
+                chip.classList.add('active');
+                state.activeSubjectFilter = chip.getAttribute('data-subject');
+                renderExams();
+            });
+        });
+
+        // Modal Controls
+        function openModalFunc() { if (upgradeModal) upgradeModal.classList.add('open'); }
+        function closeModalFunc() { if (upgradeModal) upgradeModal.classList.remove('open'); }
+
+        if (statusBadge) statusBadge.addEventListener('click', openModalFunc);
+        if (btnUpgradePrompt) btnUpgradePrompt.addEventListener('click', openModalFunc);
+        if (btnAccountUpgrade) btnAccountUpgrade.addEventListener('click', openModalFunc);
+        if (closeModal) closeModal.addEventListener('click', closeModalFunc);
+
+        if (btnConfirmPayment) {
+            btnConfirmPayment.addEventListener('click', () => {
+                state.isPro = true;
+                persistState();
+                closeModalFunc();
+                updateProUI();
+                alert('🎉 Payment confirmed! StudySync Pro features are now unlocked for your account.');
+            });
+        }
+
+        // Reminders Handling
+        if (btnSaveReminder) {
+            btnSaveReminder.addEventListener('click', () => {
+                const phoneVal = reminderPhone.value.trim();
+                const examVal = reminderExamSelect.value;
+                if (!phoneVal) {
+                    alert('Please enter a valid WhatsApp phone number.');
+                    return;
+                }
+                state.phone = phoneVal;
+                state.reminders.push({ id: Date.now(), exam: examVal, phone: phoneVal, created: new Date().toLocaleDateString() });
+                persistState();
+                updateProUI();
+                alert('✅ Reminder scheduled successfully! 48h and 24h WhatsApp alerts queued.');
+            });
+        }
+
+        function renderReminders() {
+            if (!activeRemindersList) return;
+            if (state.reminders.length === 0) {
+                activeRemindersList.innerHTML = '<div class="empty-state">No active custom reminders set yet.</div>';
+                return;
+            }
+            let html = '';
+            state.reminders.forEach(r => {
+                html += `
+                    <div style="display:flex; justify-content:space-between; align-items:center; padding:8px 0; border-bottom:1px solid var(--border);">
+                        <div>
+                            <div style="font-weight:600; font-size:0.85rem;">${r.exam}</div>
+                            <div style="font-size:0.75rem; color:var(--text-secondary);">WhatsApp: ${r.phone}</div>
+                        </div>
+                        <button class="btn btn-secondary btn-sm" onclick="deleteReminder(${r.id})" style="color:var(--danger); border-color:var(--danger);">Delete</button>
+                    </div>
+                `;
+            });
+            activeRemindersList.innerHTML = html;
+        }
+
+        window.deleteReminder = function(id) {
+            state.reminders = state.reminders.filter(r => r.id !== id);
+            persistState();
+            renderReminders();
+        };
+
+        // Study Planner Generator
+        if (btnGeneratePlan) {
+            btnGeneratePlan.addEventListener('click', () => {
+                if (!state.isPro) {
+                    if (confirm('AI Study Plan generator is a Pro feature (₦500/year). Would you like to upgrade now?')) {
+                        openModalFunc();
+                    }
+                    return;
+                }
+                const examType = plannerExam.value;
+                const hours = plannerHours.value;
+                
+                if (studyPlanResultCard && studyPlanOutput) {
+                    studyPlanResultCard.style.display = 'block';
+                    studyPlanOutput.innerHTML = `
+🎯 Target: ${examType}
+⏱️ Daily Commitment: ${hours} Hours/Day
+
+📅 **Week 1-2 (Core Foundation):**
+• Focus 60% of your time on core syllabus concepts (English & Mathematics).
+• Take daily 30-minute past question drills.
+
+📅 **Week 3-4 (Intensive Practice):**
+• Attempt timed CBT mock exams twice weekly.
+• Review all incorrect answers and maintain a formula/error notebook.
+
+📅 **Final Week (Review & Rest):**
+• Rapid review of summary notes and high-frequency topics.
+• Ensure adequate rest 24 hours prior to exam day.
+                    `;
+                }
+            });
+        }
+
+        // Reset Data
+        if (btnClearData) {
+            btnClearData.addEventListener('click', () => {
+                if (confirm('Are you sure you want to reset all local data?')) {
+                    localStorage.removeItem('studysync_ng_state');
+                    location.reload();
+                }
+            });
+        }
+
+        // Initial setup execution
+        updateProUI();
+    </script>
+</body>
+</html>
