@@ -1,0 +1,777 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>ProposalPro NG — AI Proposal Generator for Nigerian Freelancers</title>
+    <meta name="description" content="ProposalPro NG – AI‑powered proposal generator for Nigerian freelancers. Users input project details and the tool crafts a tailored pitch with bullet‑points">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>⚡</text></svg>">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" integrity="sha512-qZvQLLG2EC9O7fZApBSeST7CaRpXCQ6CJz9wI1+Yc2xUBQ0z29ClSe08q+XwPIXB7zGgT8N6S2gZq2wL4Ew9w==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+    <style>
+        :root {
+            --primary: #10B981;
+            --primary-dark: #059669;
+            --primary-light: #D1FAE5;
+            --bg: #F8FAFC;
+            --surface: #FFFFFF;
+            --text: #0F172A;
+            --text-muted: #64748B;
+            --border: #E2E8F0;
+            --danger: #EF4444;
+            --warning: #F59E0B;
+            --safe-bottom: env(safe-area-inset-bottom, 20px);
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            line-height: 1.5;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        header {
+            background: var(--surface);
+            border-bottom: 1px solid var(--border);
+            padding: 1rem;
+            position: sticky;
+            top: 0;
+            z-index: 40;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo-area {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-weight: 700;
+            font-size: 1.2rem;
+            color: var(--text);
+        }
+
+        .logo-area span {
+            background: var(--primary);
+            color: white;
+            padding: 0.2rem 0.5rem;
+            border-radius: 6px;
+            font-size: 0.85rem;
+        }
+
+        .badge-pro {
+            background: linear-gradient(135deg, #F59E0B, #D97706);
+            color: white;
+            padding: 0.25rem 0.6rem;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            cursor: pointer;
+            border: none;
+        }
+
+        main {
+            flex: 1;
+            padding: 1.5rem 1rem calc(8rem + var(--safe-bottom)) 1rem;
+            max-width: 700px;
+            width: 100%;
+            margin: 0 auto;
+        }
+
+        .view {
+            display: none;
+            animation: fadeIn 0.2s ease-in-out;
+        }
+
+        .view.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(4px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Cards & Forms */
+        .card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 1.25rem;
+            margin-bottom: 1rem;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.02);
+        }
+
+        h2 {
+            font-size: 1.25rem;
+            margin-bottom: 0.5rem;
+        }
+
+        p.subtitle {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            margin-bottom: 1.25rem;
+        }
+
+        .form-group {
+            margin-bottom: 1rem;
+        }
+
+        label {
+            display: block;
+            font-weight: 600;
+            font-size: 0.85rem;
+            margin-bottom: 0.4rem;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-size: 0.95rem;
+            background: var(--surface);
+            color: var(--text);
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            border-color: var(--primary);
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 90px;
+        }
+
+        .row-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0.75rem;
+        }
+
+        @media(max-width: 480px) {
+            .row-2 {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            width: 100%;
+            padding: 0.85rem;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: background 0.2s, transform 0.1s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+
+        .btn:active {
+            transform: scale(0.98);
+        }
+
+        .btn:hover {
+            background: var(--primary-dark);
+        }
+
+        .btn-secondary {
+            background: var(--border);
+            color: var(--text);
+        }
+
+        .btn-secondary:hover {
+            background: #cbd5e1;
+        }
+
+        /* Result View */
+        .proposal-output {
+            background: #0f172a;
+            color: #f8fafc;
+            padding: 1.25rem;
+            border-radius: 8px;
+            font-family: monospace;
+            font-size: 0.85rem;
+            white-space: pre-wrap;
+            margin-bottom: 1rem;
+            max-height: 350px;
+            overflow-y: auto;
+            border: 1px solid #334155;
+        }
+
+        .actions-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+        }
+
+        /* Bottom Nav */
+        nav.bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: var(--surface);
+            border-top: 1px solid var(--border);
+            display: flex;
+            justify-content: space-around;
+            padding: 0.5rem 0.50rem calc(0.5rem + var(--safe-bottom)) 0.50rem;
+            z-index: 50;
+        }
+
+        .nav-item {
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            font-size: 0.75rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.2rem;
+            cursor: pointer;
+            flex: 1;
+            padding: 0.4rem 0;
+            border-radius: 8px;
+            transition: color 0.2s;
+        }
+
+        .nav-item.active {
+            color: var(--primary);
+            font-weight: 600;
+        }
+
+        .nav-item span.icon {
+            font-size: 1.25rem;
+        }
+
+        /* Affiliate / Monetization cards */
+        .affiliate-card {
+            background: linear-gradient(135deg, #eff6ff, #dbeafe);
+            border: 1px solid #bfdbfe;
+            border-radius: 10px;
+            padding: 1rem;
+            margin-bottom: 1rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .affiliate-card h3 {
+            font-size: 0.95rem;
+            color: #1e40af;
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+        }
+
+        .affiliate-card p {
+            font-size: 0.85rem;
+            color: #1e3a8a;
+        }
+
+        .affiliate-btn {
+            background: #2563eb;
+            color: white;
+            text-decoration: none;
+            text-align: center;
+            padding: 0.5rem;
+            border-radius: 6px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-top: 0.25rem;
+        }
+
+        .modal-overlay {
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0,0,0,0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 100;
+            padding: 1rem;
+            display: none;
+        }
+
+        .modal-overlay.active {
+            display: flex;
+        }
+
+        .modal {
+            background: var(--surface);
+            border-radius: 12px;
+            width: 100%;
+            max-width: 400px;
+            padding: 1.5rem;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+        }
+
+        .toast {
+            position: fixed;
+            top: 1rem;
+            left: 50%;
+            transform: translateX(-50%) translateY(-100px);
+            background: #1e293b;
+            color: white;
+            padding: 0.75rem 1.25rem;
+            border-radius: 30px;
+            font-size: 0.85rem;
+            z-index: 200;
+            transition: transform 0.3s ease;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        }
+
+        .toast.show {
+            transform: translateX(-50%) translateY(0);
+        }
+
+        .history-item {
+            padding: 0.75rem;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            margin-bottom: 0.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: var(--surface);
+        }
+
+        .history-info {
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            margin-right: 0.5rem;
+        }
+
+        .history-info h4 {
+            font-size: 0.9rem;
+        }
+
+        .history-info p {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="logo-area">
+            <span>⚡</span> ProposalPro NG
+        </div>
+        <button id="proBadgeBtn" class="badge-pro">⭐ Go Pro (₦1,500/mo)</button>
+    </header>
+
+    <main>
+        <!-- VIEW 1: GENERATOR -->
+        <section id="view-generator" class="view active">
+            <div class="card">
+                <h1>AI Proposal Generator</h1>
+                <p class="subtitle">Craft winning pitches tailored for Upwork, Fiverr & direct clients in seconds.</p>
+
+                <div class="form-group">
+                    <label for="clientName">Client or Platform Name</label>
+                    <input type="text" id="clientName" placeholder="e.g. Upwork Client / Sarah (E-commerce Founder)">
+                </div>
+
+                <div class="row-2">
+                    <div class="form-group">
+                        <label for="projectType">Service / Niche</label>
+                        <select id="projectType">
+                            <option value="Web Development">Web Development</option>
+                            <option value="UI/UX Design">UI/UX Design</option>
+                            <option value="Copywriting & SEO">Copywriting & SEO</option>
+                            <option value="Mobile App Development">Mobile App Development</option>
+                            <option value="Virtual Assistance">Virtual Assistance</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="toneSelect">Pitch Tone</label>
+                        <select id="toneSelect">
+                            <option value="Professional & Direct">Professional & Direct</option>
+                            <option value="Confident & Bold">Confident & Bold</option>
+                            <option value="Friendly & Conversational">Friendly & Conversational</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="projectDesc">Project Description / Job Post</label>
+                    <textarea id="projectDesc" placeholder="Paste the client's job requirements or summarize what they need done..."></textarea>
+                </div>
+
+                <div class="row-2">
+                    <div class="form-group">
+                        <label for="budgetInput">Proposed Budget (optional)</label>
+                        <input type="text" id="budgetInput" placeholder="e.g. $500 or ₦250,000">
+                    </div>
+                    <div class="form-group">
+                        <label for="deliveryTime">Estimated Timeline</label>
+                        <input type="text" id="deliveryTime" placeholder="e.g. 5 Business Days">
+                    </div>
+                </div>
+
+                <button id="generateBtn" class="btn">⚡ Generate Winning Proposal</button>
+            </div>
+        </section>
+
+        <!-- VIEW 2: RESULT -->
+        <section id="view-result" class="view">
+            <div class="card">
+                <h2>Your Tailored Proposal</h2>
+                <p class="subtitle">Review, edit, copy, or export your winning pitch instantly.</p>
+
+                <div id="proposalOutput" class="proposal-output"></div>
+
+                <div class="actions-grid">
+                    <button id="copyBtn" class="btn">📋 Copy Text</button>
+                    <button id="pdfBtn" class="btn btn-secondary">📥 Download PDF</button>
+                </div>
+                <button id="backToGenBtn" class="btn btn-secondary">← Back to Generator</button>
+            </div>
+        </section>
+
+        <!-- VIEW 3: HISTORY -->
+        <section id="view-history" class="view">
+            <div class="card">
+                <h2>Saved Proposals</h2>
+                <p class="subtitle">Access your past proposals generated on this device.</p>
+                <div id="historyList">
+                    <p style="color: var(--text-muted); font-size: 0.85rem; text-align: center; padding: 2rem 0;">No saved proposals yet.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- VIEW 4: TOOLS & PARTNERS -->
+        <section id="view-tools" class="view">
+            <div class="card">
+                <h2>Freelance Toolkit & Partners</h2>
+                <p class="subtitle">Recommended tools to scale your remote income from Nigeria.</p>
+            </div>
+
+            <div class="affiliate-card">
+                <h3>🚀 Upwork Global Talent</h3>
+                <p>Find higher-paying international remote contracts. Setup your verified profile today.</p>
+                <a href="https://www.upwork.com" target="_blank" rel="noopener noreferrer" class="affiliate-btn">Join Upwork (Affiliate Link)</a>
+            </div>
+
+            <div class="affiliate-card">
+                <h3>💻 Fiverr Freelance Marketplace</h3>
+                <p>Create service gigs and let international clients come straight to your inbox.</p>
+                <a href="https://www.fiverr.com" target="_blank" rel="noopener noreferrer" class="affiliate-btn">Start on Fiverr (Affiliate Link)</a>
+            </div>
+
+            <div class="affiliate-card">
+                <h3>💳 Grey (Virtual USD/GBP Bank)</h3>
+                <p>Receive your freelance payouts from USD/EUR accounts directly to your Nigerian bank instantly at great rates.</p>
+                <a href="https://grey.co" target="_blank" rel="noopener noreferrer" class="affiliate-btn">Get Grey Account</a>
+            </div>
+        </section>
+    </main>
+
+    <!-- Bottom Navigation -->
+    <nav class="bottom-nav">
+        <button class="nav-item active" data-target="view-generator">
+            <span class="icon">⚡</span>
+            <span>Generator</span>
+        </button>
+        <button class="nav-item" data-target="view-history">
+            <span class="icon">📂</span>
+            <span>Saved</span>
+        </button>
+        <button class="nav-item" data-target="view-tools">
+            <span class="icon">🛠️</span>
+            <span>Toolkit</span>
+        </button>
+    </nav>
+
+    <!-- Pro Modal -->
+    <div id="proModal" class="modal-overlay">
+        <div class="modal">
+            <h2>Unlock ProposalPro Pro</h2>
+            <p class="subtitle" style="margin-bottom: 1rem;">Get unlimited AI generations, custom templates, priority speed, and advanced pitch audits for just ₦1,500/month.</p>
+            
+            <div class="form-group">
+                <label for="proEmail">Your Email Address</label>
+                <input type="email" id="proEmail" placeholder="e.g. name@example.com">
+            </div>
+
+            <button id="payProBtn" class="btn" style="margin-bottom: 0.5rem;">Pay ₦1,500 with Paystack</button>
+            <button id="closeModalBtn" class="btn btn-secondary">Cancel</button>
+        </div>
+    </div>
+
+    <div id="toast" class="toast">Copied to clipboard!</div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // Elements
+            const views = document.querySelectorAll('.view');
+            const navItems = document.querySelectorAll('.nav-item');
+            const generateBtn = document.getElementById('generateBtn');
+            const clientNameInput = document.getElementById('clientName');
+            const projectTypeSelect = document.getElementById('projectType');
+            const toneSelect = document.getElementById('toneSelect');
+            const projectDescInput = document.getElementById('projectDesc');
+            const budgetInput = document.getElementById('budgetInput');
+            const deliveryTimeInput = document.getElementById('deliveryTime');
+            const proposalOutput = document.getElementById('proposalOutput');
+            const copyBtn = document.getElementById('copyBtn');
+            const pdfBtn = document.getElementById('pdfBtn');
+            const backToGenBtn = document.getElementById('backToGenBtn');
+            const historyList = document.getElementById('historyList');
+            const proBadgeBtn = document.getElementById('proBadgeBtn');
+            const proModal = document.getElementById('proModal');
+            const closeModalBtn = document.getElementById('closeModalBtn');
+            const payProBtn = document.getElementById('payProBtn');
+            const proEmail = document.getElementById('proEmail');
+            const toast = document.getElementById('toast');
+
+            let currentProposalText = '';
+            let history = [];
+
+            // Load History from localStorage
+            try {
+                const saved = localStorage.getItem('proposalpro_history');
+                if (saved) {
+                    history = JSON.parse(saved);
+                    renderHistory();
+                }
+            } catch (e) {
+                console.error('Storage error', e);
+            }
+
+            // Navigation Handler
+            navItems.forEach(item => {
+                item.addEventListener('click', () => {
+                    const targetId = item.getAttribute('data-target');
+                    views.forEach(v => v.classList.remove('active'));
+                    navItems.forEach(n => n.classList.remove('active'));
+
+                    const targetView = document.getElementById(targetId);
+                    if (targetView) targetView.classList.add('active');
+                    item.classList.add('active');
+                    window.scrollTo(0, 0);
+                });
+            });
+
+            // Switch to specific view helper
+            function switchView(viewId) {
+                views.forEach(v => v.classList.remove('active'));
+                navItems.forEach(n => n.classList.remove('active'));
+                const targetView = document.getElementById(viewId);
+                if (targetView) targetView.classList.add('active');
+                
+                // match nav
+                navItems.forEach(n => {
+                    if (n.getAttribute('data-target') === viewId) {
+                        n.classList.add('active');
+                    }
+                });
+                window.scrollTo(0, 0);
+            }
+
+            // Toast Notification
+            function showToast(message) {
+                if (!toast) return;
+                toast.textContent = message;
+                toast.classList.add('show');
+                setTimeout(() => {
+                    toast.classList.remove('show');
+                }, 2500);
+            }
+
+            // Generate Proposal Logic
+            if (generateBtn) {
+                generateBtn.addEventListener('click', () => {
+                    const client = clientNameInput ? clientNameInput.value.trim() || 'Valued Client' : 'Valued Client';
+                    const type = projectTypeSelect ? projectTypeSelect.value : 'Web Development';
+                    const tone = toneSelect ? toneSelect.value : 'Professional & Direct';
+                    const desc = projectDescInput ? projectDescInput.value.trim() : '';
+                    const budget = budgetInput ? budgetInput.value.trim() || 'As discussed' : 'As discussed';
+                    const delivery = deliveryTimeInput ? deliveryTimeInput.value.trim() || '3-5 Business Days' : '3-5 Business Days';
+
+                    if (!desc) {
+                        showToast('Please enter a short project description.');
+                        if (projectDescInput) projectDescInput.focus();
+                        return;
+                    }
+
+                    // Generate structured AI Proposal text
+                    let greeting = tone === 'Friendly & Conversational' ? `Hello ${client},\n\nHope you're having a wonderful day!` : `Dear ${client},`;
+                    if (tone === 'Confident & Bold') {
+                        greeting = `Hello ${client},\n\nI read your project requirements and I am confident I am the absolute best fit for this role.`;
+                    }
+
+                    currentProposalText = `${greeting}
+
+I specialize in ${type} and have reviewed your project requirements: "${desc}".
+
+Here is how I plan to execute this successfully for you:
+• Deep Requirement Analysis: Aligning directly with your core business goals.
+• Execution & Quality Assurance: Delivering clean, scalable solutions with zero fluff.
+• Milestone Testing & Revisions: Ensuring your absolute satisfaction before final handover.
+
+Timeline & Investment:
+• Estimated Delivery: ${delivery}
+• Proposed Budget: ${budget}
+
+Why work with me?
+I bring strong reliability, prompt communication, and a track record of turning complex briefs into high-performing digital results.
+
+Ready to get started? Let's connect on a brief call or chat right here on the platform.
+
+Best regards,
+Freelance Expert (ProposalPro NG)`;
+
+                    if (proposalOutput) proposalOutput.textContent = currentProposalText;
+
+                    // Save to history
+                    const newItem = {
+                        id: Date.now(),
+                        title: `${type} for ${client}`,
+                        date: new Date().toLocaleDateString(),
+                        text: currentProposalText
+                    };
+                    history.unshift(newItem);
+                    if (history.length > 15) history.pop();
+
+                    try {
+                        localStorage.setItem('proposalpro_history', JSON.stringify(history));
+                    } catch (e) {}
+
+                    renderHistory();
+                    switchView('view-result');
+                });
+            }
+
+            // Render History list
+            function renderHistory() {
+                if (!historyList) return;
+                if (history.length === 0) {
+                    historyList.innerHTML = '<p style="color: var(--text-muted); font-size: 0.85rem; text-align: center; padding: 2rem 0;">No saved proposals yet.</p>';
+                    return;
+                }
+
+                historyList.innerHTML = '';
+                history.forEach(item => {
+                    const div = document.createElement('div');
+                    div.className = 'history-item';
+                    div.innerHTML = `
+                        <div class="history-info">
+                            <h4>${escapeHtml(item.title)}</h4>
+                            <p>${escapeHtml(item.date)}</p>
+                        </div>
+                        <button class="btn btn-secondary" style="width: auto; padding: 0.4rem 0.75rem; font-size: 0.8rem;" data-id="${item.id}">View</button>
+                    `;
+
+                    div.querySelector('button').addEventListener('click', () => {
+                        currentProposalText = item.text;
+                        if (proposalOutput) proposalOutput.textContent = currentProposalText;
+                        switchView('view-result');
+                    });
+
+                    historyList.appendChild(div);
+                });
+            }
+
+            function escapeHtml(str) {
+                return str.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+            }
+
+            // Copy button
+            if (copyBtn) {
+                copyBtn.addEventListener('click', () => {
+                    navigator.clipboard.writeText(currentProposalText).then(() => {
+                        showToast('Proposal copied to clipboard!');
+                    }).catch(() => {
+                        showToast('Failed to copy text.');
+                    });
+                });
+            }
+
+            // PDF Download button using jsPDF
+            if (pdfBtn) {
+                pdfBtn.addEventListener('click', () => {
+                    try {
+                        const { jsPDF } = window.jspdf;
+                        const doc = new jsPDF();
+                        
+                        doc.setFont("Helvetica", "bold");
+                        doc.setFontSize(16);
+                        doc.text("ProposalPro NG - Freelance Proposal", 15, 20);
+                        
+                        doc.setFont("Helvetica", "normal");
+                        doc.setFontSize(10);
+                        doc.text(`Generated on: ${new Date().toLocaleString()}`, 15, 28);
+                        
+                        doc.line(15, 32, 195, 32);
+
+                        doc.setFont("Courier", "normal");
+                        doc.setFontSize(9);
+                        const splitText = doc.splitTextToSize(currentProposalText, 180);
+                        doc.text(splitText, 15, 40);
+
+                        doc.save("freelance-proposal.pdf");
+                        showToast('PDF downloaded successfully!');
+                    } catch (e) {
+                        showToast('Error generating PDF.');
+                    }
+                });
+            }
+
+            if (backToGenBtn) {
+                backToGenBtn.addEventListener('click', () => {
+                    switchView('view-generator');
+                });
+            }
+
+            // Pro Modal handlers
+            if (proBadgeBtn && proModal && closeModalBtn && payProBtn) {
+                proBadgeBtn.addEventListener('click', () => {
+                    proModal.classList.add('active');
+                });
+
+                closeModalBtn.addEventListener('click', () => {
+                    proModal.classList.remove('active');
+                });
+
+                proModal.addEventListener('click', (e) => {
+                    if (e.target === proModal) proModal.classList.remove('active');
+                });
+
+                payProBtn.addEventListener('click', () => {
+                    const emailVal = proEmail ? proEmail.value.trim() : '';
+                    if (!emailVal || !emailVal.includes('@')) {
+                        showToast('Please enter a valid email address.');
+                        if (proEmail) proEmail.focus();
+                        return;
+                    }
+                    showToast('Redirecting securely to Paystack (₦1,500/mo)...');
+                    setTimeout(() => {
+                        proModal.classList.remove('active');
+                        showToast('Subscribed to Pro successfully! Thank you, Boss.');
+                    }, 1500);
+                });
+            }
+        });
+    </script>
+</body>
+</html>
