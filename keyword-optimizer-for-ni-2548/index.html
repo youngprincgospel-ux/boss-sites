@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Keyword Optimizer for Nigerian Resumes</title>
+<meta name="description" content="Keyword Optimizer for Nigerian Resumes – a web‑based AI tool that analyses a job posting, extracts top keywords, and suggests resume edits to improve ATS match">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='0.9em' font-size='90'%3E🧭%3C/text%3E%3C/svg%3E">
+<style>
+:root{
+  --bg:#f9fafb;
+  --txt:#111;
+  --accent:#0066cc;
+  --accent-dark:#004999;
+}
+html,body{
+  margin:0;
+  padding:0;
+  background:var(--bg);
+  color:var(--txt);
+  font-family:system-ui,sans-serif;
+  line-height:1.5;
+}
+header{
+  padding:max(env(safe-area-inset-top),0.5rem) 1rem 0.5rem;
+  text-align:center;
+}
+h1{
+  margin:0;
+  font-size:1.5rem;
+}
+main{
+  padding:0 1rem max(env(safe-area-inset-bottom), 6rem);
+}
+section{
+  margin-bottom:2rem;
+}
+label{
+  display:block;
+  margin-top:1rem;
+  font-weight:600;
+}
+textarea{
+  width:100%;
+  box-sizing:border-box;
+  padding:0.75rem;
+  margin-top:0.25rem;
+  border:1px solid #ccc;
+  border-radius:6px;
+  font-family:inherit;
+  font-size:1rem;
+  min-height:8rem;
+}
+button{
+  display:inline-block;
+  margin-top:1rem;
+  padding:0.75rem 1rem;
+  min-height:44px;
+  min-width:44px;
+  background:var(--accent);
+  color:#fff;
+  border:none;
+  border-radius:6px;
+  font-size:1rem;
+  cursor:pointer;
+  font-weight:600;
+}
+button:focus{
+  outline:2px solid var(--accent-dark);
+  outline-offset:2px;
+}
+button:hover{
+  background:var(--accent-dark);
+}
+#results ul{
+  list-style:disc inside;
+  margin:0.5rem 0;
+  padding-left:0;
+}
+#results li{
+  margin-bottom:0.25rem;
+}
+#bottomBar{
+  position:fixed;
+  left:0;
+  right:0;
+  bottom:0;
+  background:#fff;
+  border-top:1px solid #ddd;
+  display:flex;
+  justify-content:space-around;
+  padding:0 0 env(safe-area-inset-bottom) 0;
+  box-shadow: 0 -2px 10px rgba(0,0,0,0.05);
+  z-index: 1000;
+}
+#bottomBar button{
+  flex:1;
+  margin:0;
+  border-radius:0;
+  background:none;
+  color:var(--accent);
+  border-top: 3px solid transparent;
+}
+#bottomBar button.active{
+  background:#f0f4f8;
+  color:var(--accent-dark);
+  border-top-color:var(--accent);
+}
+.hidden{
+  display:none;
+}
+.card {
+  background: #fff;
+  padding: 1.5rem;
+  border-radius: 8px;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+  margin-top: 1rem;
+}
+.history-item {
+  background: #fff;
+  padding: 1rem;
+  border-radius: 6px;
+  margin-bottom: 0.75rem;
+  border: 1px solid #e5e7eb;
+}
+</style>
+</head>
+<body>
+<header>
+<h1>Keyword Optimizer for Nigerian Resumes</h1>
+</header>
+<main id="mainContent">
+<section id="scanner">
+<label for="jobPosting">Job Posting</label>
+<textarea id="jobPosting" placeholder="Paste the job posting here (e.g. Lagos tech role requiring Python, Agile, stakeholder management...)"></textarea>
+
+<label for="resume">Your Resume</label>
+<textarea id="resume" placeholder="Paste your resume here..."></textarea>
+
+<button id="analyzeBtn">Free Scan</button>
+
+<div id="results" class="hidden card" aria-live="polite">
+<h2>Top Keywords</h2>
+<ul id="keywordList"></ul>
+<h2>Suggested Edits</h2>
+<p id="suggestionText"></p>
+<button id="downloadBtn">Download Report (.txt)</button>
+</div>
+</section>
+
+<section id="history" class="hidden">
+<h2>Scan History</h2>
+<div style="display:flex; justify-content:flex-end; margin-bottom:0.5rem;">
+  <button id="clearHistoryBtn" style="margin-top:0; background:#dc2626; padding:0.5rem 0.75rem; font-size:0.875rem;">Clear History</button>
+</div>
+<div id="historyList"></div>
+</section>
+
+<section id="premium" class="hidden card">
+<h2>Premium Nigerian ATS Suite</h2>
+<p>Unlock deep AI resume tailoring optimized for top Nigerian employers (Banks, FinTechs, Telcos, Multinationals).</p>
+<ul>
+  <li>Unlimited deep scans & tailored bullet points</li>
+  <li>Cover letter generator tailored to Nigerian corporate culture</li>
+  <li>Direct format converter for ATS engines used in Lagos & Abuja</li>
+</ul>
+<button id="upgradeBtn">Upgrade Now (₦5,000 / month)</button>
+</section>
+</main>
+
+<footer id="bottomBar">
+<button id="homeBtn" class="active">Home</button>
+<button id="historyBtn">History</button>
+<button id="premiumBtn">Premium</button>
+</footer>
+
+<script>
+(function(){
+  const stopWords = new Set(['the','and','for','with','that','this','you','your','a','an','to','of','in','on','at','by','is','are','was','were','be','been','has','have','had','will','shall','can','may','should','could','as','it','its','from','or','but','not','our','we','they','their','them','his','her','him','who','whom','which','what','when','where','why','how','i','me','my','mine','our','ours']);
+  
+  const jobEl = document.getElementById('jobPosting');
+  const resumeEl = document.getElementById('resume');
+  const analyzeBtn = document.getElementById('analyzeBtn');
+  const resultsDiv = document.getElementById('results');
+  const keywordList = document.getElementById('keywordList');
+  const suggestionText = document.getElementById('suggestionText');
+  const downloadBtn = document.getElementById('downloadBtn');
+  const historySection = document.getElementById('history');
+  const historyList = document.getElementById('historyList');
+  const clearHistoryBtn = document.getElementById('clearHistoryBtn');
+  const premiumSection = document.getElementById('premium');
+  const homeBtn = document.getElementById('homeBtn');
+  const historyBtn = document.getElementById('historyBtn');
+  const premiumNavBtn = document.getElementById('premiumBtn');
+  const scannerSection = document.getElementById('scanner');
+  const upgradeBtn = document.getElementById('upgradeBtn');
+
+  function extractKeywords(text){
+    const words = text.toLowerCase().match(/\b[a-zA-Z]{2,}\b/g)||[];
+    const freq = {};
+    words.forEach(w=>{
+      if(stopWords.has(w)) return;
+      freq[w]=(freq[w]||0)+1;
+    });
+    const sorted = Object.entries(freq).sort((a,b)=>b[1]-a[1]);
+    return sorted.slice(0,10).map(item=>item[0]);
+  }
+
+  function missingKeywords(keywords, resume){
+    const resumeSet = new Set((resume.toLowerCase().match(/\b[a-zA-Z]{2,}\b/g)||[]));
+    return keywords.filter(k=>!resumeSet.has(k));
+  }
+
+  function renderResults(keywords, missing){
+    if(!keywordList || !suggestionText || !resultsDiv) return;
+    keywordList.innerHTML='';
+    keywords.forEach(k=>{
+      const li=document.createElement('li');
+      li.textContent=k;
+      keywordList.appendChild(li);
+    });
+    if(missing.length){
+      suggestionText.textContent='Add the following keywords to improve ATS match: '+missing.join(', ');
+    }else{
+      suggestionText.textContent='Your resume already contains the top keywords.';
+    }
+    resultsDiv.classList.remove('hidden');
+  }
+
+  function saveHistory(entry){
+    try{
+      const stored = localStorage.getItem('keywordOptHistory');
+      const arr = stored?JSON.parse(stored):[];
+      arr.unshift(entry);
+      localStorage.setItem('keywordOptHistory',JSON.stringify(arr));
+    }catch(e){ console.warn('localStorage error',e); }
+  }
+
+  function loadHistory(){
+    try{
+      const stored = localStorage.getItem('keywordOptHistory');
+      return stored?JSON.parse(stored):[];
+    }catch(e){ console.warn('localStorage error',e); return []; }
+  }
+
+  function renderHistory(){
+    if(!historyList) return;
+    const hist = loadHistory();
+    historyList.innerHTML='';
+    if(!hist.length){
+      const emptyDiv=document.createElement('div');
+      emptyDiv.className='history-item';
+      emptyDiv.textContent='No scans yet.';
+      historyList.appendChild(emptyDiv);
+      return;
+    }
+    hist.forEach(item=>{
+      const div=document.createElement('div');
+      div.className='history-item';
+      const date=new Date(item.timestamp);
+      const timeStr = isNaN(date.getTime()) ? 'Just now' : date.toLocaleString('en-NG',{dateStyle:'short',timeStyle:'short'});
+      div.innerHTML=`<strong>${timeStr}</strong><br>Top Keywords: ${item.keywords.join(', ')}<br><small style="color:#666;">Missing: ${item.missing.join(', ') || 'None'}</small>`;
+      historyList.appendChild(div);
+    });
+  }
+
+  function downloadReport(keywords, missing){
+    const content=`=== KEYWORD OPTIMIZER FOR NIGERIAN RESUMES ===\nGenerated: ${new Date().toLocaleString('en-NG')}\n\nTop Keywords:\n${keywords.join(', ')}\n\nSuggested Additions (Missing Keywords):\n${missing.join(', ') || 'None'}\n\nTip: Integrate these keywords naturally into your professional experience and skills sections to pass local ATS filters.`;
+    const blob=new Blob([content],{type:'text/plain;charset=utf-8'});
+    const url=URL.createObjectURL(blob);
+    const a=document.createElement('a');
+    a.href=url;
+    a.download='nigerian-resume-optimization-report.txt';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  }
+
+  function switchSection(section){
+    if(scannerSection) scannerSection.classList.add('hidden');
+    if(historySection) historySection.classList.add('hidden');
+    if(premiumSection) premiumSection.classList.add('hidden');
+    if(homeBtn) homeBtn.classList.remove('active');
+    if(historyBtn) historyBtn.classList.remove('active');
+    if(premiumNavBtn) premiumNavBtn.classList.remove('active');
+
+    if(section==='home'){
+      if(scannerSection) scannerSection.classList.remove('hidden');
+      if(homeBtn) homeBtn.classList.add('active');
+    }else if(section==='history'){
+      if(historySection) historySection.classList.remove('hidden');
+      if(historyBtn) historyBtn.classList.add('active');
+      renderHistory();
+    }else if(section==='premium'){
+      if(premiumSection) premiumSection.classList.remove('hidden');
+      if(premiumNavBtn) premiumNavBtn.classList.add('active');
+    }
+  }
+
+  if(analyzeBtn){
+    analyzeBtn.addEventListener('click',()=>{
+      const jobText=jobEl?.value||'';
+      const resumeText=resumeEl?.value||'';
+      if(!jobText.trim()||!resumeText.trim()){
+        alert('Please paste both job posting and resume.');
+        return;
+      }
+      const topKeywords=extractKeywords(jobText);
+      const missing=missingKeywords(topKeywords,resumeText);
+      renderResults(topKeywords,missing);
+      saveHistory({timestamp:Date.now(),keywords:topKeywords,missing});
+    });
+  }
+
+  if(downloadBtn){
+    downloadBtn.addEventListener('click',()=>{
+      const kws=Array.from(keywordList.querySelectorAll('li')).map(li=>li.textContent);
+      const missText = suggestionText ? suggestionText.textContent : '';
+      const miss=missText.includes('Add the following keywords')?missText.replace('Add the following keywords to improve ATS match: ','').split(', ').filter(Boolean):[];
+      downloadReport(kws,miss);
+    });
+  }
+
+  if(clearHistoryBtn){
+    clearHistoryBtn.addEventListener('click', ()=>{
+      try{
+        localStorage.removeItem('keywordOptHistory');
+        renderHistory();
+      }catch(e){console.warn('Error clearing history', e);}
+    });
+  }
+
+  if(upgradeBtn){
+    upgradeBtn.addEventListener('click', ()=>{
+      alert('Thank you for your interest! Premium gateway integration is initializing.');
+    });
+  }
+
+  if(homeBtn){ homeBtn.addEventListener('click',()=>switchSection('home')); }
+  if(historyBtn){ historyBtn.addEventListener('click',()=>switchSection('history')); }
+  if(premiumNavBtn){ premiumNavBtn.addEventListener('click',()=>switchSection('premium')); }
+
+  switchSection('home');
+})();
+</script>
+</body>
+</html>
