@@ -1,0 +1,879 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>5-Minute Nigerian Biz Hacks | Micro-Video & Monetization Hub</title>
+<meta name="description" content="Micro‑video series “5‑Minute Nigerian Biz Hacks” posted on TikTok and YouTube Shorts, each episode demonstrates a free‑tool workflow (e.g., setting up a fr">
+    <link rel="preconnect" href="https://cdnjs.cloudflare.com">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" integrity="sha512-iecdLmaskl7+3kqVBKQzBD1XTjO9+8w5Y8L48gD/v7+qQ9E6A8Wf8W4d4tQ7wF6R9h8F8Q==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+    <style>
+        :root {
+            --primary: #10B981;
+            --primary-dark: #059669;
+            --accent: #F59E0B;
+            --bg-main: #0F172A;
+            --bg-card: #1E293B;
+            --bg-input: #334155;
+            --text-main: #F8FAFC;
+            --text-muted: #94A3B8;
+            --border: #334155;
+            --danger: #EF4444;
+            --safe-bottom: env(safe-area-inset-bottom, 20px);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: var(--bg-main);
+            color: var(--text-main);
+            line-height: 1.5;
+            padding-bottom: calc(90px + var(--safe-bottom));
+        }
+
+        header {
+            background: linear-gradient(135deg, #0F172A 0%, #1E293B 100%);
+            padding: 20px 16px;
+            border-bottom: 1px solid var(--border);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo-area h1 {
+            font-size: 1.15rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: #fff;
+        }
+
+        .logo-area h1 span {
+            color: var(--primary);
+        }
+
+        .badge-live {
+            background: rgba(16, 185, 129, 0.15);
+            color: var(--primary);
+            font-size: 0.7rem;
+            padding: 3px 8px;
+            border-radius: 12px;
+            font-weight: 600;
+            border: 1px solid rgba(16, 185, 129, 0.3);
+        }
+
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 16px;
+        }
+
+        .view-section {
+            display: none;
+        }
+
+        .view-section.active {
+            display: block;
+            animation: fadeIn 0.25s ease-in-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(4px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Episode Cards */
+        .episodes-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .episode-card {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            overflow: hidden;
+            transition: border-color 0.2s;
+        }
+
+        .episode-card:hover {
+            border-color: var(--primary);
+        }
+
+        .video-player-mock {
+            background: #000;
+            aspect-ratio: 9/16;
+            max-height: 420px;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        .video-player-mock img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            opacity: 0.75;
+        }
+
+        .play-overlay {
+            position: absolute;
+            width: 64px;
+            height: 64px;
+            background: rgba(16, 185, 129, 0.9);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+            font-size: 1.5rem;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.4);
+            transition: transform 0.2s;
+        }
+
+        .play-overlay:active {
+            transform: scale(0.95);
+        }
+
+        .video-badge {
+            position: absolute;
+            top: 12px;
+            left: 12px;
+            background: rgba(0,0,0,0.6);
+            backdrop-filter: blur(4px);
+            padding: 4px 10px;
+            border-radius: 8px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: var(--accent);
+        }
+
+        .episode-info {
+            padding: 16px;
+        }
+
+        .episode-info h3 {
+            font-size: 1.05rem;
+            margin-bottom: 6px;
+            color: #fff;
+        }
+
+        .episode-info p {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            margin-bottom: 14px;
+        }
+
+        .workflow-steps {
+            background: var(--bg-main);
+            border-radius: 10px;
+            padding: 12px;
+            margin-bottom: 14px;
+            font-size: 0.8rem;
+        }
+
+        .workflow-steps h4 {
+            color: var(--primary);
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 6px;
+        }
+
+        .workflow-steps ol {
+            padding-left: 16px;
+            color: var(--text-muted);
+        }
+
+        .workflow-steps li {
+            margin-bottom: 4px;
+        }
+
+        .card-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn {
+            flex: 1;
+            padding: 12px;
+            border-radius: 10px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            border: none;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: background 0.2s;
+            text-decoration: none;
+        }
+
+        .btn-primary {
+            background-color: var(--primary);
+            color: #0F172A;
+        }
+
+        .btn-primary:active {
+            background-color: var(--primary-dark);
+        }
+
+        .btn-secondary {
+            background-color: var(--bg-input);
+            color: var(--text-main);
+        }
+
+        .btn-secondary:active {
+            background-color: var(--border);
+        }
+
+        /* Lead Capture Banner */
+        .lead-card {
+            background: linear-gradient(135deg, #1E293B 0%, #0F172A 100%);
+            border: 1px solid var(--primary);
+            border-radius: 14px;
+            padding: 20px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .lead-card h2 {
+            font-size: 1.2rem;
+            margin-bottom: 8px;
+            color: #fff;
+        }
+
+        .lead-card p {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            margin-bottom: 16px;
+        }
+
+        .form-group {
+            margin-bottom: 12px;
+            text-align: left;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            margin-bottom: 4px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 12px 14px;
+            background: var(--bg-input);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            color: #fff;
+            font-size: 0.9rem;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        .form-control:focus {
+            border-color: var(--primary);
+        }
+
+        /* Membership Card */
+        .membership-card {
+            background: linear-gradient(135deg, #1E293B 0%, #111827 100%);
+            border: 2px solid var(--accent);
+            border-radius: 16px;
+            padding: 24px 20px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .membership-badge {
+            position: absolute;
+            top: 14px;
+            right: -30px;
+            background: var(--accent);
+            color: #000;
+            font-size: 0.65rem;
+            font-weight: 700;
+            padding: 4px 35px;
+            transform: rotate(45deg);
+            text-transform: uppercase;
+        }
+
+        .membership-card h2 {
+            font-size: 1.3rem;
+            color: #fff;
+            margin-bottom: 6px;
+        }
+
+        .price-tag {
+            font-size: 1.8rem;
+            font-weight: 800;
+            color: var(--accent);
+            margin: 12px 0;
+        }
+
+        .price-tag span {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            font-weight: 400;
+        }
+
+        .perks-list {
+            list-style: none;
+            margin: 16px 0 20px 0;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+
+        .perks-list li {
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .perks-list li i {
+            color: var(--primary);
+        }
+
+        .btn-accent {
+            background-color: var(--accent);
+            color: #000;
+            width: 100%;
+            font-weight: 700;
+        }
+
+        .btn-accent:active {
+            opacity: 0.9;
+        }
+
+        /* Sponsors Section */
+        .sponsor-card {
+            background: var(--bg-card);
+            border: 1px dashed var(--border);
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .sponsor-info h4 {
+            font-size: 0.9rem;
+            color: #fff;
+            margin-bottom: 2px;
+        }
+
+        .sponsor-info p {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+        }
+
+        .sponsor-btn {
+            background: var(--bg-input);
+            color: var(--primary);
+            padding: 8px 12px;
+            border-radius: 8px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-decoration: none;
+            white-space: nowrap;
+        }
+
+        /* Fixed Bottom Nav */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: rgba(15, 23, 42, 0.95);
+            backdrop-filter: blur(12px);
+            border-top: 1px solid var(--border);
+            display: flex;
+            justify-content: space-around;
+            padding: 10px 8px calc(10px + var(--safe-bottom)) 8px;
+            z-index: 100;
+        }
+
+        .nav-item {
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            font-size: 0.7rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            cursor: pointer;
+            flex: 1;
+            transition: color 0.2s;
+        }
+
+        .nav-item i {
+            font-size: 1.2rem;
+        }
+
+        .nav-item.active {
+            color: var(--primary);
+        }
+
+        /* Modal Overlay */
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(5px);
+            z-index: 200;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .modal.open {
+            display: flex;
+        }
+
+        .modal-content {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            width: 100%;
+            max-width: 400px;
+            padding: 24px;
+            position: relative;
+            text-align: center;
+        }
+
+        .modal-close {
+            position: absolute;
+            top: 12px;
+            right: 12px;
+            background: var(--bg-input);
+            border: none;
+            color: var(--text-muted);
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .toast {
+            position: fixed;
+            top: 80px;
+            left: 50%;
+            transform: translateX(-50%) translateY(-20px);
+            background: var(--primary);
+            color: #0F172A;
+            padding: 10px 20px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+            opacity: 0;
+            transition: all 0.3s ease;
+            z-index: 300;
+            pointer-events: none;
+            white-space: nowrap;
+        }
+
+        .toast.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="logo-area">
+            <h1>🇳🇬 5-Min Biz Hacks</h1>
+        </div>
+        <div class="badge-live" id="liveClockBadge">--:-- AM</div>
+    </header>
+
+    <div class="container">
+        <!-- VIEW 1: EPISODES (Videos) -->
+        <section id="viewEpisodes" class="view-section active">
+            <div style="margin-bottom: 16px;">
+                <h2 style="font-size: 1.1rem; color:#fff;">Latest Micro-Videos</h2>
+                <p style="font-size: 0.8rem; color: var(--text-muted);">Free tool workflows for Nigerian small business owners.</p>
+            </div>
+
+            <div class="episodes-grid" id="episodesListContainer">
+                <!-- Dynamically populated episodes -->
+            </div>
+        </section>
+
+        <!-- VIEW 2: BIZ BOOST (Membership & Lead Capture) -->
+        <section id="viewBoost" class="view-section">
+            <div class="lead-card">
+                <h2>Get Free Biz Templates</h2>
+                <p>Join 14,200+ Nigerian founders getting our weekly email breakdown of free automation tools.</p>
+                <form id="leadForm">
+                    <div class="form-group">
+                        <label for="leadName">Your Name / Business Name</label>
+                        <input type="text" id="leadName" class="form-control" placeholder="e.g. Adeola Ventures" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="leadEmail">Email Address</label>
+                        <input type="email" id="leadEmail" class="form-control" placeholder="name@example.com" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 6px;">
+                        <i class="fa-solid fa-paper-plane"></i> Send Me Free Templates
+                    </button>
+                </form>
+            </div>
+
+            <div class="membership-card">
+                <div class="membership-badge">Pro</div>
+                <h2>Biz Boost Membership</h2>
+                <p style="font-size: 0.85rem; color: var(--text-muted);">Unlock deep-dive masterclasses, ready-made invoice templates, and private community support.</p>
+                <div class="price-tag">
+                    $9 <span>/ month (~₦14,000)</span>
+                </div>
+                <ul class="perks-list">
+                    <li><i class="fa-solid fa-check"></i> Advanced Google Sheets ERP workflows</li>
+                    <li><i class="fa-solid fa-check"></i> Automated WhatsApp Business chatbot templates</li>
+                    <li><i class="fa-solid fa-check"></i> Weekly live Q&A session with tech experts</li>
+                    <li><i class="fa-solid fa-check"></i> Direct priority access to new micro-tool builds</li>
+                </ul>
+                <button type="button" class="btn btn-accent" id="subscribeBtn">
+                    <i class="fa-solid fa-crown"></i> Join Biz Boost ($9/mo)
+                </button>
+            </div>
+        </section>
+
+        <!-- VIEW 3: SPONSORS (Partners & Tools) -->
+        <section id="viewSponsors" class="view-section">
+            <div style="margin-bottom: 16px;">
+                <h2 style="font-size: 1.1rem; color:#fff;">Verified Fintech Partners</h2>
+                <p style="font-size: 0.8rem; color: var(--text-muted);">Tools we personally test and recommend for Nigerian business transactions.</p>
+            </div>
+
+            <div class="sponsor-card">
+                <div class="sponsor-info">
+                    <h4>Paystack Business</h4>
+                    <p>Accept card and bank transfer payments seamlessly on your web app or store.</p>
+                </div>
+                <a href="https://paystack.com" target="_blank" rel="noopener" class="sponsor-btn">Visit <i class="fa-solid fa-arrow-up-right-from-square"></i></a>
+            </div>
+
+            <div class="sponsor-card">
+                <div class="sponsor-info">
+                    <h4>Flutterwave Store</h4>
+                    <p>Create a free e-commerce storefront in under 5 minutes with local shipping integrations.</p>
+                </div>
+                <a href="https://flutterwave.com" target="_blank" rel="noopener" class="sponsor-btn">Visit <i class="fa-solid fa-arrow-up-right-from-square"></i></a>
+            </div>
+
+            <div class="sponsor-card">
+                <div class="sponsor-info">
+                    <h4>Kuda Business Banking</h4>
+                    <p>Zero maintenance fee business account with instant invoicing and payroll tools.</p>
+                </div>
+                <a href="https://kuda.com" target="_blank" rel="noopener" class="sponsor-btn">Visit <i class="fa-solid fa-arrow-up-right-from-square"></i></a>
+            </div>
+
+            <div style="margin-top: 24px; background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px; padding: 16px; text-align: center;">
+                <h4 style="font-size: 0.95rem; margin-bottom: 6px;">Want to Sponsor an Episode?</h4>
+                <p style="font-size: 0.8rem; color: var(--text-muted); margin-bottom: 12px;">Reach over 50,000 active Nigerian micro-entrepreneurs across TikTok, YouTube & web.</p>
+                <button type="button" class="btn btn-secondary" id="sponsorInquiryBtn">
+                    <i class="fa-solid fa-envelope"></i> Partner With Us
+                </button>
+            </div>
+        </section>
+    </div>
+
+    <!-- Fixed Bottom Navigation Bar -->
+    <nav class="bottom-nav">
+        <button type="button" class="nav-item active" data-target="viewEpisodes">
+            <i class="fa-solid fa-video"></i>
+            <span>Episodes</span>
+        </button>
+        <button type="button" class="nav-item" data-target="viewBoost">
+            <i class="fa-solid fa-rocket"></i>
+            <span>Biz Boost</span>
+        </button>
+        <button type="button" class="nav-item" data-target="viewSponsors">
+            <i class="fa-solid fa-handshake"></i>
+            <span>Partners</span>
+        </button>
+    </nav>
+
+    <!-- Video Modal Player Simulator -->
+    <div class="modal" id="videoModal">
+        <div class="modal-content" style="max-width: 360px; padding: 16px;">
+            <button type="button" class="modal-close" id="closeVideoModal"><i class="fa-solid fa-xmark"></i></button>
+            <div id="modalPlayerContainer" style="background:#000; border-radius:12px; overflow:hidden; aspect-ratio:9/16; display:flex; align-items:center; justify-content:center; position:relative; margin-top: 10px;">
+                <img id="modalVideoThumb" src="" alt="Thumbnail" style="width:100%; height:100%; object-fit:cover;">
+                <div style="position:absolute; background:rgba(0,0,0,0.7); padding:16px; border-radius:50%; color:#fff; font-size:2rem;">
+                    <i class="fa-solid fa-play"></i>
+                </div>
+            </div>
+            <h3 id="modalVideoTitle" style="font-size:0.95rem; margin-top:12px; color:#fff;"></h3>
+            <p id="modalVideoDesc" style="font-size:0.75rem; color:var(--text-muted); margin-top:4px;"></p>
+        </div>
+    </div>
+
+    <div class="toast" id="toastMessage">Success!</div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // Live clock updater (Saturday 5 Dec 2026, 2:55 AM context)
+            const clockBadge = document.getElementById('liveClockBadge');
+            if (clockBadge) {
+                const updateClock = () => {
+                    const now = new Date();
+                    let hours = now.getHours();
+                    const minutes = now.getMinutes().toString().padStart(2, '0');
+                    const ampm = hours >= 12 ? 'PM' : 'AM';
+                    hours = hours % 12;
+                    hours = hours ? hours : 12;
+                    clockBadge.textContent = `${hours}:${minutes} ${ampm}`;
+                };
+                updateClock();
+                setInterval(updateClock, 30000);
+            }
+
+            // Navigation handler
+            const navItems = document.querySelectorAll('.bottom-nav .nav-item');
+            const viewSections = document.querySelectorAll('.view-section');
+
+            navItems.forEach(item => {
+                item.addEventListener('click', () => {
+                    const targetId = item.getAttribute('data-target');
+                    if (!targetId) return;
+
+                    navItems.forEach(nav => nav.classList.remove('active'));
+                    item.classList.add('active');
+
+                    viewSections.forEach(section => {
+                        if (section.id === targetId) {
+                            section.classList.add('active');
+                        } else {
+                            section.classList.remove('active');
+                        }
+                    });
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                });
+            });
+
+            // Episodes Data
+            const episodes = [
+                {
+                    id: 1,
+                    title: "Ep #01: Google Form Instant Order System",
+                    duration: "4:42",
+                    desc: "Set up a zero-cost order form linked directly to Google Sheets without writing a single line of code.",
+                    thumb: "https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&w=600&q=80",
+                    steps: [
+                        "Create a new Google Form with Customer Name, Phone & Item list.",
+                        "Link form responses to Google Sheets automatically.",
+                        "Connect WhatsApp click-to-chat link in confirmation message."
+                    ]
+                },
+                {
+                    id: 2,
+                    title: "Ep #02: Automated WhatsApp Customer Reminders",
+                    duration: "5:15",
+                    desc: "How to use WhatsApp business quick replies and link generators to close sales 3x faster.",
+                    thumb: "https://images.unsplash.com/photo-1611605698335-8b1569810432?auto=format&fit=crop&w=600&q=80",
+                    steps: [
+                        "Set up WhatsApp Business app profile and catalog.",
+                        "Create custom away messages and greeting templates.",
+                        "Use wa.me shortlinks with pre-filled text on your social media."
+                    ]
+                },
+                {
+                    id: 3,
+                    title: "Ep #03: Free Canva Invoices & Receipts",
+                    duration: "3:58",
+                    desc: "Design professional invoices and digital receipts that make your small business look like a multinational corporation.",
+                    thumb: "https://images.unsplash.com/photo-1554224155-8d04cb21cd6c?auto=format&fit=crop&w=600&q=80",
+                    steps: [
+                        "Search professional invoice templates on Canva free tier.",
+                        "Add your business logo, RC number and bank details.",
+                        "Export as secure PDF and dispatch instantly via email or chat."
+                    ]
+                }
+            ];
+
+            const episodesListContainer = document.getElementById('episodesListContainer');
+            if (episodesListContainer) {
+                episodesListContainer.innerHTML = '';
+                episodes.forEach(ep => {
+                    const card = document.createElement('div');
+                    card.className = 'episode-card';
+                    card.innerHTML = `
+                        <div class="video-player-mock">
+                            <img src="${ep.thumb}" alt="${ep.title}">
+                            <div class="video-badge"><i class="fa-solid fa-clock"></i> ${ep.duration}</div>
+                            <div class="play-overlay" data-id="${ep.id}">
+                                <i class="fa-solid fa-play"></i>
+                            </div>
+                        </div>
+                        <div class="episode-info">
+                            <h3>${ep.title}</h3>
+                            <p>${ep.desc}</p>
+                            <div class="workflow-steps">
+                                <h4>🛠 Step-by-Step Workflow</h4>
+                                <ol>
+                                    ${ep.steps.map(s => `<li>${s}</li>`).join('')}
+                                </ol>
+                            </div>
+                            <div class="card-actions">
+                                <button type="button" class="btn btn-primary watch-trigger" data-id="${ep.id}">
+                                    <i class="fa-solid fa-play"></i> Watch Ep
+                                </button>
+                                <button type="button" class="btn btn-secondary share-trigger" data-title="${ep.title}">
+                                    <i class="fa-solid fa-share-nodes"></i> Share
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                    episodesListContainer.appendChild(card);
+                });
+            }
+
+            // Toast helper
+            const showToast = (message) => {
+                const toast = document.getElementById('toastMessage');
+                if (!toast) return;
+                toast.textContent = message;
+                toast.classList.add('show');
+                setTimeout(() => {
+                    toast.classList.remove('show');
+                }, 2500);
+            };
+
+            // Modal elements
+            const videoModal = document.getElementById('videoModal');
+            const closeVideoModal = document.getElementById('closeVideoModal');
+            const modalVideoThumb = document.getElementById('modalVideoThumb');
+            const modalVideoTitle = document.getElementById('modalVideoTitle');
+            const modalVideoDesc = document.getElementById('modalVideoDesc');
+
+            const openVideoPlayer = (epId) => {
+                const ep = episodes.find(e => e.id === Number(epId));
+                if (!ep || !videoModal) return;
+                modalVideoThumb.src = ep.thumb;
+                modalVideoTitle.textContent = ep.title;
+                modalVideoDesc.textContent = ep.desc;
+                videoModal.classList.add('open');
+            };
+
+            if (closeVideoModal && videoModal) {
+                closeVideoModal.addEventListener('click', () => {
+                    videoModal.classList.remove('open');
+                });
+                videoModal.addEventListener('click', (e) => {
+                    if (e.target === videoModal) {
+                        videoModal.classList.remove('open');
+                    }
+                });
+            }
+
+            // Event listeners for watch buttons and overlays
+            document.querySelectorAll('.play-overlay, .watch-trigger').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const id = btn.getAttribute('data-id');
+                    if (id) openVideoPlayer(id);
+                });
+            });
+
+            // Share buttons
+            document.querySelectorAll('.share-trigger').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const title = btn.getAttribute('data-title');
+                    if (navigator.clipboard) {
+                        navigator.clipboard.writeText(window.location.href).then(() => {
+                            showToast(`Link copied for: ${title}`);
+                        }).catch(() => {
+                            showToast("Link copied to clipboard!");
+                        });
+                    } else {
+                        showToast("Link copied!");
+                    }
+                });
+            });
+
+            // Lead Form Submission
+            const leadForm = document.getElementById('leadForm');
+            if (leadForm) {
+                leadForm.addEventListener('submit', (e) => {
+                    e.preventDefault();
+                    const nameInput = document.getElementById('leadName');
+                    const emailInput = document.getElementById('leadEmail');
+                    if (!nameInput || !emailInput) return;
+
+                    const leadData = {
+                        name: nameInput.value.trim(),
+                        email: emailInput.value.trim(),
+                        date: new Date().toISOString()
+                    };
+
+                    try {
+                        const existingLeads = JSON.parse(localStorage.getItem('biz_leads') || '[]');
+                        existingLeads.push(leadData);
+                        localStorage.setItem('biz_leads', JSON.stringify(existingLeads));
+                    } catch (err) {
+                        console.error(err);
+                    }
+
+                    showToast("Templates sent to your email!");
+                    leadForm.reset();
+                });
+            }
+
+            // Subscription Button
+            const subscribeBtn = document.getElementById('subscribeBtn');
+            if (subscribeBtn) {
+                subscribeBtn.addEventListener('click', () => {
+                    showToast("Redirecting to secure payment checkout...");
+                    setTimeout(() => {
+                        alert("Biz Boost Membership Checkout: Simulation successful. Welcome to the Pro circle!");
+                    }, 800);
+                });
+            }
+
+            // Sponsor Inquiry
+            const sponsorInquiryBtn = document.getElementById('sponsorInquiryBtn');
+            if (sponsorInquiryBtn) {
+                sponsorInquiryBtn.addEventListener('click', () => {
+                    const email = prompt("Enter your company email for sponsorship media kit:");
+                    if (email) {
+                        showToast("Media kit dispatched to your inbox!");
+                    }
+                });
+            }
+        });
+    </script>
+</body>
+</html>
