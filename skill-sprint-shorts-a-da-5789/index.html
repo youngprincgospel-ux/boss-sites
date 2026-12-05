@@ -1,0 +1,923 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Skill Sprint Shorts — 45-Second Freelance Mastery</title>
+<meta name="description" content="Skill Sprint Shorts: a daily 45‑second vertical video series on TikTok/YouTube Shorts teaching high‑demand freelance skills (e.g., copywriting formulas, qu">
+<link rel="icon" href="⚡">
+<style>
+:root {
+  --bg-primary: #0f172a;
+  --bg-secondary: #1e293b;
+  --bg-card: #334155;
+  --accent: #f59e0b;
+  --accent-hover: #d97706;
+  --text-main: #f8fafc;
+  --text-muted: #94a3b8;
+  --border: #475569;
+  --danger: #ef4444;
+  --success: #22c55e;
+  --safe-area-bottom: env(safe-area-inset-bottom, 20px);
+}
+
+[data-theme="light"] {
+  --bg-primary: #f8fafc;
+  --bg-secondary: #ffffff;
+  --bg-card: #f1f5f9;
+  --accent: #d97706;
+  --accent-hover: #b45309;
+  --text-main: #0f172a;
+  --text-muted: #64748b;
+  --border: #cbd5e1;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  background-color: var(--bg-primary);
+  color: var(--text-main);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  padding-bottom: calc(90px + var(--safe-area-bottom));
+  transition: background 0.3s, color 0.3s;
+}
+
+header {
+  background-color: var(--bg-secondary);
+  border-bottom: 1px solid var(--border);
+  padding: 16px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+
+.logo-area {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.logo-icon {
+  font-size: 24px;
+}
+
+.logo-text h1 {
+  font-size: 18px;
+  font-weight: 800;
+  letter-spacing: -0.5px;
+}
+
+.logo-text p {
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.header-controls {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+
+.icon-btn {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  color: var(--text-main);
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  font-size: 16px;
+}
+
+.icon-btn:active {
+  transform: scale(0.95);
+}
+
+main {
+  flex: 1;
+  width: 100%;
+  max-width: 600px;
+  margin: 0 auto;
+  padding: 16px;
+}
+
+.view-section {
+  display: none;
+}
+
+.view-section.active {
+  display: block;
+}
+
+/* Shorts Feed Styles */
+.shorts-container {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.short-card {
+  background: var(--bg-secondary);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+}
+
+.short-header {
+  padding: 12px 16px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid var(--border);
+  background: var(--bg-card);
+}
+
+.badge {
+  background: var(--accent);
+  color: #000;
+  font-size: 10px;
+  font-weight: 700;
+  padding: 4px 8px;
+  border-radius: 6px;
+  text-transform: uppercase;
+}
+
+.duration {
+  font-size: 12px;
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+.video-frame-wrapper {
+  position: relative;
+  width: 100%;
+  background: #000;
+  aspect-ratio: 9/16;
+  max-height: 450px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.video-placeholder {
+  text-align: center;
+  padding: 20px;
+  color: #fff;
+}
+
+.video-placeholder h3 {
+  font-size: 20px;
+  margin-bottom: 8px;
+  color: var(--accent);
+}
+
+.video-placeholder p {
+  font-size: 14px;
+  color: #cbd5e1;
+  line-height: 1.4;
+}
+
+.play-sim-btn {
+  margin-top: 16px;
+  background: var(--accent);
+  border: none;
+  color: #000;
+  padding: 10px 20px;
+  border-radius: 20px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.short-content {
+  padding: 16px;
+}
+
+.short-title {
+  font-size: 18px;
+  font-weight: 700;
+  margin-bottom: 8px;
+}
+
+.short-desc {
+  font-size: 14px;
+  color: var(--text-muted);
+  line-height: 1.5;
+  margin-bottom: 16px;
+}
+
+.action-row {
+  display: flex;
+  gap: 10px;
+}
+
+.btn {
+  flex: 1;
+  padding: 12px;
+  border-radius: 10px;
+  border: none;
+  font-weight: 700;
+  font-size: 14px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.btn-primary {
+  background: var(--accent);
+  color: #000;
+}
+
+.btn-primary:hover {
+  background: var(--accent-hover);
+}
+
+.btn-secondary {
+  background: var(--bg-card);
+  color: var(--text-main);
+  border: 1px solid var(--border);
+}
+
+/* Tools & Affiliates Styles */
+.tools-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 16px;
+}
+
+.tool-card {
+  background: var(--bg-secondary);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.tool-info h3 {
+  font-size: 16px;
+  font-weight: 700;
+  margin-bottom: 4px;
+}
+
+.tool-info p {
+  font-size: 13px;
+  color: var(--text-muted);
+  line-height: 1.4;
+}
+
+/* Bundle / Courses Styles */
+.bundle-banner {
+  background: linear-gradient(135deg, #d97706, #b45309);
+  color: #000;
+  border-radius: 16px;
+  padding: 24px;
+  text-align: center;
+  margin-bottom: 24px;
+}
+
+.bundle-banner h2 {
+  font-size: 22px;
+  font-weight: 800;
+  margin-bottom: 8px;
+}
+
+.bundle-banner p {
+  font-size: 14px;
+  margin-bottom: 16px;
+  font-weight: 500;
+}
+
+.price-tag {
+  font-size: 28px;
+  font-weight: 900;
+  margin-bottom: 16px;
+}
+
+.modules-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.module-item {
+  background: var(--bg-secondary);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 16px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.module-info h4 {
+  font-size: 15px;
+  font-weight: 700;
+  margin-bottom: 4px;
+}
+
+.module-info p {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.status-badge {
+  font-size: 12px;
+  font-weight: 700;
+  padding: 6px 12px;
+  border-radius: 8px;
+}
+
+.status-badge.locked {
+  background: var(--bg-card);
+  color: var(--text-muted);
+  border: 1px solid var(--border);
+}
+
+.status-badge.unlocked {
+  background: var(--success);
+  color: #000;
+}
+
+/* Bottom Navigation Bar */
+nav.bottom-nav {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  background: var(--bg-secondary);
+  border-top: 1px solid var(--border);
+  display: flex;
+  justify-content: space-around;
+  padding: 12px 0 calc(12px + var(--safe-area-bottom)) 0;
+  z-index: 1000;
+}
+
+.nav-item {
+  background: none;
+  border: none;
+  color: var(--text-muted);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  cursor: pointer;
+  font-size: 11px;
+  font-weight: 600;
+  flex: 1;
+}
+
+.nav-item span.nav-icon {
+  font-size: 20px;
+}
+
+.nav-item.active {
+  color: var(--accent);
+}
+
+/* Modal Popup */
+.modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0,0,0,0.7);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 2000;
+  padding: 16px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease;
+}
+
+.modal-overlay.active {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.modal-card {
+  background: var(--bg-secondary);
+  border: 1px solid var(--border);
+  width: 100%;
+  max-width: 400px;
+  border-radius: 16px;
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  position: relative;
+}
+
+.modal-card h3 {
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.modal-card p {
+  font-size: 14px;
+  color: var(--text-muted);
+  line-height: 1.5;
+}
+
+.modal-close {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  background: none;
+  border: none;
+  color: var(--text-muted);
+  font-size: 20px;
+  cursor: pointer;
+}
+
+/* Toast Notification */
+#toast {
+  position: fixed;
+  top: 20px;
+  left: 50%;
+  transform: translateX(-50%) translateY(-100px);
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  color: var(--text-main);
+  padding: 12px 24px;
+  border-radius: 30px;
+  font-size: 14px;
+  font-weight: 600;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+  transition: transform 0.3s ease;
+  z-index: 3000;
+}
+
+#toast.show {
+  transform: translateX(-50%) translateY(0);
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo-area">
+    <div class="logo-icon">⚡</div>
+    <div class="logo-text">
+      <h1>Skill Sprint Shorts</h1>
+      <p id="live-time-sub">Loading live schedule...</p>
+    </div>
+  </div>
+  <div class="header-controls">
+    <button class="icon-btn" id="theme-toggle-btn" aria-label="Toggle Theme">🌙</button>
+  </div>
+</header>
+
+<main>
+  <!-- VIEW 1: SHORTS FEED -->
+  <section id="view-shorts" class="view-section active">
+    <div class="shorts-container" id="shorts-feed-list">
+      <!-- Rendered via JS -->
+    </div>
+  </section>
+
+  <!-- VIEW 2: TOOLS & AFFILIATES -->
+  <section id="view-tools" class="view-section">
+    <div class="tools-grid" id="tools-list">
+      <!-- Rendered via JS -->
+    </div>
+  </section>
+
+  <!-- VIEW 3: FULL COURSE BUNDLE -->
+  <section id="view-bundle" class="view-section">
+    <div class="bundle-banner">
+      <h2>Full Freelance Mastery Bundle</h2>
+      <p>Unlock all 12 modules, downloadable templates, and verified certificates to boost your gig income on Upwork, Fiverr & WhatsApp.</p>
+      <div class="price-tag">₦15,000</div>
+      <button class="btn btn-primary" id="buy-bundle-btn" style="background:#0f172a; color:#fff;">Get Instant Access Now</button>
+    </div>
+    <div class="modules-list" id="modules-list">
+      <!-- Rendered via JS -->
+    </div>
+  </section>
+</main>
+
+<!-- BOTTOM NAVIGATION -->
+<nav class="bottom-nav">
+  <button class="nav-item active" data-target="view-shorts">
+    <span class="nav-icon">🎬</span>
+    <span>Sprints</span>
+  </button>
+  <button class="nav-item" data-target="view-tools">
+    <span class="nav-icon">🛠️</span>
+    <span>Pro Tools</span>
+  </button>
+  <button class="nav-item" data-target="view-bundle">
+    <span class="nav-icon">🎓</span>
+    <span>Full Course</span>
+  </button>
+</nav>
+
+<!-- MODAL POPUP -->
+<div class="modal-overlay" id="app-modal">
+  <div class="modal-card">
+    <button class="modal-close" id="modal-close-btn">&times;</button>
+    <h3 id="modal-title">Modal Title</h3>
+    <p id="modal-desc">Modal Description text goes here.</p>
+    <div id="modal-action-area"></div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div id="toast">Notification message</div>
+
+<script>
+// Live Time Display & Greetings setup
+function updateLiveClock() {
+  const now = new Date();
+  const timeStr = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+  const dateStr = now.toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric' });
+  const subEl = document.getElementById('live-time-sub');
+  if (subEl) {
+    subEl.textContent = `${dateStr} • ${timeStr} (Nigeria)`;
+  }
+}
+setInterval(updateLiveClock, 1000);
+updateLiveClock();
+
+// App Data Store
+const state = {
+  theme: localStorage.getItem('skill_sprint_theme') || 'dark',
+  unlockedBundle: localStorage.getItem('skill_sprint_bundle') === 'true',
+  savedSprints: JSON.parse(localStorage.getItem('skill_sprint_saved') || '[]')
+};
+
+const shortsData = [
+  {
+    id: 1,
+    title: "The AIDA Copywriting Formula for Higher Sales",
+    duration: "42s",
+    category: "Copywriting",
+    script: "Attention: Hook them with a bold Nigerian pain point. Interest: Show you understand their hustle. Desire: Paint the picture of success. Action: Tell them exactly what to tap right now!",
+    audio: "High-energy upbeat afrobeat instrumental"
+  },
+  {
+    id: 2,
+    title: "Master Excel XLOOKUP in 45 Seconds",
+    duration: "45s",
+    category: "Excel Skills",
+    script: "Forget VLOOKUP! Type =XLOOKUP, select what you are looking for, select where to look, and select what to return. Boom! Clean data in seconds without errors.",
+    audio: "Tech productivity lo-fi beat"
+  },
+  {
+    id: 3,
+    title: "Pricing Your Freelance Services Without Fear",
+    duration: "44s",
+    category: "Freelance Hustle",
+    script: "Never charge per hour when you can charge per value! If your service saves your client ₦200,000, charging ₦30,000 is a no-brainer for them. Here is how to pitch it...",
+    audio: "Motivational business rhythm"
+  },
+  {
+    id: 4,
+    title: "Design High-Converting WhatsApp Flyers on Canva",
+    duration: "40s",
+    category: "Design",
+    script: "Keep fonts under two. Use high contrast for mobile screens. Place your call to action inside a bright button shape so thumbs naturally tap it.",
+    audio: "Trendy short-form beat"
+  }
+];
+
+const toolsData = [
+  {
+    id: 'canva',
+    name: 'Canva Pro',
+    desc: 'Design professional marketing assets, social media flyers, and brand kits instantly.',
+    link: 'https://www.canva.com',
+    cta: 'Claim Pro Access'
+  },
+  {
+    id: 'grammarly',
+    name: 'Grammarly Premium',
+    desc: 'Eliminate typos in your freelance proposals and client emails to win more jobs.',
+    link: 'https://www.grammarly.com',
+    cta: 'Upgrade Writing'
+  },
+  {
+    id: 'paystack',
+    name: 'Paystack Business',
+    desc: 'Accept instant payments from clients across Nigeria and globally with secure checkouts.',
+    link: 'https://paystack.com',
+    cta: 'Setup Business'
+  }
+];
+
+const modulesData = [
+  { id: 1, title: "Module 1: High-Ticket Freelance Positioning", desc: "How to position yourself as an expert rather than a cheap commodity." },
+  { id: 2, title: "Module 2: Advanced Upwork & Fiverr Proposal Blueprints", desc: "Copy-paste templates that consistently land replies from foreign clients." },
+  { id: 3, title: "Module 3: WhatsApp Sales Funnels for African Markets", desc: "Turning status updates and direct chats into a predictable revenue stream." },
+  { id: 4, title: "Module 4: Financial Discipline & Tax for Freelancers", desc: "Managing cash flow, tracking earnings, and staying compliant." }
+];
+
+// DOM Elements
+const bodyEl = document.body;
+const themeToggleBtn = document.getElementById('theme-toggle-btn');
+const shortsFeedList = document.getElementById('shorts-feed-list');
+const toolsList = document.getElementById('tools-list');
+const modulesList = document.getElementById('modules-list');
+const buyBundleBtn = document.getElementById('buy-bundle-btn');
+const navItems = document.querySelectorAll('.nav-item');
+const viewSections = document.querySelectorAll('.view-section');
+
+const appModal = document.getElementById('app-modal');
+const modalCloseBtn = document.getElementById('modal-close-btn');
+const modalTitle = document.getElementById('modal-title');
+const modalDesc = document.getElementById('modal-desc');
+const modalActionArea = document.getElementById('modal-action-area');
+const toastEl = document.getElementById('toast');
+
+// Theme Initialization
+function applyTheme(theme) {
+  if (theme === 'light') {
+    bodyEl.setAttribute('data-theme', 'light');
+    themeToggleBtn.textContent = '☀️';
+  } else {
+    bodyEl.removeAttribute('data-theme');
+    themeToggleBtn.textContent = '🌙';
+  }
+  localStorage.setItem('skill_sprint_theme', theme);
+}
+applyTheme(state.theme);
+
+themeToggleBtn.addEventListener('click', () => {
+  state.theme = state.theme === 'dark' ? 'light' : 'dark';
+  applyTheme(state.theme);
+  showToast(`Switched to ${state.theme} mode`);
+});
+
+// Navigation Switching
+navItems.forEach(item => {
+  item.addEventListener('click', () => {
+    const targetId = item.getAttribute('data-target');
+    
+    navItems.forEach(nav => nav.classList.remove('active'));
+    item.classList.add('active');
+
+    viewSections.forEach(sec => {
+      sec.classList.remove('active');
+      if (sec.id === targetId) {
+        sec.classList.add('active');
+      }
+    });
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+});
+
+// Render Shorts Feed
+function renderShorts() {
+  if (!shortsFeedList) return;
+  shortsFeedList.innerHTML = '';
+
+  shortsData.forEach(short => {
+    const isSaved = state.savedSprints.includes(short.id);
+    const card = document.createElement('div');
+    card.className = 'short-card';
+    card.innerHTML = `
+      <div class="short-header">
+        <span class="badge">${escapeHtml(short.category)}</span>
+        <span class="duration">⏱️ ${escapeHtml(short.duration)}</span>
+      </div>
+      <div class="video-frame-wrapper">
+        <div class="video-placeholder">
+          <h3>▶️ Sprint #${short.id}</h3>
+          <p>${escapeHtml(short.title)}</p>
+          <button class="play-sim-btn" data-id="${short.id}">Play 45s Lesson</button>
+        </div>
+      </div>
+      <div class="short-content">
+        <h3 class="short-title">${escapeHtml(short.title)}</h3>
+        <p class="short-desc">${escapeHtml(short.script)}</p>
+        <div class="action-row">
+          <button class="btn btn-secondary save-btn" data-id="${short.id}">
+            ${isSaved ? '✅ Saved' : '🔖 Save Sprint'}
+          </button>
+          <button class="btn btn-primary share-btn" data-title="${escapeHtml(short.title)}" data-script="${escapeHtml(short.script)}">
+            📤 Share Tip
+          </button>
+        </div>
+      </div>
+    `;
+    shortsFeedList.appendChild(card);
+  });
+
+  // Wire up dynamic buttons inside shorts
+  shortsFeedList.querySelectorAll('.play-sim-btn').forEach(btn => {
+    btn.addEventListener('click', (e) => {
+      const id = parseInt(e.target.getAttribute('data-id'), 10);
+      const short = shortsData.find(s => s.id === id);
+      if (short) openPlayerModal(short);
+    });
+  });
+
+  shortsFeedList.querySelectorAll('.save-btn').forEach(btn => {
+    btn.addEventListener('click', (e) => {
+      const id = parseInt(e.target.getAttribute('data-id'), 10);
+      toggleSaveShort(id);
+    });
+  });
+
+  shortsFeedList.querySelectorAll('.share-btn').forEach(btn => {
+    btn.addEventListener('click', (e) => {
+      const title = e.target.getAttribute('data-title');
+      const script = e.target.getAttribute('data-script');
+      shareSprint(title, script);
+    });
+  });
+}
+
+function toggleSaveShort(id) {
+  const index = state.savedSprints.indexOf(id);
+  if (index > -1) {
+    state.savedSprints.splice(index, 1);
+    showToast('Removed from saved sprints');
+  } else {
+    state.savedSprints.push(id);
+    showToast('Sprint saved successfully! 🔖');
+  }
+  localStorage.setItem('skill_sprint_saved', JSON.stringify(state.savedSprints));
+  renderShorts();
+}
+
+function shareSprint(title, script) {
+  const shareText = `🔥 Skill Sprint: ${title}\n\n${script}\n\nLearn high-demand freelance skills in 45 seconds!`;
+  if (navigator.share) {
+    navigator.share({ title: title, text: shareText }).catch(() => {});
+  } else {
+    navigator.clipboard.writeText(shareText);
+    showToast('Copied sprint to clipboard! 📋');
+  }
+}
+
+// Render Tools
+function renderTools() {
+  if (!toolsList) return;
+  toolsList.innerHTML = '';
+
+  toolsData.forEach(tool => {
+    const card = document.createElement('div');
+    card.className = 'tool-card';
+    card.innerHTML = `
+      <div class="tool-info">
+        <h3>${escapeHtml(tool.name)}</h3>
+        <p>${escapeHtml(tool.desc)}</p>
+      </div>
+      <button class="btn btn-primary tool-link-btn" data-link="${escapeHtml(tool.link)}" data-name="${escapeHtml(tool.name)}">
+        ${escapeHtml(tool.cta)} 🚀
+      </button>
+    `;
+    toolsList.appendChild(card);
+  });
+
+  toolsList.querySelectorAll('.tool-link-btn').forEach(btn => {
+    btn.addEventListener('click', (e) => {
+      const link = e.target.getAttribute('data-link');
+      const name = e.target.getAttribute('data-name');
+      openModal(
+        `Partner Offer: ${name}`,
+        `You are about to visit our verified partner platform (${link}). We may earn an affiliate commission at no extra cost to you, supporting free skills for Nigerian youth.`,
+        `<a href="${link}" target="_blank" rel="noopener noreferrer" class="btn btn-primary" style="text-decoration:none; text-align:center; display:block;">Proceed to ${name} ↗</a>`
+      );
+    });
+  });
+}
+
+// Render Modules / Full Course Bundle
+function renderModules() {
+  if (!modulesList) return;
+  modulesList.innerHTML = '';
+
+  modulesData.forEach(mod => {
+    const item = document.createElement('div');
+    item.className = 'module-item';
+    item.innerHTML = `
+      <div class="module-info">
+        <h4>${escapeHtml(mod.title)}</h4>
+        <p>${escapeHtml(mod.desc)}</p>
+      </div>
+      <div class="status-badge ${state.unlockedBundle ? 'unlocked' : 'locked'}">
+        ${state.unlockedBundle ? 'Unlocked ✅' : 'Locked 🔒'}
+      </div>
+    `;
+    modulesList.appendChild(item);
+  });
+}
+
+// Bundle Checkout Flow
+if (buyBundleBtn) {
+  buyBundleBtn.addEventListener('click', () => {
+    if (state.unlockedBundle) {
+      showToast('You already own the Full Course Bundle! 🎉');
+      return;
+    }
+
+    openModal(
+      'Unlock Full Course Bundle',
+      'Get instant lifetime access to all 12 modules, downloadable templates, and verified certificates for ₦15,000.',
+      `<button class="btn btn-primary" id="confirm-purchase-btn" style="background:#22c55e; color:#000;">Pay ₦15,000 Securely via Paystack</button>`
+    );
+
+    const confirmBtn = document.getElementById('confirm-purchase-btn');
+    if (confirmBtn) {
+      confirmBtn.addEventListener('click', () => {
+        state.unlockedBundle = true;
+        localStorage.setItem('skill_sprint_bundle', 'true');
+        closeModal();
+        renderModules();
+        showToast('Payment confirmed! All modules unlocked. 🎓🎉');
+      });
+    }
+  });
+}
+
+// Modal Controller Functions
+function openModal(title, desc, actionHtml = '') {
+  if (!appModal) return;
+  modalTitle.textContent = title;
+  modalDesc.textContent = desc;
+  modalActionArea.innerHTML = actionHtml;
+  appModal.classList.add('active');
+}
+
+function closeModal() {
+  if (!appModal) return;
+  appModal.classList.remove('active');
+}
+
+if (modalCloseBtn) {
+  modalCloseBtn.addEventListener('click', closeModal);
+}
+
+if (appModal) {
+  appModal.addEventListener('click', (e) => {
+    if (e.target === appModal) closeModal();
+  });
+}
+
+function openPlayerModal(short) {
+  openModal(
+    `Sprint #${short.id}: ${short.title}`,
+    `Lesson Script & Audio Focus:\n\n${short.script}\n\nAudio track: ${short.audio}`,
+    `<button class="btn btn-primary" id="complete-lesson-btn">Mark as Practiced ✅</button>`
+  );
+
+  const completeBtn = document.getElementById('complete-lesson-btn');
+  if (completeBtn) {
+    completeBtn.addEventListener('click', () => {
+      closeModal();
+      showToast('Great job! Sprint completed. 🚀');
+    });
+  }
+}
+
+// Toast Notification
+function showToast(msg) {
+  if (!toastEl) return;
+  toastEl.textContent = msg;
+  toastEl.classList.add('show');
+  setTimeout(() => {
+    toastEl.classList.remove('show');
+  }, 3000);
+}
+
+// Utility: Escape HTML to prevent XSS
+function escapeHtml(str) {
+  if (!str) return '';
+  return str.replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;")
+            .replace(/"/g, "&quot;")
+            .replace(/'/g, "&#039;");
+}
+
+// Initial App Render
+renderShorts();
+renderTools();
+renderModules();
+</script>
+
+</body>
+</html>
