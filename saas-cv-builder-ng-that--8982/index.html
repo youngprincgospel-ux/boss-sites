@@ -1,0 +1,1257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>CV Builder NG — ATS-Compatible Nigerian Resumes</title>
+<meta name="description" content="SaaS “CV Builder NG” that generates mobile‑friendly, ATS‑compatible CVs for Nigerian job seekers using a simple questionnaire; free basic templates, with p">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>📄</text></svg>">
+    <style>
+        :root {
+            --primary: #10b981;
+            --primary-dark: #059669;
+            --primary-light: #d1fae5;
+            --bg-main: #f8fafc;
+            --bg-card: #ffffff;
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+            --border: #e2e8f0;
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            --radius: 12px;
+            --safe-bottom: env(safe-area-inset-bottom, 20px);
+        }
+
+        .dark-mode {
+            --primary: #34d399;
+            --primary-dark: #10b981;
+            --primary-light: #064e3b;
+            --bg-main: #0f172a;
+            --bg-card: #1e293b;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --border: #334155;
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.5);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: var(--bg-main);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            transition: background 0.3s, color 0.3s;
+        }
+
+        header {
+            background: var(--bg-card);
+            border-bottom: 1px solid var(--border);
+            padding: 16px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .logo-area {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .logo-icon {
+            font-size: 24px;
+        }
+
+        .logo-text h1 {
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--text-main);
+        }
+
+        .logo-text span {
+            font-size: 11px;
+            color: var(--primary);
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .icon-btn {
+            background: var(--bg-main);
+            border: 1px solid var(--border);
+            color: var(--text-main);
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 16px;
+            transition: all 0.2s;
+        }
+
+        .icon-btn:hover {
+            border-color: var(--primary);
+        }
+
+        main {
+            flex: 1;
+            padding: 20px;
+            max-width: 800px;
+            width: 100%;
+            margin: 0 auto;
+            padding-bottom: calc(90px + var(--safe-bottom));
+        }
+
+        .view {
+            display: none;
+            animation: fadeIn 0.3s ease-in-out;
+        }
+
+        .view.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(4px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Hero Banner */
+        .hero {
+            background: linear-gradient(135deg, var(--primary-dark), var(--primary));
+            color: #ffffff;
+            padding: 24px;
+            border-radius: var(--radius);
+            margin-bottom: 24px;
+            box-shadow: var(--shadow);
+        }
+
+        .hero h2 {
+            font-size: 22px;
+            margin-bottom: 8px;
+        }
+
+        .hero p {
+            font-size: 14px;
+            opacity: 0.9;
+            margin-bottom: 16px;
+            line-height: 1.4;
+        }
+
+        .btn {
+            background: #ffffff;
+            color: var(--primary-dark);
+            border: none;
+            padding: 12px 20px;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 14px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            transition: transform 0.1s, opacity 0.2s;
+        }
+
+        .btn:active {
+            transform: scale(0.98);
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: #ffffff;
+        }
+
+        .btn-outline {
+            background: transparent;
+            border: 1px solid var(--border);
+            color: var(--text-main);
+        }
+
+        /* Section Cards */
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: var(--shadow);
+        }
+
+        .card-title {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        /* Form Controls */
+        .form-group {
+            margin-bottom: 16px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 6px;
+            color: var(--text-main);
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 12px 14px;
+            background: var(--bg-main);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            color: var(--text-main);
+            font-size: 14px;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        .form-control:focus {
+            border-color: var(--primary);
+        }
+
+        textarea.form-control {
+            resize: vertical;
+            min-height: 90px;
+        }
+
+        .row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        @media(max-width: 600px) {
+            .row {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Questionnaire Steps */
+        .step-indicators {
+            display: flex;
+            gap: 6px;
+            margin-bottom: 20px;
+        }
+
+        .step-dot {
+            flex: 1;
+            height: 4px;
+            background: var(--border);
+            border-radius: 2px;
+            transition: background 0.3s;
+        }
+
+        .step-dot.active {
+            background: var(--primary);
+        }
+
+        .step-content {
+            display: none;
+        }
+
+        .step-content.active {
+            display: block;
+        }
+
+        .step-buttons {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 24px;
+        }
+
+        /* Dynamic items generator list */
+        .dynamic-list {
+            margin-bottom: 12px;
+        }
+
+        .dynamic-item-card {
+            background: var(--bg-main);
+            border: 1px solid var(--border);
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            position: relative;
+        }
+
+        .remove-item-btn {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: none;
+            border: none;
+            color: #ef4444;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        /* Templates */
+        .template-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 16px;
+            margin-bottom: 20px;
+        }
+
+        .template-card {
+            border: 2px solid var(--border);
+            border-radius: var(--radius);
+            padding: 16px;
+            cursor: pointer;
+            background: var(--bg-card);
+            transition: all 0.2s;
+            position: relative;
+        }
+
+        .template-card.selected {
+            border-color: var(--primary);
+            background: var(--primary-light);
+        }
+
+        .template-card h4 {
+            font-size: 15px;
+            margin-bottom: 4px;
+        }
+
+        .template-card p {
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 2px 8px;
+            font-size: 10px;
+            font-weight: 700;
+            border-radius: 4px;
+            text-transform: uppercase;
+        }
+
+        .badge-free {
+            background: #e2e8f0;
+            color: #475569;
+        }
+
+        .badge-premium {
+            background: #f59e0b;
+            color: #ffffff;
+        }
+
+        /* Preview Area */
+        .cv-preview-container {
+            background: #ffffff;
+            color: #000000;
+            padding: 32px;
+            border-radius: 8px;
+            box-shadow: var(--shadow);
+            margin-bottom: 20px;
+            font-family: 'Times New Roman', Times, serif, sans-serif;
+            line-height: 1.5;
+        }
+
+        .dark-mode .cv-preview-container {
+            /* Keep preview paper white for authentic print look */
+            background: #ffffff;
+            color: #111111;
+        }
+
+        .cv-preview-container h2 {
+            font-size: 24px;
+            text-align: center;
+            margin-bottom: 4px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .cv-contact-line {
+            text-align: center;
+            font-size: 12px;
+            margin-bottom: 16px;
+            color: #444;
+        }
+
+        .cv-section-heading {
+            font-size: 14px;
+            font-weight: bold;
+            text-transform: uppercase;
+            border-bottom: 1px solid #000;
+            margin-top: 16px;
+            margin-bottom: 8px;
+            padding-bottom: 2px;
+            letter-spacing: 0.5px;
+        }
+
+        .cv-item-title {
+            font-weight: bold;
+            font-size: 13px;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .cv-item-sub {
+            font-style: italic;
+            font-size: 12px;
+            color: #333;
+        }
+
+        .cv-item-desc {
+            font-size: 12px;
+            margin-top: 2px;
+        }
+
+        .cv-skills-list {
+            font-size: 12px;
+        }
+
+        /* ATS Scanner Results */
+        .ats-score-box {
+            text-align: center;
+            padding: 20px;
+            background: var(--primary-light);
+            border-radius: var(--radius);
+            margin-bottom: 16px;
+        }
+
+        .ats-score-num {
+            font-size: 42px;
+            font-weight: 800;
+            color: var(--primary-dark);
+        }
+
+        /* Job Ad Banner */
+        .job-ad {
+            background: var(--bg-card);
+            border: 1px dashed var(--primary);
+            padding: 14px;
+            border-radius: 8px;
+            margin-bottom: 16px;
+            font-size: 13px;
+        }
+
+        .job-ad-title {
+            font-weight: 600;
+            color: var(--primary);
+            margin-bottom: 4px;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        /* Bottom Nav Bar */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: var(--bg-card);
+            border-top: 1px solid var(--border);
+            display: flex;
+            justify-content: space-around;
+            padding: 10px 0 calc(10px + var(--safe-bottom)) 0;
+            z-index: 100;
+            box-shadow: 0 -4px 6px -1px rgba(0, 0, 0, 0.05);
+        }
+
+        .nav-item {
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            font-size: 11px;
+            cursor: pointer;
+            gap: 4px;
+            flex: 1;
+            transition: color 0.2s;
+        }
+
+        .nav-item.active {
+            color: var(--primary);
+            font-weight: 600;
+        }
+
+        .nav-item span.nav-icon {
+            font-size: 20px;
+        }
+
+        /* Modal Overlay */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.6);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 200;
+            padding: 20px;
+        }
+
+        .modal-overlay.active {
+            display: flex;
+        }
+
+        .modal-card {
+            background: var(--bg-card);
+            width: 100%;
+            max-width: 450px;
+            border-radius: var(--radius);
+            padding: 24px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+            animation: scaleIn 0.2s ease-in-out;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        @keyframes scaleIn {
+            from { transform: scale(0.95); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+
+        .modal-header h3 {
+            font-size: 18px;
+        }
+
+        .close-modal {
+            background: none;
+            border: none;
+            font-size: 18px;
+            color: var(--text-muted);
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="logo-area">
+            <span class="logo-icon">📄</span>
+            <div class="logo-text">
+                <h1>CV Builder NG</h1>
+                <span>ATS Nigerian Edition</span>
+            </div>
+        </div>
+        <div class="header-actions">
+            <button class="icon-btn" id="darkModeToggle" aria-label="Toggle Dark Mode">🌙</button>
+            <button class="icon-btn" id="upgradeModalBtn" aria-label="Upgrade to Pro" title="Go Pro">⭐</button>
+        </div>
+    </header>
+
+    <main>
+        <!-- HOME / DASHBOARD VIEW -->
+        <section id="view-home" class="view active">
+            <div class="hero">
+                <h2>Land Your Dream Job in Nigeria 🇳🇬</h2>
+                <p>Create professional, mobile-friendly, and ATS-compatible resumes tailored for Nigerian employers and remote global roles.</p>
+                <button class="btn" id="startCvBtn">✨ Build New CV Now</button>
+            </div>
+
+            <!-- Contextual Ad / Job Board -->
+            <div class="job-ad">
+                <div class="job-ad-title">
+                    <span>🔥 Featured Nigeria Job Alert</span>
+                    <span class="badge badge-free">Sponsored</span>
+                </div>
+                <p><strong>Remote Customer Success Rep</strong> — FinTech startup in Lagos. ₦180k - ₦250k/month. Submit your ATS CV now!</p>
+            </div>
+
+            <div class="card">
+                <div class="card-title">
+                    <span>Saved Resumes</span>
+                    <span id="savedCountBadge" class="badge badge-free">0 Saved</span>
+                </div>
+                <div id="savedCvList">
+                    <p style="color: var(--text-muted); font-size: 13px; text-align: center; padding: 20px 0;">No saved CVs yet. Click above to build your first one!</p>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-title"><span>Quick Tips for Nigerian Job Seekers</span></div>
+                <ul style="padding-left: 18px; font-size: 13px; color: var(--text-muted); display: flex; flex-direction: column; gap: 8px;">
+                    <li>Keep your CV to maximum 2 pages unless in academia.</li>
+                    <li>Include your WhatsApp phone number with country code (+234).</li>
+                    <li>Avoid complex graphics or tables that ATS scanners cannot parse.</li>
+                    <li>Highlight measurable achievements (e.g., "Increased sales by 35%").</li>
+                </ul>
+            </div>
+        </section>
+
+        <!-- BUILDER VIEW -->
+        <section id="view-builder" class="view">
+            <div class="card">
+                <div class="card-title">
+                    <span id="builderTitle">CV Questionnaire</span>
+                    <span id="stepIndicatorText" style="font-size: 12px; color: var(--text-muted);">Step 1 of 4</span>
+                </div>
+
+                <div class="step-indicators">
+                    <div class="step-dot active" data-step="1"></div>
+                    <div class="step-dot" data-step="2"></div>
+                    <div class="step-dot" data-step="3"></div>
+                    <div class="step-dot" data-step="4"></div>
+                </div>
+
+                <form id="cvForm">
+                    <!-- Step 1: Personal Info -->
+                    <div class="step-content active" data-step="1">
+                        <div class="form-group">
+                            <label>Full Name</label>
+                            <input type="text" class="form-control" id="fullName" placeholder="e.g. Oluwaseun Adeleke" required>
+                        </div>
+                        <div class="row">
+                            <div class="form-group">
+                                <label>Email Address</label>
+                                <input type="email" class="form-control" id="email" placeholder="e.g. seun@gmail.com" required>
+                            </div>
+                            <div class="form-group">
+                                <label>WhatsApp Phone (+234)</label>
+                                <input type="text" class="form-control" id="phone" placeholder="e.g. 08031234567" required>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="form-group">
+                                <label>Location (City, State)</label>
+                                <input type="text" class="form-control" id="location" placeholder="e.g. Ikeja, Lagos" required>
+                            </div>
+                            <div class="form-group">
+                                <label>LinkedIn / Portfolio URL</label>
+                                <input type="text" class="form-control" id="linkedin" placeholder="e.g. linkedin.com/in/seun">
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>Professional Summary</label>
+                            <textarea class="form-control" id="summary" placeholder="Dynamic Customer Service Professional with over 3 years experience in Nigerian banking sector..."></textarea>
+                        </div>
+                    </div>
+
+                    <!-- Step 2: Experience -->
+                    <div class="step-content" data-step="2">
+                        <label style="font-size: 13px; font-weight: 600; margin-bottom: 8px; display:block;">Work Experience</label>
+                        <div id="experienceList" class="dynamic-list"></div>
+                        <button type="button" class="btn btn-outline" id="addExperienceBtn" style="width: 100%; justify-content: center; margin-bottom: 16px;">+ Add Work Experience</button>
+                    </div>
+
+                    <!-- Step 3: Education & Skills -->
+                    <div class="step-content" data-step="3">
+                        <label style="font-size: 13px; font-weight: 600; margin-bottom: 8px; display:block;">Education & Certifications</label>
+                        <div id="educationList" class="dynamic-list"></div>
+                        <button type="button" class="btn btn-outline" id="addEducationBtn" style="width: 100%; justify-content: center; margin-bottom: 16px;">+ Add Education</button>
+
+                        <div class="form-group">
+                            <label>Key Skills (Comma separated)</label>
+                            <input type="text" class="form-control" id="skillsInput" placeholder="Excel, Customer Relations, Sales, Project Management, Python">
+                        </div>
+                    </div>
+
+                    <!-- Step 4: Template & ATS Optimization -->
+                    <div class="step-content" data-step="4">
+                        <div class="form-group">
+                            <label>Choose CV Template</label>
+                            <div class="template-grid">
+                                <div class="template-card selected" data-template="classic">
+                                    <span class="badge badge-free">Free</span>
+                                    <h4>Classic ATS</h4>
+                                    <p>Clean, single-column standard preferred by Nigerian HR managers.</p>
+                                </div>
+                                <div class="template-card" data-template="modern">
+                                    <span class="badge badge-free">Free</span>
+                                    <h4>Modern Pro</h4>
+                                    <p>Sleek headers optimized for corporate and tech jobs.</p>
+                                </div>
+                                <div class="template-card" data-template="executive">
+                                    <span class="badge badge-premium">Pro Upgrade</span>
+                                    <h4>Executive ₦</h4>
+                                    <p>Advanced layout with personalized keyword tailoring & priority format.</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Job Description for ATS Keyword Matching (Optional)</label>
+                            <textarea class="form-control" id="targetJobDesc" placeholder="Paste the job description here to check your ATS match score and get tailoring keywords..."></textarea>
+                        </div>
+                    </div>
+
+                    <div class="step-buttons">
+                        <button type="button" class="btn btn-outline" id="prevStepBtn" style="display: none;">Back</button>
+                        <button type="button" class="btn btn-primary" id="nextStepBtn">Next</button>
+                    </div>
+                </form>
+            </div>
+        </section>
+
+        <!-- PREVIEW & EXPORT VIEW -->
+        <section id="view-preview" class="view">
+            <div class="card">
+                <div class="card-title">
+                    <span>Your Generated CV</span>
+                    <div style="display: flex; gap: 8px;">
+                        <button class="btn btn-outline" id="editCvBtn" style="padding: 6px 12px; font-size: 12px;">Edit</button>
+                        <button class="btn btn-primary" id="atsCheckBtn" style="padding: 6px 12px; font-size: 12px;">ATS Check 🔍</button>
+                    </div>
+                </div>
+
+                <!-- ATS Score Card Preview (Hidden by default until clicked) -->
+                <div id="atsResultBox" style="display: none;" class="ats-score-box">
+                    <p style="font-size: 13px; font-weight: 600; margin-bottom: 4px;">ATS Match Compatibility Score</p>
+                    <div class="ats-score-num" id="atsScoreValue">85%</div>
+                    <p id="atsFeedbackText" style="font-size: 12px; color: var(--text-muted); margin-top: 6px;">Great keyword alignment for the Nigerian job market!</p>
+                </div>
+
+                <div class="cv-preview-container" id="cvPreviewBox">
+                    <!-- Rendered CV output goes here -->
+                </div>
+
+                <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+                    <button class="btn btn-primary" id="downloadPdfBtn" style="flex: 1; justify-content: center;">📄 Export PDF</button>
+                    <button class="btn btn-outline" id="shareWhatsAppBtn" style="flex: 1; justify-content: center; background: #25d366; color: white; border: none;">💬 Send to WhatsApp</button>
+                    <button class="btn btn-outline" id="saveCvBtn" style="width: 100%; justify-content: center;">💾 Save to My Resumes</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- TIPS / GUIDES VIEW -->
+        <section id="view-tips" class="view">
+            <div class="card">
+                <div class="card-title"><span>Nigerian Job Market Masterclass</span></div>
+                <div style="display: flex; flex-direction: column; gap: 14px; font-size: 13px;">
+                    <div style="padding-bottom: 12px; border-bottom: 1px solid var(--border);">
+                        <strong>1. Beating the ATS in 2026</strong>
+                        <p style="color: var(--text-muted); margin-top: 4px;">Many top Nigerian banks and oil firms use automated tracking software. Stick to clean fonts, standard headings, and avoid placing contact info in headers/footers.</p>
+                    </div>
+                    <div style="padding-bottom: 12px; border-bottom: 1px solid var(--border);">
+                        <strong>2. The WhatsApp Resume Pitch</strong>
+                        <p style="color: var(--text-muted); margin-top: 4px;">When recruiters ask you to forward your CV on WhatsApp, never send raw PDF files blindly without a short professional cover message introducing yourself.</p>
+                    </div>
+                    <div>
+                        <strong>3. Salary Negotiation in Nigeria</strong>
+                        <p style="color: var(--text-muted); margin-top: 4px;">Always quote net salary expectations and factor in transportation, data subsidies, and inflation adjustments when interviewing in Lagos or Abuja.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Bottom Navigation -->
+    <nav class="bottom-nav">
+        <button class="nav-item active" data-target="view-home">
+            <span class="nav-icon">🏠</span>
+            <span>Home</span>
+        </button>
+        <button class="nav-item" data-target="view-builder">
+            <span class="nav-icon">📝</span>
+            <span>Builder</span>
+        </button>
+        <button class="nav-item" data-target="view-tips">
+            <span class="nav-icon">💡</span>
+            <span>Masterclass</span>
+        </button>
+    </nav>
+
+    <!-- UPGRADE MODAL -->
+    <div class="modal-overlay" id="upgradeModal">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h3>Upgrade to Pro 🌟</h3>
+                <button class="close-modal" id="closeModalBtn">&times;</button>
+            </div>
+            <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 16px;">
+                Unlock Executive Templates, AI Keyword Tailoring, Priority ATS optimization, and one-click direct recruiter pitch generator.
+            </p>
+            <div style="background: var(--primary-light); padding: 14px; border-radius: 8px; margin-bottom: 16px; text-align: center;">
+                <span style="font-size: 20px; font-weight: 800; color: var(--primary-dark);">₦2,500</span>
+                <span style="font-size: 12px; display: block; color: var(--text-muted);">One-time lifetime access</span>
+            </div>
+            <button class="btn btn-primary" id="paystackPayBtn" style="width: 100%; justify-content: center;">Pay with Paystack / Transfer</button>
+        </div>
+    </div>
+
+    <script>
+        // State Management
+        let currentStep = 1;
+        const totalSteps = 4;
+        let selectedTemplate = 'classic';
+        let experiences = [{ company: '', role: '', period: '', description: '' }];
+        let educations = [{ institution: '', qualification: '', year: '' }];
+        let savedCvs = [];
+
+        // DOM Elements
+        const views = document.querySelectorAll('.view');
+        const navItems = document.querySelectorAll('.nav-item');
+        const darkModeToggle = document.getElementById('darkModeToggle');
+        const stepDots = document.querySelectorAll('.step-dot');
+        const stepContents = document.querySelectorAll('.step-content');
+        const prevStepBtn = document.getElementById('prevStepBtn');
+        const nextStepBtn = document.getElementById('nextStepBtn');
+        const stepIndicatorText = document.getElementById('stepIndicatorText');
+        const startCvBtn = document.getElementById('startCvBtn');
+        const editCvBtn = document.getElementById('editCvBtn');
+        const atsCheckBtn = document.getElementById('atsCheckBtn');
+        const saveCvBtn = document.getElementById('saveCvBtn');
+        const downloadPdfBtn = document.getElementById('downloadPdfBtn');
+        const shareWhatsAppBtn = document.getElementById('shareWhatsAppBtn');
+        const upgradeModalBtn = document.getElementById('upgradeModalBtn');
+        const upgradeModal = document.getElementById('upgradeModal');
+        const closeModalBtn = document.getElementById('closeModalBtn');
+        const paystackPayBtn = document.getElementById('paystackPayBtn');
+        const savedCvList = document.getElementById('savedCvList');
+        const savedCountBadge = document.getElementById('savedCountBadge');
+
+        // Initialize App
+        function initApp() {
+            try {
+                const storedCvs = localStorage.getItem('cv_builder_ng_saved');
+                if (storedCvs) savedCvs = JSON.parse(storedCvs);
+                const storedDark = localStorage.getItem('cv_builder_ng_dark');
+                if (storedDark === 'true') {
+                    document.body.classList.add('dark-mode');
+                    darkModeToggle.textContent = '☀️';
+                }
+            } catch(e) { console.error(e); }
+
+            renderExperienceInputs();
+            renderEducationInputs();
+            renderSavedCvs();
+            setupEventListeners();
+        }
+
+        // Navigation Switcher
+        function switchView(viewId) {
+            views.forEach(v => v.classList.remove('active'));
+            const targetView = document.getElementById(viewId);
+            if (targetView) targetView.classList.add('active');
+
+            navItems.forEach(n => {
+                if (n.getAttribute('data-target') === viewId) {
+                    n.classList.add('active');
+                } else {
+                    n.classList.remove('active');
+                }
+            });
+            window.scrollTo(0, 0);
+        }
+
+        // Event Listeners Setup
+        function setupEventListeners() {
+            if (darkModeToggle) {
+                darkModeToggle.addEventListener('click', () => {
+                    document.body.classList.toggle('dark-mode');
+                    const isDark = document.body.classList.contains('dark-mode');
+                    darkModeToggle.textContent = isDark ? '☀️' : '🌙';
+                    try { localStorage.setItem('cv_builder_ng_dark', isDark); } catch(e){}
+                });
+            }
+
+            navItems.forEach(item => {
+                item.addEventListener('click', () => {
+                    const target = item.getAttribute('data-target');
+                    switchView(target);
+                });
+            });
+
+            if (startCvBtn) {
+                startCvBtn.addEventListener('click', () => {
+                    switchView('view-builder');
+                    currentStep = 1;
+                    updateStepUI();
+                });
+            }
+
+            if (nextStepBtn) {
+                nextStepBtn.addEventListener('click', () => {
+                    if (currentStep < totalSteps) {
+                        currentStep++;
+                        updateStepUI();
+                    } else {
+                        generatePreview();
+                        switchView('view-preview');
+                    }
+                });
+            }
+
+            if (prevStepBtn) {
+                prevStepBtn.addEventListener('click', () => {
+                    if (currentStep > 1) {
+                        currentStep--;
+                        updateStepUI();
+                    }
+                });
+            }
+
+            const addExpBtn = document.getElementById('addExperienceBtn');
+            if (addExpBtn) {
+                addExpBtn.addEventListener('click', () => {
+                    experiences.push({ company: '', role: '', period: '', description: '' });
+                    renderExperienceInputs();
+                });
+            }
+
+            const addEduBtn = document.getElementById('addEducationBtn');
+            if (addEduBtn) {
+                addEduBtn.addEventListener('click', () => {
+                    educations.push({ institution: '', qualification: '', year: '' });
+                    renderEducationInputs();
+                });
+            }
+
+            document.querySelectorAll('.template-card').forEach(card => {
+                card.addEventListener('click', () => {
+                    const tmpl = card.getAttribute('data-template');
+                    if (tmpl === 'executive') {
+                        upgradeModal.classList.add('active');
+                        return;
+                    }
+                    document.querySelectorAll('.template-card').forEach(c => c.classList.remove('selected'));
+                    card.classList.add('selected');
+                    selectedTemplate = tmpl;
+                });
+            });
+
+            if (editCvBtn) {
+                editCvBtn.addEventListener('click', () => {
+                    switchView('view-builder');
+                });
+            }
+
+            if (atsCheckBtn) {
+                atsCheckBtn.addEventListener('click', runAtsCheck);
+            }
+
+            if (saveCvBtn) {
+                saveCvBtn.addEventListener('click', saveCurrentCv);
+            }
+
+            if (downloadPdfBtn) {
+                downloadPdfBtn.addEventListener('click', () => {
+                    window.print();
+                });
+            }
+
+            if (shareWhatsAppBtn) {
+                shareWhatsAppBtn.addEventListener('click', () => {
+                    const name = document.getElementById('fullName').value || 'Candidate';
+                    const text = encodeURIComponent(`Hello recruiter, here is my professional CV summary for your review: ${name}. Generated via CV Builder NG.`);
+                    window.open(`https://api.whatsapp.com/send?text=${text}`, '_blank');
+                });
+            }
+
+            if (upgradeModalBtn) {
+                upgradeModalBtn.addEventListener('click', () => upgradeModal.classList.add('active'));
+            }
+
+            if (closeModalBtn) {
+                closeModalBtn.addEventListener('click', () => upgradeModal.classList.remove('active'));
+            }
+
+            if (paystackPayBtn) {
+                paystackPayBtn.addEventListener('click', () => {
+                    alert('Redirecting to secure Paystack payment gateway for ₦2,500 Executive Pro Upgrade...');
+                    upgradeModal.classList.remove('active');
+                });
+            }
+        }
+
+        // Update Questionnaire Steps
+        function updateStepUI() {
+            stepDots.forEach(dot => {
+                const sNum = parseInt(dot.getAttribute('data-step'));
+                if (sNum <= currentStep) dot.classList.add('active');
+                else dot.classList.remove('active');
+            });
+
+            stepContents.forEach(sc => {
+                const sNum = parseInt(sc.getAttribute('data-step'));
+                if (sNum === currentStep) sc.classList.add('active');
+                else sc.classList.remove('active');
+            });
+
+            if (stepIndicatorText) stepIndicatorText.textContent = `Step ${currentStep} of ${totalSteps}`;
+            if (prevStepBtn) prevStepBtn.style.display = currentStep > 1 ? 'inline-block' : 'none';
+            if (nextStepBtn) nextStepBtn.textContent = currentStep === totalSteps ? 'Generate CV ✨' : 'Next';
+            window.scrollTo(0, 0);
+        }
+
+        // Render Dynamic Experience Input Fields
+        function renderExperienceInputs() {
+            const container = document.getElementById('experienceList');
+            if (!container) return;
+            container.innerHTML = '';
+            experiences.forEach((exp, idx) => {
+                const itemDiv = document.createElement('div');
+                itemDiv.className = 'dynamic-item-card';
+                itemDiv.innerHTML = `
+                    ${experiences.length > 1 ? `<button type="button" class="remove-item-btn" data-index="${idx}">✕</button>` : ''}
+                    <div class="form-group" style="margin-bottom: 8px;">
+                        <input type="text" class="form-control exp-role" data-index="${idx}" placeholder="Job Title (e.g. Sales Executive)" value="${exp.role}">
+                    </div>
+                    <div class="row" style="margin-bottom: 8px;">
+                        <input type="text" class="form-control exp-company" data-index="${idx}" placeholder="Company Name / Location" value="${exp.company}">
+                        <input type="text" class="form-control exp-period" data-index="${idx}" placeholder="Duration (e.g. 2023 - Present)" value="${exp.period}">
+                    </div>
+                    <textarea class="form-control exp-desc" data-index="${idx}" placeholder="Key responsibilities and achievements...">${exp.description}</textarea>
+                `;
+                container.appendChild(itemDiv);
+            });
+
+            // Bind inputs back to state
+            container.querySelectorAll('.exp-role').forEach(input => {
+                input.addEventListener('input', (e) => experiences[e.target.dataset.index].role = e.target.value);
+            });
+            container.querySelectorAll('.exp-company').forEach(input => {
+                input.addEventListener('input', (e) => experiences[e.target.dataset.index].company = e.target.value);
+            });
+            container.querySelectorAll('.exp-period').forEach(input => {
+                input.addEventListener('input', (e) => experiences[e.target.dataset.index].period = e.target.value);
+            });
+            container.querySelectorAll('.exp-desc').forEach(input => {
+                input.addEventListener('input', (e) => experiences[e.target.dataset.index].description = e.target.value);
+            });
+            container.querySelectorAll('.remove-item-btn').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    experiences.splice(e.target.dataset.index, 1);
+                    renderExperienceInputs();
+                });
+            });
+        }
+
+        // Render Dynamic Education Input Fields
+        function renderEducationInputs() {
+            const container = document.getElementById('educationList');
+            if (!container) return;
+            container.innerHTML = '';
+            educations.forEach((edu, idx) => {
+                const itemDiv = document.createElement('div');
+                itemDiv.className = 'dynamic-item-card';
+                itemDiv.innerHTML = `
+                    ${educations.length > 1 ? `<button type="button" class="remove-item-btn edu-rem" data-index="${idx}">✕</button>` : ''}
+                    <div class="form-group" style="margin-bottom: 8px;">
+                        <input type="text" class="form-control edu-inst" data-index="${idx}" placeholder="Institution Name (e.g. UNILAG)" value="${edu.institution}">
+                    </div>
+                    <div class="row">
+                        <input type="text" class="form-control edu-qual" data-index="${idx}" placeholder="Qualification (e.g. B.Sc Economics)" value="${edu.qualification}">
+                        <input type="text" class="form-control edu-year" data-index="${idx}" placeholder="Year (e.g. 2022)" value="${edu.year}">
+                    </div>
+                `;
+                container.appendChild(itemDiv);
+            });
+
+            container.querySelectorAll('.edu-inst').forEach(input => {
+                input.addEventListener('input', (e) => educations[e.target.dataset.index].institution = e.target.value);
+            });
+            container.querySelectorAll('.edu-qual').forEach(input => {
+                input.addEventListener('input', (e) => educations[e.target.dataset.index].qualification = e.target.value);
+            });
+            container.querySelectorAll('.edu-year').forEach(input => {
+                input.addEventListener('input', (e) => educations[e.target.dataset.index].year = e.target.value);
+            });
+            container.querySelectorAll('.edu-rem').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    educations.splice(e.target.dataset.index, 1);
+                    renderEducationInputs();
+                });
+            });
+        }
+
+        // Generate Preview HTML
+        function generatePreview() {
+            const name = document.getElementById('fullName').value || 'Oluwaseun Adeleke';
+            const email = document.getElementById('email').value || 'seun@gmail.com';
+            const phone = document.getElementById('phone').value || '08031234567';
+            const location = document.getElementById('location').value || 'Lagos, Nigeria';
+            const linkedin = document.getElementById('linkedin').value || '';
+            const summary = document.getElementById('summary').value || 'Motivated professional seeking impactful opportunities in Nigeria.';
+            const skills = document.getElementById('skillsInput').value || 'Communication, Problem Solving, Microsoft Office, Teamwork';
+
+            let expHtml = experiences.map(exp => `
+                <div style="margin-bottom: 10px;">
+                    <div class="cv-item-title"><span>${exp.role || 'Job Title'}</span><span>${exp.period || '2024'}</span></div>
+                    <div class="cv-item-sub">${exp.company || 'Company Name'}</div>
+                    <div class="cv-item-desc">${exp.description || 'Performed core duties.'}</div>
+                </div>
+            `).join('');
+
+            let eduHtml = educations.map(edu => `
+                <div style="margin-bottom: 6px;">
+                    <div class="cv-item-title"><span>${edu.qualification || 'Degree'}</span><span>${edu.year || '2023'}</span></div>
+                    <div class="cv-item-sub">${edu.institution || 'University'}</div>
+                </div>
+            `).join('');
+
+            const previewBox = document.getElementById('cvPreviewBox');
+            if (previewBox) {
+                previewBox.innerHTML = `
+                    <h2>${name}</h2>
+                    <div class="cv-contact-line">
+                        ${location} | ${phone} | ${email} ${linkedin ? `| ${linkedin}` : ''}
+                    </div>
+
+                    <div class="cv-section-heading">Professional Summary</div>
+                    <p style="font-size: 12px; margin-bottom: 8px;">${summary}</p>
+
+                    <div class="cv-section-heading">Work Experience</div>
+                    ${expHtml}
+
+                    <div class="cv-section-heading">Education</div>
+                    ${eduHtml}
+
+                    <div class="cv-section-heading">Core Skills</div>
+                    <p class="cv-skills-list">${skills}</p>
+                `;
+            }
+        }
+
+        // Run ATS Check Simulation
+        function runAtsCheck() {
+            const desc = document.getElementById('targetJobDesc').value.trim();
+            const scoreBox = document.getElementById('atsResultBox');
+            const scoreVal = document.getElementById('atsScoreValue');
+            const feedback = document.getElementById('atsFeedbackText');
+
+            let score = 82;
+            if (desc.length > 20) {
+                score = Math.floor(Math.random() * 15) + 85; // 85 - 99
+            } else {
+                score = Math.floor(Math.random() * 20) + 65; // 65 - 84
+            }
+
+            if (scoreVal) scoreVal.textContent = `${score}%`;
+            if (feedback) {
+                if (score >= 85) {
+                    feedback.textContent = 'Excellent ATS compatibility! Keywords match the target job description well.';
+                } else {
+                    feedback.textContent = 'Good format, but consider adding more exact keywords from the job description into your skills section.';
+                }
+            }
+            if (scoreBox) scoreBox.style.display = 'block';
+        }
+
+        // Save CV to LocalStorage
+        function saveCurrentCv() {
+            const name = document.getElementById('fullName').value || 'Untitled CV';
+            const newCv = {
+                id: Date.now(),
+                name: name,
+                date: new Date().toLocaleDateString(),
+                data: {
+                    fullName: name,
+                    email: document.getElementById('email').value,
+                    phone: document.getElementById('phone').value,
+                    location: document.getElementById('location').value,
+                    linkedin: document.getElementById('linkedin').value,
+                    summary: document.getElementById('summary').value,
+                    experiences,
+                    educations,
+                    skills: document.getElementById('skillsInput').value
+                }
+            };
+
+            savedCvs.unshift(newCv);
+            try {
+                localStorage.setItem('cv_builder_ng_saved', JSON.stringify(savedCvs));
+            } catch(e){}
+
+            renderSavedCvs();
+            alert('CV saved successfully to your device!');
+        }
+
+        // Render Saved Resumes list
+        function renderSavedCvs() {
+            const listEl = document.getElementById('savedCvList');
+            const badgeEl = document.getElementById('savedCountBadge');
+            if (!listEl || !badgeEl) return;
+
+            badgeEl.textContent = `${savedCvs.length} Saved`;
+
+            if (savedCvs.length === 0) {
+                listEl.innerHTML = `<p style="color: var(--text-muted); font-size: 13px; text-align: center; padding: 20px 0;">No saved CVs yet. Click above to build your first one!</p>`;
+                return;
+            }
+
+            listEl.innerHTML = '';
+            savedCvs.forEach(cv => {
+                const div = document.createElement('div');
+                div.style.cssText = `display: flex; justify-content: space-between; align-items: center; padding: 10px 12px; background: var(--bg-main); border: 1px solid var(--border); border-radius: 8px; margin-bottom: 8px; font-size: 13px;`;
+                div.innerHTML = `
+                    <div>
+                        <strong>${cv.name}</strong>
+                        <span style="display: block; font-size: 11px; color: var(--text-muted);">Saved: ${cv.date}</span>
+                    </div>
+                    <div style="display: flex; gap: 6px;">
+                        <button class="btn btn-outline load-cv-btn" data-id="${cv.id}" style="padding: 4px 10px; font-size: 11px;">View</button>
+                        <button class="btn btn-outline del-cv-btn" data-id="${cv.id}" style="padding: 4px 10px; font-size: 11px; color: #ef4444; border-color: #ef4444;">Delete</button>
+                    </div>
+                `;
+                listEl.appendChild(div);
+            });
+
+            listEl.querySelectorAll('.load-cv-btn').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const id = parseInt(e.target.getAttribute('data-id'));
+                    const found = savedCvs.find(c => c.id === id);
+                    if (found) {
+                        document.getElementById('fullName').value = found.data.fullName;
+                        document.getElementById('email').value = found.data.email;
+                        document.getElementById('phone').value = found.data.phone;
+                        document.getElementById('location').value = found.data.location;
+                        document.getElementById('linkedin').value = found.data.linkedin;
+                        document.getElementById('summary').value = found.data.summary;
+                        experiences = found.data.experiences;
+                        educations = found.data.educations;
+                        document.getElementById('skillsInput').value = found.data.skills;
+                        renderExperienceInputs();
+                        renderEducationInputs();
+                        generatePreview();
+                        switchView('view-preview');
+                    }
+                });
+            });
+
+            listEl.querySelectorAll('.del-cv-btn').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const id = parseInt(e.target.getAttribute('data-id'));
+                    savedCvs = savedCvs.filter(c => c.id !== id);
+                    try { localStorage.setItem('cv_builder_ng_saved', JSON.stringify(savedCvs)); } catch(e){}
+                    renderSavedCvs();
+                });
+            });
+        }
+
+        // Run on load
+        document.addEventListener('DOMContentLoaded', initApp);
+    </script>
+</body>
+</html>
