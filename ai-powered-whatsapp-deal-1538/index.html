@@ -1,0 +1,1100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>DealPulse AI — WhatsApp Deal Finder</title>
+<meta name="description" content="AI‑powered WhatsApp “Deal Finder” bot that scans free public listings (Jiji, Konga, local classifieds) for price drops on high‑demand items (smartphones, l">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>⚡</text></svg>">
+    <style>
+        :root {
+            --bg-primary: #0f172a;
+            --bg-secondary: #1e293b;
+            --bg-card: #1e293b;
+            --bg-card-hover: #334155;
+            --accent-green: #10b981;
+            --accent-green-dark: #059669;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --border-color: #334155;
+            --danger: #ef4444;
+            --safe-bottom: env(safe-area-inset-bottom, 20px);
+        }
+
+        [data-theme="light"] {
+            --bg-primary: #f8fafc;
+            --bg-secondary: #ffffff;
+            --bg-card: #ffffff;
+            --bg-card-hover: #f1f5f9;
+            --accent-green: #059669;
+            --accent-green-dark: #047857;
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+            --border-color: #e2e8f0;
+            --danger: #dc2626;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: var(--bg-primary);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            transition: background-color 0.3s, color 0.3s;
+        }
+
+        header {
+            background-color: var(--bg-secondary);
+            border-bottom: 1px solid var(--border-color);
+            padding: 16px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .logo-area {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .logo-icon {
+            font-size: 24px;
+        }
+
+        .logo-text h1 {
+            font-size: 18px;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+        }
+
+        .logo-text p {
+            font-size: 11px;
+            color: var(--text-muted);
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .icon-btn {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            color: var(--text-main);
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 18px;
+            transition: background 0.2s;
+        }
+
+        .icon-btn:active {
+            transform: scale(0.95);
+        }
+
+        main {
+            flex: 1;
+            padding: 20px;
+            padding-bottom: calc(90px + var(--safe-bottom));
+            max-width: 800px;
+            width: 100%;
+            margin: 0 auto;
+        }
+
+        .banner {
+            background: linear-gradient(135deg, #059669 0%, #10b981 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 16px;
+            margin-bottom: 24px;
+            box-shadow: 0 4px 12px rgba(16, 185, 129, 0.2);
+        }
+
+        .banner h2 {
+            font-size: 20px;
+            margin-bottom: 8px;
+        }
+
+        .banner p {
+            font-size: 13px;
+            opacity: 0.9;
+            line-height: 1.4;
+            margin-bottom: 14px;
+        }
+
+        .banner-btn {
+            background: #ffffff;
+            color: #065f46;
+            border: none;
+            padding: 10px 18px;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 13px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .section-title {
+            font-size: 16px;
+            font-weight: 700;
+            margin-bottom: 14px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .filters {
+            display: flex;
+            gap: 8px;
+            overflow-x: auto;
+            padding-bottom: 8px;
+            margin-bottom: 16px;
+            scrollbar-width: none;
+        }
+
+        .filters::-webkit-scrollbar {
+            display: none;
+        }
+
+        .chip {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            color: var(--text-muted);
+            padding: 8px 14px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 500;
+            white-space: nowrap;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .chip.active {
+            background: var(--accent-green);
+            color: white;
+            border-color: var(--accent-green);
+        }
+
+        .search-box {
+            position: relative;
+            margin-bottom: 16px;
+        }
+
+        .search-box input {
+            width: 100%;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            color: var(--text-main);
+            padding: 12px 16px 12px 40px;
+            border-radius: 12px;
+            font-size: 14px;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        .search-box input:focus {
+            border-color: var(--accent-green);
+        }
+
+        .search-box span {
+            position: absolute;
+            left: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-muted);
+            font-size: 16px;
+        }
+
+        .deals-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .deal-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 14px;
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .deal-card:hover {
+            border-color: var(--accent-green);
+        }
+
+        .deal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+        }
+
+        .deal-title {
+            font-size: 15px;
+            font-weight: 600;
+            line-height: 1.3;
+        }
+
+        .deal-badge {
+            background: rgba(16, 185, 129, 0.15);
+            color: var(--accent-green);
+            font-size: 11px;
+            font-weight: 700;
+            padding: 4px 8px;
+            border-radius: 6px;
+            white-space: nowrap;
+        }
+
+        .deal-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        .deal-prices {
+            display: flex;
+            align-items: baseline;
+            gap: 8px;
+        }
+
+        .current-price {
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--text-main);
+        }
+
+        .old-price {
+            font-size: 12px;
+            text-decoration: line-through;
+            color: var(--text-muted);
+        }
+
+        .deal-footer {
+            display: flex;
+            gap: 8px;
+            margin-top: 4px;
+        }
+
+        .btn-action {
+            flex: 1;
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            color: var(--text-main);
+            padding: 10px;
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            text-align: center;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            transition: background 0.2s;
+        }
+
+        .btn-action.primary {
+            background: var(--accent-green);
+            color: white;
+            border-color: var(--accent-green);
+        }
+
+        .btn-action.primary:hover {
+            background: var(--accent-green-dark);
+        }
+
+        /* Fixed Bottom Nav */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: var(--bg-secondary);
+            border-top: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-around;
+            padding: 10px 10px calc(10px + var(--safe-bottom)) 10px;
+            z-index: 100;
+        }
+
+        .nav-item {
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            font-size: 11px;
+            cursor: pointer;
+            flex: 1;
+            padding: 4px;
+            transition: color 0.2s;
+        }
+
+        .nav-item.active {
+            color: var(--accent-green);
+        }
+
+        .nav-icon {
+            font-size: 20px;
+        }
+
+        /* Modal Overlays */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(4px);
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+            z-index: 1000;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s;
+        }
+
+        .modal-overlay.open {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .modal-content {
+            background: var(--bg-secondary);
+            width: 100%;
+            max-width: 600px;
+            border-top-left-radius: 20px;
+            border-top-right-radius: 20px;
+            padding: 24px 20px calc(30px + var(--safe-bottom)) 20px;
+            max-height: 90vh;
+            overflow-y: auto;
+            transform: translateY(100%);
+            transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+            border-top: 1px solid var(--border-color);
+        }
+
+        .modal-overlay.open .modal-content {
+            transform: translateY(0);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .modal-header h3 {
+            font-size: 18px;
+            font-weight: 700;
+        }
+
+        .close-modal {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            color: var(--text-main);
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 16px;
+        }
+
+        .form-group {
+            margin-bottom: 16px;
+        }
+
+        .form-label {
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 6px;
+            color: var(--text-main);
+        }
+
+        .form-input, .form-select {
+            width: 100%;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            color: var(--text-main);
+            padding: 12px 14px;
+            border-radius: 10px;
+            font-size: 14px;
+            outline: none;
+        }
+
+        .form-input:focus, .form-select:focus {
+            border-color: var(--accent-green);
+        }
+
+        .btn-submit {
+            width: 100%;
+            background: var(--accent-green);
+            color: white;
+            border: none;
+            padding: 14px;
+            border-radius: 12px;
+            font-size: 15px;
+            font-weight: 700;
+            cursor: pointer;
+            margin-top: 10px;
+            transition: background 0.2s;
+        }
+
+        .btn-submit:hover {
+            background: var(--accent-green-dark);
+        }
+
+        /* Pricing Card inside modal */
+        .pricing-plans {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .plan-card {
+            background: var(--bg-card);
+            border: 2px solid var(--border-color);
+            border-radius: 12px;
+            padding: 16px;
+            cursor: pointer;
+            transition: border-color 0.2s;
+            position: relative;
+        }
+
+        .plan-card.selected {
+            border-color: var(--accent-green);
+        }
+
+        .plan-card h4 {
+            font-size: 16px;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+
+        .plan-price {
+            font-size: 18px;
+            font-weight: 800;
+            color: var(--accent-green);
+            margin-bottom: 8px;
+        }
+
+        .plan-desc {
+            font-size: 12px;
+            color: var(--text-muted);
+            line-height: 1.4;
+        }
+
+        /* Views management */
+        .view-section {
+            display: none;
+        }
+
+        .view-section.active {
+            display: block;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: var(--text-muted);
+        }
+
+        .empty-state span {
+            font-size: 40px;
+            display: block;
+            margin-bottom: 12px;
+        }
+    </style>
+</head>
+<body data-theme="dark">
+
+    <header>
+        <div class="logo-area">
+            <span class="logo-icon">⚡</span>
+            <div class="logo-text">
+                <h1>DealPulse AI</h1>
+                <p>WhatsApp Deal Finder</p>
+            </div>
+        </div>
+        <div class="header-actions">
+            <button class="icon-btn" id="themeToggleBtn" aria-label="Toggle Theme">☀️</button>
+            <button class="icon-btn" id="premiumBtn" aria-label="Go Premium" title="Go Premium">⭐</button>
+        </div>
+    </header>
+
+    <main>
+        <!-- VIEW 1: DISCOVER DEALS -->
+        <div id="viewDiscover" class="view-section active">
+            <div class="banner">
+                <h2>Never Miss a Price Drop</h2>
+                <p>Our AI scans Jiji, Konga & classifieds 24/7 for steep discounts on phones, laptops, and gadgets. Get instant WhatsApp alerts.</p>
+                <button class="banner-btn" id="bannerJoinBtn">📲 Setup WhatsApp Bot</button>
+            </div>
+
+            <div class="search-box">
+                <span>🔍</span>
+                <input type="text" id="searchInput" placeholder="Search iPhones, MacBooks, Samsung...">
+            </div>
+
+            <div class="filters" id="categoryFilters">
+                <div class="chip active" data-category="all">All Deals</div>
+                <div class="chip" data-category="smartphones">Smartphones</div>
+                <div class="chip" data-category="laptops">Laptops</div>
+                <div class="chip" data-category="audio">Audio & Gadgets</div>
+                <div class="chip" data-category="gaming">Gaming</div>
+            </div>
+
+            <div class="section-title">
+                <span>🔥 Live Price Drops</span>
+                <span id="dealCount" style="font-size: 12px; color: var(--text-muted);">0 deals</span>
+            </div>
+
+            <div class="deals-list" id="dealsContainer">
+                <!-- Dynamically populated deals -->
+            </div>
+        </div>
+
+        <!-- VIEW 2: ALERTS & SUBSCRIPTION -->
+        <div id="viewAlerts" class="view-section">
+            <div class="section-title"><span>🔔 Your WhatsApp Alert Config</span></div>
+            <div class="deal-card" style="margin-bottom: 20px;">
+                <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 12px;">Configure what deals get pushed directly to your WhatsApp inbox.</p>
+                <div class="form-group">
+                    <label class="form-label" for="alertPhone">WhatsApp Phone Number</label>
+                    <input type="tel" id="alertPhone" class="form-input" placeholder="+234 800 000 0000">
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="alertCategory">Target Category</label>
+                    <select id="alertCategory" class="form-select">
+                        <option value="all">All Categories</option>
+                        <option value="smartphones">Smartphones only</option>
+                        <option value="laptops">Laptops only</option>
+                        <option value="audio">Audio & Gadgets</option>
+                        <option value="gaming">Gaming</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="maxPrice">Max Budget (₦)</label>
+                    <input type="number" id="maxPrice" class="form-input" placeholder="e.g. 250000">
+                </div>
+                <button class="btn-submit" id="saveAlertsBtn">Save Alert Preferences</button>
+            </div>
+
+            <div class="section-title"><span>⭐ Premium Status</span></div>
+            <div class="deal-card">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                    <h4 style="font-size: 15px;">Current Plan</h4>
+                    <span id="subStatusBadge" class="deal-badge" style="background: rgba(100,116,139,0.2); color: var(--text-muted);">Free Alert Tier</span>
+                </div>
+                <p style="font-size: 12px; color: var(--text-muted); margin-bottom: 14px;">Upgrade to Instant Push ($2-$5/mo) to receive alerts 30 minutes before free users.</p>
+                <button class="btn-action primary" id="openPremiumModalBtn">Upgrade to Premium</button>
+            </div>
+        </div>
+
+        <!-- VIEW 3: SAVED DEALS -->
+        <div id="viewSaved" class="view-section">
+            <div class="section-title"><span>❤️ Saved Deals</span></div>
+            <div class="deals-list" id="savedContainer">
+                <!-- Dynamically populated saved deals -->
+            </div>
+        </div>
+    </main>
+
+    <!-- Bottom Navigation Bar -->
+    <nav class="bottom-nav">
+        <button class="nav-item active" data-target="viewDiscover">
+            <span class="nav-icon">⚡</span>
+            <span>Discover</span>
+        </button>
+        <button class="nav-item" data-target="viewAlerts">
+            <span class="nav-icon">🔔</span>
+            <span>Alerts</span>
+        </button>
+        <button class="nav-item" data-target="viewSaved">
+            <span class="nav-icon">❤️</span>
+            <span>Saved (<span id="savedCountBadge">0</span>)</span>
+        </button>
+    </nav>
+
+    <!-- MODAL: WhatsApp Setup / Bot Join -->
+    <div class="modal-overlay" id="whatsappModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Connect WhatsApp Deal Bot</h3>
+                <button class="close-modal" id="closeWhatsAppModal">✕</button>
+            </div>
+            <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 16px;">Enter your phone number to start receiving daily summarized deal notifications via WhatsApp.</p>
+            <div class="form-group">
+                <label class="form-label" for="modalPhone">WhatsApp Number</label>
+                <input type="tel" id="modalPhone" class="form-input" placeholder="+234 812 345 6789">
+            </div>
+            <button class="btn-submit" id="confirmWhatsAppBtn">Start WhatsApp Bot 🚀</button>
+        </div>
+    </div>
+
+    <!-- MODAL: Premium Upgrade -->
+    <div class="modal-overlay" id="premiumModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Upgrade to Premium</h3>
+                <button class="close-modal" id="closePremiumModal">✕</button>
+            </div>
+            <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 16px;">Get instant push notifications the exact second price drops occur.</p>
+            
+            <div class="pricing-plans">
+                <div class="plan-card selected" data-plan="monthly" data-price="$2.99">
+                    <h4>Monthly Pro</h4>
+                    <div class="plan-price">$2.99 / month</div>
+                    <div class="plan-desc">Instant alerts, priority deal matching across Jiji & Konga, zero ads.</div>
+                </div>
+                <div class="plan-card" data-plan="annual" data-price="$24.99">
+                    <h4>Annual VIP (Save 30%)</h4>
+                    <div class="plan-price">$24.99 / year</div>
+                    <div class="plan-desc">All Pro features + exclusive wholesale price-drop scanner.</div>
+                </div>
+            </div>
+
+            <button class="btn-submit" id="payPremiumBtn">Proceed to Secure Checkout</button>
+        </div>
+    </div>
+
+    <script>
+        // Data Store
+        const dealsData = [
+            {
+                id: 1,
+                title: "Apple iPhone 13 Pro - 128GB (Graphite)",
+                category: "smartphones",
+                currentPrice: 420000,
+                oldPrice: 510000,
+                discount: "18% OFF",
+                source: "Jiji Verified",
+                time: "12 mins ago",
+                link: "https://jiji.ng"
+            },
+            {
+                id: 2,
+                title: "MacBook Pro 2020 M1 - 8GB/256GB SSD",
+                category: "laptops",
+                currentPrice: 650000,
+                oldPrice: 780000,
+                discount: "17% OFF",
+                source: "Konga Classifieds",
+                time: "45 mins ago",
+                link: "https://konga.com"
+            },
+            {
+                id: 3,
+                title: "Samsung Galaxy S22 Ultra 5G - 256GB",
+                category: "smartphones",
+                currentPrice: 480000,
+                oldPrice: 590000,
+                discount: "19% OFF",
+                source: "Jiji Lagos",
+                time: "1 hour ago",
+                link: "https://jiji.ng"
+            },
+            {
+                id: 4,
+                title: "Sony WH-1000XM4 Wireless Noise Canceling Headphones",
+                category: "audio",
+                currentPrice: 135000,
+                oldPrice: 175000,
+                discount: "23% OFF",
+                source: "Jiji Abuja",
+                time: "3 hours ago",
+                link: "https://jiji.ng"
+            },
+            {
+                id: 5,
+                title: "PlayStation 5 Console (Disc Edition) + 2 DualSense",
+                category: "gaming",
+                currentPrice: 580000,
+                oldPrice: 690000,
+                discount: "16% OFF",
+                source: "Konga Direct",
+                time: "5 hours ago",
+                link: "https://konga.com"
+            },
+            {
+                id: 6,
+                title: "Dell Latitude 7420 Core i7 11th Gen - 16GB RAM",
+                category: "laptops",
+                currentPrice: 390000,
+                oldPrice: 480000,
+                discount: "19% OFF",
+                source: "Jiji Port Harcourt",
+                time: "6 hours ago",
+                link: "https://jiji.ng"
+            }
+        ];
+
+        // State Management with localStorage
+        let state = {
+            theme: localStorage.getItem('dealpulse_theme') || 'dark',
+            savedDealIds: JSON.parse(localStorage.getItem('dealpulse_saved')) || [],
+            activeCategory: 'all',
+            searchQuery: '',
+            alertPhone: localStorage.getItem('dealpulse_phone') || '',
+            alertCategory: localStorage.getItem('dealpulse_alert_cat') || 'all',
+            maxPrice: localStorage.getItem('dealpulse_max_price') || '',
+            isPremium: localStorage.getItem('dealpulse_premium') === 'true'
+        };
+
+        // DOM Elements
+        const bodyEl = document.body;
+        const themeToggleBtn = document.getElementById('themeToggleBtn');
+        const premiumBtn = document.getElementById('premiumBtn');
+        const bannerJoinBtn = document.getElementById('bannerJoinBtn');
+        const searchInput = document.getElementById('searchInput');
+        const categoryFilters = document.getElementById('categoryFilters');
+        const dealsContainer = document.getElementById('dealsContainer');
+        const savedContainer = document.getElementById('savedContainer');
+        const dealCount = document.getElementById('dealCount');
+        const savedCountBadge = document.getElementById('savedCountBadge');
+        
+        // Navigation buttons
+        const navItems = document.querySelectorAll('.nav-item');
+        const viewSections = document.querySelectorAll('.view-section');
+
+        // Modals
+        const whatsappModal = document.getElementById('whatsappModal');
+        const closeWhatsAppModal = document.getElementById('closeWhatsAppModal');
+        const confirmWhatsAppBtn = document.getElementById('confirmWhatsAppBtn');
+        const modalPhone = document.getElementById('modalPhone');
+
+        const premiumModal = document.getElementById('premiumModal');
+        const closePremiumModal = document.getElementById('closePremiumModal');
+        const openPremiumModalBtn = document.getElementById('openPremiumModalBtn');
+        const payPremiumBtn = document.getElementById('payPremiumBtn');
+        const planCards = document.querySelectorAll('.plan-card');
+
+        // Alert Config elements
+        const alertPhoneInput = document.getElementById('alertPhone');
+        const alertCategorySelect = document.getElementById('alertCategory');
+        const maxPriceInput = document.getElementById('maxPrice');
+        const saveAlertsBtn = document.getElementById('saveAlertsBtn');
+        const subStatusBadge = document.getElementById('subStatusBadge');
+
+        // Initialization
+        function init() {
+            applyTheme();
+            renderDeals();
+            renderSavedDeals();
+            updateSavedCount();
+            loadPreferences();
+        }
+
+        function applyTheme() {
+            bodyEl.setAttribute('data-theme', state.theme);
+            themeToggleBtn.textContent = state.theme === 'dark' ? '☀️' : '🌙';
+            localStorage.setItem('dealpulse_theme', state.theme);
+        }
+
+        function loadPreferences() {
+            if(alertPhoneInput) alertPhoneInput.value = state.alertPhone;
+            if(alertCategorySelect) alertCategorySelect.value = state.alertCategory;
+            if(maxPriceInput) maxPriceInput.value = state.maxPrice;
+            if(modalPhone) modalPhone.value = state.alertPhone;
+
+            updatePremiumBadgeUI();
+        }
+
+        function updatePremiumBadgeUI() {
+            if(state.isPremium) {
+                subStatusBadge.textContent = "⭐ Pro Active";
+                subStatusBadge.style.background = "rgba(16, 185, 129, 0.2)";
+                subStatusBadge.style.color = "var(--accent-green)";
+                if(premiumBtn) premiumBtn.style.color = "var(--accent-green)";
+            } else {
+                subStatusBadge.textContent = "Free Alert Tier";
+                subStatusBadge.style.background = "rgba(100,116,139,0.2)";
+                subStatusBadge.style.color = "var(--text-muted)";
+            }
+        }
+
+        // Format Currency (Naira)
+        function formatNaira(amount) {
+            return '₦' + amount.toLocaleString();
+        }
+
+        // Render Deals
+        function renderDeals() {
+            if (!dealsContainer) return;
+
+            let filtered = dealsData.filter(deal => {
+                const matchesCategory = state.activeCategory === 'all' || deal.category === state.activeCategory;
+                const matchesSearch = deal.title.toLowerCase().includes(state.searchQuery.toLowerCase()) || 
+                                      deal.source.toLowerCase().includes(state.searchQuery.toLowerCase());
+                return matchesCategory && matchesSearch;
+            });
+
+            dealCount.textContent = `${filtered.length} deal${filtered.length === 1 ? '' : 's'}`;
+
+            if (filtered.length === 0) {
+                dealsContainer.innerHTML = `
+                    <div class="empty-state">
+                        <span>🔍</span>
+                        <p>No live deals match your criteria.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            dealsContainer.innerHTML = filtered.map(deal => {
+                const isSaved = state.savedDealIds.includes(deal.id);
+                return `
+                    <div class="deal-card">
+                        <div class="deal-header">
+                            <span class="deal-title">${deal.title}</span>
+                            <span class="deal-badge">${deal.discount}</span>
+                        </div>
+                        <div class="deal-meta">
+                            <span>📍 ${deal.source}</span>
+                            <span>⏱️ ${deal.time}</span>
+                        </div>
+                        <div class="deal-prices">
+                            <span class="current-price">${formatNaira(deal.currentPrice)}</span>
+                            <span class="old-price">${formatNaira(deal.oldPrice)}</span>
+                        </div>
+                        <div class="deal-footer">
+                            <a href="${deal.link}" target="_blank" rel="noopener noreferrer" class="btn-action primary">View Deal 🔗</a>
+                            <button class="btn-action save-toggle-btn" data-id="${deal.id}">
+                                ${isSaved ? '❤️ Saved' : '🤍 Save'}
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            // Wire save buttons
+            document.querySelectorAll('.save-toggle-btn').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const id = parseInt(e.currentTarget.getAttribute('data-id'));
+                    toggleSaveDeal(id);
+                });
+            });
+        }
+
+        function renderSavedDeals() {
+            if (!savedContainer) return;
+
+            let savedDeals = dealsData.filter(deal => state.savedDealIds.includes(deal.id));
+
+            if (savedDeals.length === 0) {
+                savedContainer.innerHTML = `
+                    <div class="empty-state">
+                        <span>❤️</span>
+                        <p>No saved deals yet. Tap "Save" on any deal to keep track of it here.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            savedContainer.innerHTML = savedDeals.map(deal => {
+                return `
+                    <div class="deal-card">
+                        <div class="deal-header">
+                            <span class="deal-title">${deal.title}</span>
+                            <span class="deal-badge">${deal.discount}</span>
+                        </div>
+                        <div class="deal-meta">
+                            <span>📍 ${deal.source}</span>
+                            <span>⏱️ ${deal.time}</span>
+                        </div>
+                        <div class="deal-prices">
+                            <span class="current-price">${formatNaira(deal.currentPrice)}</span>
+                            <span class="old-price">${formatNaira(deal.oldPrice)}</span>
+                        </div>
+                        <div class="deal-footer">
+                            <a href="${deal.link}" target="_blank" rel="noopener noreferrer" class="btn-action primary">View Deal 🔗</a>
+                            <button class="btn-action remove-saved-btn" data-id="${deal.id}">Remove 🗑️</button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            // Wire remove buttons
+            document.querySelectorAll('.remove-saved-btn').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const id = parseInt(e.currentTarget.getAttribute('data-id'));
+                    toggleSaveDeal(id);
+                });
+            });
+        }
+
+        function toggleSaveDeal(id) {
+            if (state.savedDealIds.includes(id)) {
+                state.savedDealIds = state.savedDealIds.filter(item => item !== id);
+            } else {
+                state.savedDealIds.push(id);
+            }
+            localStorage.setItem('dealpulse_saved', JSON.stringify(state.savedDealIds));
+            renderDeals();
+            renderSavedDeals();
+            updateSavedCount();
+        }
+
+        function updateSavedCount() {
+            if (savedCountBadge) {
+                savedCountBadge.textContent = state.savedDealIds.length;
+            }
+        }
+
+        // Event Listeners
+        if (themeToggleBtn) {
+            themeToggleBtn.addEventListener('click', () => {
+                state.theme = state.theme === 'dark' ? 'light' : 'dark';
+                applyTheme();
+            });
+        }
+
+        // Navigation Tabs
+        navItems.forEach(item => {
+            item.addEventListener('click', (e) => {
+                const targetViewId = e.currentTarget.getAttribute('data-target');
+                
+                navItems.forEach(nav => nav.classList.remove('active'));
+                e.currentTarget.classList.add('active');
+
+                viewSections.forEach(sec => sec.classList.remove('active'));
+                const targetSec = document.getElementById(targetViewId);
+                if (targetSec) targetSec.classList.add('active');
+
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            });
+        });
+
+        // Search & Filtering
+        if (searchInput) {
+            searchInput.addEventListener('input', (e) => {
+                state.searchQuery = e.target.value.trim();
+                renderDeals();
+            });
+        }
+
+        if (categoryFilters) {
+            categoryFilters.addEventListener('click', (e) => {
+                const chip = e.target.closest('.chip');
+                if (!chip) return;
+
+                document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+                chip.classList.add('active');
+                state.activeCategory = chip.getAttribute('data-category');
+                renderDeals();
+            });
+        }
+
+        // Modal triggers
+        const openWhatsAppModalFn = () => { whatsappModal.classList.add('open'); };
+        const closeWhatsAppModalFn = () => { whatsappModal.classList.remove('open'); };
+        
+        if (bannerJoinBtn) bannerJoinBtn.addEventListener('click', openWhatsAppModalFn);
+        if (closeWhatsAppModal) closeWhatsAppModal.addEventListener('click', closeWhatsAppModalFn);
+
+        if (whatsappModal) {
+            whatsappModal.addEventListener('click', (e) => {
+                if (e.target === whatsappModal) closeWhatsAppModalFn();
+            });
+        }
+
+        if (confirmWhatsAppBtn) {
+            confirmWhatsAppBtn.addEventListener('click', () => {
+                const phone = modalPhone.value.trim();
+                if (!phone || phone.length < 8) {
+                    alert('Please enter a valid WhatsApp phone number.');
+                    return;
+                }
+                state.alertPhone = phone;
+                localStorage.setItem('dealpulse_phone', phone);
+                if (alertPhoneInput) alertPhoneInput.value = phone;
+                closeWhatsAppModalFn();
+                alert('Success! WhatsApp Deal Bot is now connected to ' + phone + '. Expect your first alert tomorrow morning.');
+            });
+        }
+
+        // Premium modal triggers
+        const openPremiumModalFn = () => { premiumModal.classList.add('open'); };
+        const closePremiumModalFn = () => { premiumModal.classList.remove('open'); };
+
+        if (premiumBtn) premiumBtn.addEventListener('click', openPremiumModalFn);
+        if (openPremiumModalBtn) openPremiumModalBtn.addEventListener('click', openPremiumModalFn);
+        if (closePremiumModal) closePremiumModal.addEventListener('click', closePremiumModalFn);
+
+        if (premiumModal) {
+            premiumModal.addEventListener('click', (e) => {
+                if (e.target === premiumModal) closePremiumModalFn();
+            });
+        }
+
+        planCards.forEach(card => {
+            card.addEventListener('click', (e) => {
+                planCards.forEach(c => c.classList.remove('selected'));
+                e.currentTarget.classList.add('selected');
+            });
+        });
+
+        if (payPremiumBtn) {
+            payPremiumBtn.addEventListener('click', () => {
+                state.isPremium = true;
+                localStorage.setItem('dealpulse_premium', 'true');
+                updatePremiumBadgeUI();
+                closePremiumModalFn();
+                alert('🎉 Payment simulated successfully! You are now subscribed to DealPulse Pro Instant Push alerts.');
+            });
+        }
+
+        // Save Alert Preferences
+        if (saveAlertsBtn) {
+            saveAlertsBtn.addEventListener('click', () => {
+                state.alertPhone = alertPhoneInput ? alertPhoneInput.value.trim() : '';
+                state.alertCategory = alertCategorySelect ? alertCategorySelect.value : 'all';
+                state.maxPrice = maxPriceInput ? maxPriceInput.value.trim() : '';
+
+                localStorage.setItem('dealpulse_phone', state.alertPhone);
+                localStorage.setItem('dealpulse_alert_cat', state.alertCategory);
+                localStorage.setItem('dealpulse_max_price', state.maxPrice);
+
+                alert('✅ WhatsApp alert preferences saved successfully!');
+            });
+        }
+
+        // Run Init on Load
+        init();
+    </script>
+</body>
+</html>
