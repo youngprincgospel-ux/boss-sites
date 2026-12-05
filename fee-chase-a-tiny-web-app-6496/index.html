@@ -1,0 +1,1322 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>Fee-Chase — School Fee Tracker & WhatsApp Reminders</title>
+<meta name="description" content="Fee-Chase — a tiny web app for small private school owners (10–200 pupils) that logs each pupil's term fee, part-payments and balance, then generates polit">
+<link rel="icon" href="🏫">
+<style>
+:root {
+  --primary: #10b981;
+  --primary-dark: #059669;
+  --primary-light: #ecfdf5;
+  --accent: #f59e0b;
+  --danger: #ef4444;
+  --danger-light: #fef2f2;
+  --bg: #f8fafc;
+  --surface: #ffffff;
+  --text: #0f172a;
+  --text-muted: #64748b;
+  --border: #e2e8f0;
+  --radius: 12px;
+  --safe-bottom: env(safe-area-inset-bottom, 20px);
+}
+
+[data-theme="dark"] {
+  --primary: #10b981;
+  --primary-dark: #059669;
+  --primary-light: #064e3b;
+  --accent: #f59e0b;
+  --danger: #f87171;
+  --danger-light: #451a03;
+  --bg: #0f172a;
+  --surface: #1e293b;
+  --text: #f8fafc;
+  --text-muted: #94a3b8;
+  --border: #334155;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  background-color: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  padding-bottom: calc(80px + var(--safe-bottom));
+  transition: background 0.3s, color 0.3s;
+}
+
+header {
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  padding: 14px 16px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.brand-icon {
+  font-size: 24px;
+  background: var(--primary-light);
+  width: 40px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 10px;
+}
+
+.brand-text h1 {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.brand-text p {
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.header-actions {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.icon-btn {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  color: var(--text);
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  font-size: 16px;
+}
+
+.main-container {
+  padding: 16px;
+  max-width: 600px;
+  margin: 0 auto;
+  width: 100%;
+  flex: 1;
+}
+
+/* Dashboard Stats Cards */
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.stat-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 14px;
+}
+
+.stat-card.full {
+  grid-column: span 2;
+  background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+  color: white;
+  border: none;
+}
+
+.stat-card.full .stat-label,
+.stat-card.full .stat-value {
+  color: white;
+}
+
+.stat-label {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: var(--text-muted);
+  margin-bottom: 4px;
+  font-weight: 600;
+}
+
+.stat-value {
+  font-size: 20px;
+  font-weight: 800;
+  color: var(--text);
+}
+
+.stat-sub {
+  font-size: 11px;
+  color: var(--text-muted);
+  margin-top: 4px;
+}
+
+/* Pro Banner */
+.pro-banner {
+  background: linear-gradient(135deg, #f59e0b, #d97706);
+  color: white;
+  border-radius: var(--radius);
+  padding: 16px;
+  margin-bottom: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  box-shadow: 0 4px 12px rgba(245, 158, 11, 0.2);
+}
+
+.pro-banner h3 {
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.pro-banner p {
+  font-size: 13px;
+  line-height: 1.4;
+  opacity: 0.95;
+}
+
+.btn-white {
+  background: white;
+  color: #b45309;
+  border: none;
+  padding: 10px 16px;
+  border-radius: 8px;
+  font-weight: 700;
+  font-size: 13px;
+  cursor: pointer;
+  text-align: center;
+  align-self: flex-start;
+}
+
+/* Tabs & Filters */
+.toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 14px;
+  gap: 10px;
+}
+
+.search-input {
+  flex: 1;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  padding: 10px 14px;
+  border-radius: 10px;
+  color: var(--text);
+  font-size: 14px;
+  outline: none;
+}
+
+.filter-select {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  padding: 10px 12px;
+  border-radius: 10px;
+  color: var(--text);
+  font-size: 13px;
+  outline: none;
+}
+
+/* Pupil List */
+.pupil-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 20px;
+}
+
+.pupil-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  position: relative;
+}
+
+.pupil-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+}
+
+.pupil-info h4 {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.pupil-info p {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.badge {
+  font-size: 10px;
+  font-weight: 700;
+  padding: 3px 8px;
+  border-radius: 20px;
+  text-transform: uppercase;
+}
+
+.badge-clear {
+  background: var(--primary-light);
+  color: var(--primary-dark);
+}
+
+.badge-owing {
+  background: var(--danger-light);
+  color: var(--danger);
+}
+
+.pupil-financials {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  background: var(--bg);
+  padding: 10px;
+  border-radius: 8px;
+  font-size: 12px;
+  text-align: center;
+}
+
+.fin-item label {
+  display: block;
+  font-size: 10px;
+  color: var(--text-muted);
+  text-transform: uppercase;
+}
+
+.fin-item span {
+  font-weight: 700;
+  color: var(--text);
+}
+
+.pupil-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.btn {
+  flex: 1;
+  padding: 9px;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  border: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.btn-primary {
+  background: var(--primary);
+  color: white;
+  border: none;
+}
+
+.btn-whatsapp {
+  background: #25d366;
+  color: white;
+  border: none;
+}
+
+.btn-outline {
+  background: var(--surface);
+  color: var(--text);
+}
+
+/* Bottom Nav */
+.bottom-nav {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: var(--surface);
+  border-top: 1px solid var(--border);
+  display: flex;
+  justify-content: space-around;
+  padding: 10px 8px calc(10px + var(--safe-bottom)) 8px;
+  z-index: 100;
+}
+
+.nav-item {
+  background: none;
+  border: none;
+  color: var(--text-muted);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  flex: 1;
+  padding: 4px;
+}
+
+.nav-item.active {
+  color: var(--primary);
+}
+
+.nav-item span.icon {
+  font-size: 20px;
+}
+
+/* Modals / Sheets */
+.modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0,0,0,0.6);
+  z-index: 1000;
+  display: flex;
+  align-items: flex-end;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s;
+}
+
+.modal-overlay.open {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.modal-sheet {
+  background: var(--surface);
+  width: 100%;
+  max-width: 600px;
+  margin: 0 auto;
+  border-top-left-radius: 20px;
+  border-top-right-radius: 20px;
+  padding: 20px;
+  max-height: 90vh;
+  overflow-y: auto;
+  transform: translateY(100%);
+  transition: transform 0.3s cubic-bezier(0.1, 0.9, 0.2, 1);
+  padding-bottom: calc(20px + var(--safe-bottom));
+}
+
+.modal-overlay.open .modal-sheet {
+  transform: translateY(0);
+}
+
+.modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+}
+
+.modal-header h3 {
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.close-modal {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  font-size: 14px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text);
+}
+
+/* Form controls */
+.form-group {
+  margin-bottom: 14px;
+}
+
+.form-group label {
+  display: block;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-muted);
+  margin-bottom: 6px;
+}
+
+.form-control {
+  width: 100%;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  padding: 12px;
+  border-radius: 10px;
+  color: var(--text);
+  font-size: 14px;
+  outline: none;
+}
+
+textarea.form-control {
+  resize: vertical;
+  min-height: 90px;
+}
+
+.form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+/* Toast */
+.toast {
+  position: fixed;
+  top: 20px;
+  left: 50%;
+  transform: translateX(-50%) translateY(-100px);
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--border);
+  padding: 12px 20px;
+  border-radius: 30px;
+  box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+  font-size: 13px;
+  font-weight: 600;
+  z-index: 2000;
+  transition: transform 0.3s cubic-bezier(0.1, 0.9, 0.2, 1);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.toast.show {
+  transform: translateX(-50%) translateY(0);
+}
+
+.empty-state {
+  text-align: center;
+  padding: 40px 20px;
+  color: var(--text-muted);
+}
+
+.empty-state span {
+  font-size: 40px;
+  display: block;
+  margin-bottom: 10px;
+}
+
+.empty-state h4 {
+  font-size: 16px;
+  color: var(--text);
+  margin-bottom: 6px;
+}
+
+.empty-state p {
+  font-size: 13px;
+}
+
+.view-section {
+  display: none;
+}
+
+.view-section.active {
+  display: block;
+}
+
+.school-name-banner {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  padding: 10px 14px;
+  border-radius: 10px;
+  margin-bottom: 16px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 13px;
+}
+
+.school-name-banner span {
+  font-weight: 700;
+  color: var(--primary);
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <div class="brand-icon">🏫</div>
+    <div class="brand-text">
+      <h1 id="brandTitle">Fee-Chase NG</h1>
+      <p>Term Fee & Debt Tracker</p>
+    </div>
+  </div>
+  <div class="header-actions">
+    <button class="icon-btn" id="themeToggle" title="Toggle Theme">🌙</button>
+  </div>
+</header>
+
+<div class="main-container">
+
+  <!-- DASHBOARD VIEW -->
+  <div id="viewDashboard" class="view-section active">
+    
+    <div class="school-name-banner">
+      <span>School: <strong id="displaySchoolName">Graceland Nursery & Primary</strong></span>
+      <button class="btn btn-outline" style="padding: 4px 8px; font-size: 11px;" id="editSchoolBtn">Edit</button>
+    </div>
+
+    <!-- PRO UPGRADE BANNER (Shown if free & pupils > 25 or clicked) -->
+    <div class="pro-banner" id="proBanner">
+      <h3>🚀 Upgrade to Pro — ₦2,500/term</h3>
+      <p id="proBannerText">You have <span id="pupilCountStatus">12</span>/30 free pupil slots used. Unlock unlimited pupils, branded digital receipts, and bulk WhatsApp reminders!</p>
+      <button class="btn-white" id="upgradeBtn">Unlock Unlimited Pro</button>
+    </div>
+
+    <div class="stats-grid">
+      <div class="stat-card full">
+        <div class="stat-label">Total Expected Fees</div>
+        <div class="stat-value" id="statExpected">₦0</div>
+        <div class="stat-sub" id="statTermLabel">First Term 2026/2027</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Total Collected</div>
+        <div class="stat-value" id="statCollected" style="color: var(--primary);">₦0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Total Outstanding</div>
+        <div class="stat-value" id="statOutstanding" style="color: var(--danger);">₦0</div>
+      </div>
+    </div>
+
+    <div class="toolbar">
+      <input type="text" class="search-input" id="searchInput" placeholder="Search pupil or class...">
+      <select class="filter-select" id="filterSelect">
+        <option value="all">All Pupils</option>
+        <option value="owing">Owing Balance</option>
+        <option value="clear">Fully Paid</option>
+      </select>
+    </div>
+
+    <div class="pupil-list" id="pupilList">
+      <!-- Dynamic Pupil Cards -->
+    </div>
+
+    <button class="btn btn-primary" id="addPupilBtn" style="width:100%; padding: 14px; font-size: 14px; margin-bottom: 20px;">
+      + Add New Pupil
+    </button>
+  </div>
+
+  <!-- SETTINGS / PRO VIEW -->
+  <div id="viewSettings" class="view-section">
+    <div class="stat-card" style="margin-bottom: 16px;">
+      <h3 style="font-size: 16px; margin-bottom: 8px;">👑 Fee-Chase Pro Membership</h3>
+      <p id="membershipStatusText" style="font-size: 13px; color: var(--text-muted); margin-bottom: 12px;">You are currently on the Free Tier (Up to 30 pupils).</p>
+      <div id="proActiveBox" style="display:none; background: var(--primary-light); color: var(--primary-dark); padding: 12px; border-radius: 8px; font-weight: 700; font-size: 13px; margin-bottom: 12px;">
+        ✨ Pro License Active! Unlimited pupils and branded receipts unlocked.
+      </div>
+      <button class="btn btn-primary" id="settingsUpgradeBtn">Activate Pro (₦2,500/term)</button>
+    </div>
+
+    <div class="stat-card" style="margin-bottom: 16px;">
+      <h3 style="font-size: 16px; margin-bottom: 12px;">⚙️ School Profile</h3>
+      <div class="form-group">
+        <label>School Name</label>
+        <input type="text" class="form-control" id="inputSchoolName" value="Graceland Nursery & Primary">
+      </div>
+      <div class="form-group">
+        <label>Current Term & Session</label>
+        <input type="text" class="form-control" id="inputTermName" value="First Term 2026/2027">
+      </div>
+      <div class="form-group">
+        <label>Default Fee Amount (₦)</label>
+        <input type="number" class="form-control" id="inputDefaultFee" value="25000">
+      </div>
+      <button class="btn btn-primary" id="saveSchoolConfigBtn">Save Configuration</button>
+    </div>
+
+    <div class="stat-card">
+      <h3 style="font-size: 16px; margin-bottom: 8px; color: var(--danger);">⚠️ Data Management</h3>
+      <p style="font-size: 12px; color: var(--text-muted); margin-bottom: 12px;">Export your data or reset all pupil records.</p>
+      <div style="display:flex; gap: 8px;">
+        <button class="btn btn-outline" id="exportDataBtn">Export JSON</button>
+        <button class="btn btn-outline" style="color: var(--danger); border-color: var(--danger);" id="resetDataBtn">Reset App</button>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- BOTTOM NAV -->
+<nav class="bottom-nav">
+  <button class="nav-item active" data-target="viewDashboard">
+    <span class="icon">📊</span>
+    <span>Dashboard</span>
+  </button>
+  <button class="nav-item" data-target="viewSettings">
+    <span class="icon">⚙️</span>
+    <span>Settings & Pro</span>
+  </button>
+</nav>
+
+<!-- ADD/EDIT PUPIL MODAL -->
+<div class="modal-overlay" id="pupilModal">
+  <div class="modal-sheet">
+    <div class="modal-header">
+      <h3 id="modalTitle">Add New Pupil</h3>
+      <button class="close-modal" id="closePupilModal">✕</button>
+    </div>
+    <form id="pupilForm">
+      <input type="hidden" id="editPupilId">
+      <div class="form-group">
+        <label>Pupil's Full Name *</label>
+        <input type="text" class="form-control" id="pName" required placeholder="e.g. Chinedu Okafor">
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Class *</label>
+          <input type="text" class="form-control" id="pClass" required placeholder="e.g. Primary 4">
+        </div>
+        <div class="form-group">
+          <label>Total Fee (₦)</label>
+          <input type="number" class="form-control" id="pTotal" required value="25000">
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Amount Paid So Far (₦)</label>
+          <input type="number" class="form-control" id="pPaid" required value="0">
+        </div>
+        <div class="form-group">
+          <label>Parent WhatsApp Number *</label>
+          <input type="text" class="form-control" id="pPhone" required placeholder="e.g. 08031234567">
+        </div>
+      </div>
+      <button type="submit" class="btn btn-primary" style="width:150px; padding: 12px; margin-top: 10px;">Save Pupil</button>
+    </form>
+  </div>
+</div>
+
+<!-- WHATSAPP REMINDER MODAL -->
+<div class="modal-overlay" id="waModal">
+  <div class="modal-sheet">
+    <div class="modal-header">
+      <h3>💬 WhatsApp Fee Reminder</h3>
+      <button class="close-modal" id="closeWaModal">✕</button>
+    </div>
+    <p style="font-size: 12px; color: var(--text-muted); margin-bottom: 12px;">Polite, shame-free message ready to send to parent via WhatsApp:</p>
+    <div class="form-group">
+      <textarea class="form-control" id="waMessageText" style="min-height: 160px; font-size: 13px;"></textarea>
+    </div>
+    <div style="display: flex; gap: 10px;">
+      <button class="btn btn-outline" id="copyWaBtn">📋 Copy Text</button>
+      <button class="btn btn-whatsapp" id="sendWaBtn" style="flex: 2;">🚀 Send via WhatsApp</button>
+    </div>
+  </div>
+</div>
+
+<!-- PAYMENT LOG MODAL -->
+<div class="modal-overlay" id="payModal">
+  <div class="modal-sheet">
+    <div class="modal-header">
+      <h3>💵 Record Part-Payment</h3>
+      <button class="close-modal" id="closePayModal">✕</button>
+    </div>
+    <form id="payForm">
+      <input type="hidden" id="payPupilId">
+      <div class="form-group">
+        <label>Pupil Name: <span id="payPupilNameDisplay" style="color:var(--text);"></span></label>
+        <p style="font-size: 12px; color: var(--text-muted); margin-top: 4px;">Current Balance Owing: <strong id="payBalanceDisplay" style="color:var(--danger);">₦0</strong></p>
+      </div>
+      <div class="form-group">
+        <label>Amount Being Paid Now (₦) *</label>
+        <input type="number" class="form-control" id="payAmountInput" required placeholder="e.g. 5000">
+      </div>
+      <button type="submit" class="btn btn-primary" style="width:100%; padding: 12px;">Add Payment & Issue Receipt</button>
+    </form>
+  </div>
+</div>
+
+<!-- RECEIPT MODAL -->
+<div class="modal-overlay" id="receiptModal">
+  <div class="modal-sheet" style="text-align: center;">
+    <div class="modal-header">
+      <h3>🧾 Digital Payment Receipt</h3>
+      <button class="close-modal" id="closeReceiptModal">✕</button>
+    </div>
+    <div id="receiptContent" style="background: var(--bg); border: 1px dashed var(--border); padding: 16px; border-radius: 10px; text-align: left; margin-bottom: 16px; font-size: 13px;">
+      <!-- Dynamic Receipt HTML -->
+    </div>
+    <div style="display: flex; gap: 10px;">
+      <button class="btn btn-outline" id="copyReceiptBtn">📋 Copy Receipt</button>
+      <button class="btn btn-whatsapp" id="sendReceiptWaBtn">💬 Send Receipt on WhatsApp</button>
+    </div>
+  </div>
+</div>
+
+<!-- UPGRADE MODAL -->
+<div class="modal-overlay" id="upgradeModal">
+  <div class="modal-sheet">
+    <div class="modal-header">
+      <h3>👑 Upgrade to Fee-Chase Pro</h3>
+      <button class="close-modal" id="closeUpgradeModal">✕</button>
+    </div>
+    <div style="font-size: 13px; line-height: 1.5; color: var(--text); margin-bottom: 16px;">
+      <p style="margin-bottom: 8px;">You've already recovered debt seamlessly! Ready to take your school management to the next level?</p>
+      <ul style="padding-left: 20px; color: var(--text-muted); display: flex; flex-direction: column; gap: 6px; margin-bottom: 16px;">
+        <li>Unlimited pupil entries per term</li>
+        <li>Professional branded digital payment receipts</li>
+        <li>Priority WhatsApp reminder broadcast templates</li>
+      </ul>
+      <div style="background: var(--primary-light); padding: 12px; border-radius: 8px; color: var(--primary-dark); font-weight: 700; text-align: center; font-size: 15px; margin-bottom: 16px;">
+        Fee: ₦2,500 / term
+      </div>
+    </div>
+    <button class="btn btn-primary" id="paystackUpgradeBtn" style="width: 100%; padding: 14px; font-size: 15px; background: #00c3f7; color: #0f172a; font-weight: 800;">
+      Pay ₦2,500 with Paystack / Transfer
+    </button>
+  </div>
+</div>
+
+<div class="toast" id="toast">
+  <span>✅</span> <span id="toastText">Action successful</span>
+</div>
+
+<script>
+// State Management & LocalStorage
+const STORAGE_KEY = "feechase_data_v1";
+
+const defaultState = {
+  theme: "light",
+  isPro: false,
+  schoolName: "Graceland Nursery & Primary",
+  termName: "First Term 2026/2027",
+  defaultFee: 25000,
+  pupils: [
+    { id: "p1", name: "Chinedu Okafor", class: "Primary 4", total: 25000, paid: 15000, phone: "08031234567" },
+    { id: "p2", name: "Amina Bello", class: "Primary 2", total: 25000, paid: 25000, phone: "08059876543" },
+    { id: "p3", name: "Emeka Johnson", class: "Primary 5", total: 30000, paid: 10000, phone: "08023456789" }
+  ],
+  lastReceipt: null
+};
+
+let appState = loadState();
+
+function loadState() {
+  try {
+    const saved = localStorage.getItem(STORAGE_KEY);
+    return saved ? JSON.parse(saved) : defaultState;
+  } catch (e) {
+    return defaultState;
+  }
+}
+
+function saveState() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+  } catch (e) {}
+}
+
+// DOM Elements
+const body = document.body;
+const themeToggle = document.getElementById("themeToggle");
+const toast = document.getElementById("toast");
+const toastText = document.getElementById("toastText");
+
+// Views
+const navItems = document.querySelectorAll(".nav-item");
+const viewSections = document.querySelectorAll(".view-section");
+
+// Dashboard Stats
+const displaySchoolName = document.getElementById("displaySchoolName");
+const statExpected = document.getElementById("statExpected");
+const statCollected = document.getElementById("statCollected");
+const statOutstanding = document.getElementById("statOutstanding");
+const statTermLabel = document.getElementById("statTermLabel");
+const pupilList = document.getElementById("pupilList");
+const searchInput = document.getElementById("searchInput");
+const filterSelect = document.getElementById("filterSelect");
+const addPupilBtn = document.getElementById("addPupilBtn");
+const proBanner = document.getElementById("proBanner");
+const pupilCountStatus = document.getElementById("pupilCountStatus");
+const upgradeBtn = document.getElementById("upgradeBtn");
+const settingsUpgradeBtn = document.getElementById("settingsUpgradeBtn");
+
+// Modals
+const pupilModal = document.getElementById("pupilModal");
+const closePupilModal = document.getElementById("closePupilModal");
+const pupilForm = document.getElementById("pupilForm");
+const modalTitle = document.getElementById("modalTitle");
+const editPupilId = document.getElementById("editPupilId");
+const pName = document.getElementById("pName");
+const pClass = document.getElementById("pClass");
+const pTotal = document.getElementById("pTotal");
+const pPaid = document.getElementById("pPaid");
+const pPhone = document.getElementById("pPhone");
+
+const waModal = document.getElementById("waModal");
+const closeWaModal = document.getElementById("closeWaModal");
+const waMessageText = document.getElementById("waMessageText");
+const copyWaBtn = document.getElementById("copyWaBtn");
+const sendWaBtn = document.getElementById("sendWaBtn");
+
+const payModal = document.getElementById("payModal");
+const closePayModal = document.getElementById("closePayModal");
+const payForm = document.getElementById("payForm");
+const payPupilId = document.getElementById("payPupilId");
+const payPupilNameDisplay = document.getElementById("payPupilNameDisplay");
+const payBalanceDisplay = document.getElementById("payBalanceDisplay");
+const payAmountInput = document.getElementById("payAmountInput");
+
+const receiptModal = document.getElementById("receiptModal");
+const closeReceiptModal = document.getElementById("closeReceiptModal");
+const receiptContent = document.getElementById("receiptContent");
+const copyReceiptBtn = document.getElementById("copyReceiptBtn");
+const sendReceiptWaBtn = document.getElementById("sendReceiptWaBtn");
+
+const upgradeModal = document.getElementById("upgradeModal");
+const closeUpgradeModal = document.getElementById("closeUpgradeModal");
+const paystackUpgradeBtn = document.getElementById("paystackUpgradeBtn");
+
+// Settings Elements
+const inputSchoolName = document.getElementById("inputSchoolName");
+const inputTermName = document.getElementById("inputTermName");
+const inputDefaultFee = document.getElementById("inputDefaultFee");
+const saveSchoolConfigBtn = document.getElementById("saveSchoolConfigBtn");
+const membershipStatusText = document.getElementById("membershipStatusText");
+const proActiveBox = document.getElementById("proActiveBox");
+const exportDataBtn = document.getElementById("exportDataBtn");
+const resetDataBtn = document.getElementById("resetDataBtn");
+const editSchoolBtn = document.getElementById("editSchoolBtn");
+
+// Init Theme
+if (appState.theme === "dark") {
+  body.setAttribute("data-theme", "dark");
+  themeToggle.textContent = "☀️";
+}
+
+// Render Application
+function render() {
+  // School info
+  displaySchoolName.textContent = appState.schoolName;
+  statTermLabel.textContent = appState.termName;
+  inputSchoolName.value = appState.schoolName;
+  inputTermName.value = appState.termName;
+  inputDefaultFee.value = appState.defaultFee;
+
+  // Pro status
+  pupilCountStatus.textContent = appState.pupils.length;
+  if (appState.isPro) {
+    proBanner.style.display = "none";
+    membershipStatusText.textContent = "You are currently on Fee-Chase PRO Tier (Unlimited pupils & features).";
+    proActiveBox.style.display = "block";
+    settingsUpgradeBtn.style.display = "none";
+  } else {
+    proBanner.style.display = "flex";
+    membershipStatusText.textContent = "You are currently on the Free Tier (Up to 30 pupils).";
+    proActiveBox.style.display = "none";
+    settingsUpgradeBtn.style.display = "block";
+  }
+
+  // Calculate Stats
+  let totalExp = 0;
+  let totalColl = 0;
+  appState.pupils.forEach(p => {
+    totalExp += Number(p.total);
+    totalColl += Number(p.paid);
+  });
+  let totalOut = totalExp - totalColl;
+
+  statExpected.textContent = formatNaira(totalExp);
+  statCollected.textContent = formatNaira(totalColl);
+  statOutstanding.textContent = formatNaira(totalOut);
+
+  // Render Pupil List
+  const query = searchInput.value.toLowerCase().trim();
+  const filter = filterSelect.value;
+
+  const filtered = appState.pupils.filter(p => {
+    const matchQuery = p.name.toLowerCase().includes(query) || p.class.toLowerCase().includes(query);
+    const balance = Number(p.total) - Number(p.paid);
+    if (filter === "owing") return matchQuery && balance > 0;
+    if (filter === "clear") return matchQuery && balance <= 0;
+    return matchQuery;
+  });
+
+  if (filtered.length === 0) {
+    pupilList.innerHTML = `
+      <div class="empty-state">
+        <span>📭</span>
+        <h4>No pupils found</h4>
+        <p>Add your first pupil to start tracking fees and sending reminders.</p>
+      </div>
+    `;
+    return;
+  }
+
+  pupilList.innerHTML = filtered.map(p => {
+    const bal = Number(p.total) - Number(p.paid);
+    const isClear = bal <= 0;
+    return `
+      <div class="pupil-card">
+        <div class="pupil-header">
+          <div class="pupil-info">
+            <h4>${escapeHtml(p.name)}</h4>
+            <p>${escapeHtml(p.class)} • 📱 ${escapeHtml(p.phone)}</p>
+          </div>
+          <span class="badge ${isClear ? 'badge-clear' : 'badge-owing'}">${isClear ? 'Fully Paid' : 'Owing ₦' + formatNum(bal)}</span>
+        </div>
+        <div class="pupil-financials">
+          <div class="fin-item">
+            <label>Total Fee</label>
+            <span>₦${formatNum(p.total)}</span>
+          </div>
+          <div class="fin-item">
+            <label>Paid</label>
+            <span style="color:var(--primary)">₦${formatNum(p.paid)}</span>
+          </div>
+          <div class="fin-item">
+            <label>Balance</label>
+            <span style="color:${bal > 0 ? 'var(--danger)' : 'var(--primary)'}">₦${formatNum(bal)}</span>
+          </div>
+        </div>
+        <div class="pupil-actions">
+          <button class="btn btn-outline" data-action="edit" data-id="${p.id}">✏️ Edit</button>
+          <button class="btn btn-outline" data-action="pay" data-id="${p.id}">💵 +Pay</button>
+          <button class="btn btn-whatsapp" data-action="wa" data-id="${p.id}">💬 Reminder</button>
+        </div>
+      </div>
+    `;
+  }).join("");
+}
+
+// Helpers
+function formatNaira(num) {
+  return "₦" + Number(num).toLocaleString();
+}
+
+function formatNum(num) {
+  return Number(num).toLocaleString();
+}
+
+function showToast(msg) {
+  toastText.textContent = msg;
+  toast.classList.add("show");
+  setTimeout(() => {
+    toast.classList.remove("show");
+  }, 3000);
+}
+
+function escapeHtml(str) {
+  return str.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+}
+
+// Navigation Events
+navItems.forEach(item => {
+  item.addEventListener("click", () => {
+    navItems.forEach(n => n.classList.remove("active"));
+    viewSections.forEach(v => v.classList.remove("active"));
+    item.classList.add("active");
+    const target = item.getAttribute("data-target");
+    document.getElementById(target).classList.add("active");
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+});
+
+// Theme Toggle
+themeToggle.addEventListener("click", () => {
+  if (body.getAttribute("data-theme") === "dark") {
+    body.removeAttribute("data-theme");
+    themeToggle.textContent = "🌙";
+    appState.theme = "light";
+  } else {
+    body.setAttribute("data-theme", "dark");
+    themeToggle.textContent = "☀️";
+    appState.theme = "dark";
+  }
+  saveState();
+});
+
+// Search & Filter
+searchInput.addEventListener("input", render);
+filterSelect.addEventListener("change", render);
+
+// Add Pupil Modal
+addPupilBtn.addEventListener("click", () => {
+  if (!appState.isPro && appState.pupils.length >= 30) {
+    upgradeModal.classList.add("open");
+    return;
+  }
+  modalTitle.textContent = "Add New Pupil";
+  editPupilId.value = "";
+  pName.value = "";
+  pClass.value = "";
+  pTotal.value = appState.defaultFee;
+  pPaid.value = "0";
+  pPhone.value = "";
+  pupilModal.classList.add("open");
+});
+
+closePupilModal.addEventListener("click", () => pupilModal.classList.remove("open"));
+
+pupilForm.addEventListener("submit", (e) => {
+  e.preventDefault();
+  const id = editPupilId.value;
+  const name = pName.value.trim();
+  const cls = pClass.value.trim();
+  const total = Number(pTotal.value);
+  const paid = Number(pPaid.value);
+  const phone = pPhone.value.trim();
+
+  if (id) {
+    // Edit existing
+    const pupil = appState.pupils.find(p => p.id === id);
+    if (pupil) {
+      pupil.name = name;
+      pupil.class = cls;
+      pupil.total = total;
+      pupil.paid = paid;
+      pupil.phone = phone;
+    }
+    showToast("Pupil updated successfully");
+  } else {
+    // Add new
+    if (!appState.isPro && appState.pupils.length >= 30) {
+      pupilModal.classList.remove("open");
+      upgradeModal.classList.add("open");
+      return;
+    }
+    const newPupil = {
+      id: "p_" + Date.now(),
+      name,
+      class: cls,
+      total,
+      paid,
+      phone
+    };
+    appState.pupils.push(newPupil);
+    showToast("Pupil added successfully");
+  }
+
+  saveState();
+  pupilModal.classList.remove("open");
+  render();
+});
+
+// Pupil Action Delegations
+pupilList.addEventListener("click", (e) => {
+  const btn = e.target.closest("button");
+  if (!btn) return;
+  const action = btn.getAttribute("data-action");
+  const id = btn.getAttribute("data-id");
+  const pupil = appState.pupils.find(p => p.id === id);
+  if (!pupil) return;
+
+  if (action === "edit") {
+    modalTitle.textContent = "Edit Pupil Record";
+    editPupilId.value = pupil.id;
+    pName.value = pupil.name;
+    pClass.value = pupil.class;
+    pTotal.value = pupil.total;
+    pPaid.value = pupil.paid;
+    pPhone.value = pupil.phone;
+    pupilModal.classList.add("open");
+  } else if (action === "pay") {
+    payPupilId.value = pupil.id;
+    payPupilNameDisplay.textContent = pupil.name + " (" + pupil.class + ")";
+    const bal = Number(pupil.total) - Number(pupil.paid);
+    payBalanceDisplay.textContent = formatNaira(bal);
+    payAmountInput.value = "";
+    payModal.classList.add("open");
+  } else if (action === "wa") {
+    const bal = Number(pupil.total) - Number(pupil.paid);
+    let msg = "";
+    if (bal <= 0) {
+      msg = `Good day, Esteemed Parent of ${pupil.name} (${pupil.class}). This is a polite update from ${appState.schoolName} regarding ${appState.termName}. We are pleased to confirm your school fee is fully settled (₦${formatNum(pupil.total)}). Thank you immensely for your wonderful support and partnership! 🙏`;
+    } else {
+      msg = `Good day, Esteemed Parent of ${pupil.name} (${pupil.class}). This is a gentle reminder from ${appState.schoolName} for ${appState.termName}. Total fee: ₦${formatNum(pupil.total)}, Paid so far: ₦${formatNum(pupil.paid)}. Outstanding balance: ₦${formatNum(bal)}. Kindly clear the balance at your earliest convenience to support smooth school operations. Thank you and God bless! 🏫`;
+    }
+    waMessageText.value = msg;
+    waModal.setAttribute("data-phone", pupil.phone);
+    waModal.classList.add("open");
+  }
+});
+
+// WhatsApp Modal Actions
+closeWaModal.addEventListener("click", () => waModal.classList.remove("open"));
+
+copyWaBtn.addEventListener("click", () => {
+  navigator.clipboard.writeText(waMessageText.value).then(() => {
+    showToast("Reminder copied to clipboard!");
+  }).catch(() => {
+    waMessageText.select();
+    document.execCommand("copy");
+    showToast("Reminder copied!");
+  });
+});
+
+sendWaBtn.addEventListener("click", () => {
+  let phone = waModal.getAttribute("data-phone") || "";
+  // Format Nigerian phone for WhatsApp
+  phone = phone.replace(/\D/g, "");
+  if (phone.startsWith("0")) {
+    phone = "234" + phone.substring(1);
+  }
+  const text = encodeURIComponent(waMessageText.value);
+  const url = `https://wa.me/${phone}?text=${text}`;
+  window.open(url, "_blank");
+  waModal.classList.remove("open");
+});
+
+// Pay Modal Actions
+closePayModal.addEventListener("click", () => payModal.classList.remove("open"));
+
+payForm.addEventListener("submit", (e) => {
+  e.preventDefault();
+  const id = payPupilId.value;
+  const amt = Number(payAmountInput.value);
+  const pupil = appState.pupils.find(p => p.id === id);
+  if (!pupil || amt <= 0) return;
+
+  pupil.paid = Number(pupil.paid) + amt;
+  saveState();
+  payModal.classList.remove("open");
+  render();
+  showToast("Payment of " + formatNaira(amt) + " recorded!");
+
+  // Generate Receipt Data
+  const bal = Number(pupil.total) - Number(pupil.paid);
+  appState.lastReceipt = {
+    school: appState.schoolName,
+    term: appState.termName,
+    date: new Date().toLocaleDateString("en-NG", { day: 'numeric', month: 'short', year: 'numeric' }),
+    name: pupil.name,
+    cls: pupil.class,
+    paidNow: amt,
+    totalPaid: pupil.paid,
+    totalFee: pupil.total,
+    balance: bal,
+    phone: pupil.phone
+  };
+  saveState();
+
+  // Show Receipt Modal
+  renderReceiptModal(appState.lastReceipt);
+  receiptModal.classList.add("open");
+});
+
+function renderReceiptModal(r) {
+  receiptContent.innerHTML = `
+    <div style="text-align:center; margin-bottom:10px;">
+      <strong>${escapeHtml(r.school)}</strong><br>
+      <span style="font-size:11px; color:var(--text-muted);">${escapeHtml(r.term)}</span>
+    </div>
+    <hr style="border:0; border-top:1px solid var(--border); margin:8px 0;">
+    <p><strong>Date:</strong> ${r.date}</p>
+    <p><strong>Pupil:</strong> ${escapeHtml(r.name)} (${escapeHtml(r.cls)})</p>
+    <p><strong>Amount Paid Now:</strong> <span style="color:var(--primary);">₦${formatNum(r.paidNow)}</span></p>
+    <p><strong>Total Paid to Date:</strong> ₦${formatNum(r.totalPaid)} / ₦${formatNum(r.totalFee)}</p>
+    <p><strong>Balance Remaining:</strong> <span style="color:${r.balance > 0 ? 'var(--danger)' : 'var(--primary)'};">₦${formatNum(r.balance)}</span></p>
+  `;
+}
+
+closeReceiptModal.addEventListener("click", () => receiptModal.classList.remove("open"));
+
+copyReceiptBtn.addEventListener("click", () => {
+  if (!appState.lastReceipt) return;
+  const r = appState.lastReceipt;
+  const text = `🧾 *RECEIPT - ${r.school}*\n*Term:* ${r.term}\n*Date:* ${r.date}\n*Pupil:* ${r.name} (${r.cls})\n*Amount Paid Now:* ₦${formatNum(r.paidNow)}\n*Total Paid:* ₦${formatNum(r.totalPaid)} / ₦${formatNum(r.totalFee)}\n*Balance Owing:* ₦${formatNum(r.balance)}\nThank you for your payment! 🙏`;
+  navigator.clipboard.writeText(text).then(() => {
+    showToast("Receipt copied!");
+  });
+});
+
+sendReceiptWaBtn.addEventListener("click", () => {
+  if (!appState.lastReceipt) return;
+  const r = appState.lastReceipt;
+  let phone = r.phone.replace(/\D/g, "");
+  if (phone.startsWith("0")) phone = "234" + phone.substring(1);
+  const text = encodeURIComponent(`🧾 *RECEIPT - ${r.school}*\n*Term:* ${r.term}\n*Date:* ${r.date}\n*Pupil:* ${r.name} (${r.cls})\n*Amount Paid Now:* ₦${formatNum(r.paidNow)}\n*Total Paid:* ₦${formatNum(r.totalPaid)} / ₦${formatNum(r.totalFee)}\n*Balance Owing:* ₦${formatNum(r.balance)}\nThank you for your payment! 🙏`);
+  window.open(`https://wa.me/${phone}?text=${text}`, "_blank");
+  receiptModal.classList.remove("open");
+});
+
+// Upgrade Modal Actions
+upgradeBtn.addEventListener("click", () => upgradeModal.classList.add("open"));
+settingsUpgradeBtn.addEventListener("click", () => upgradeModal.classList.add("open"));
+closeUpgradeModal.addEventListener("click", () => upgradeModal.classList.remove("open"));
+
+paystackUpgradeBtn.addEventListener("click", () => {
+  appState.isPro = true;
+  saveState();
+  upgradeModal.classList.remove("open");
+  render();
+  showToast("🎉 Pro Unlocked Successfully! Welcome to Fee-Chase Pro.");
+});
+
+// School Settings Save
+saveSchoolConfigBtn.addEventListener("click", () => {
+  appState.schoolName = inputSchoolName.value.trim() || "My School";
+  appState.termName = inputTermName.value.trim() || "First Term";
+  appState.defaultFee = Number(inputDefaultFee.value) || 25000;
+  saveState();
+  render();
+  showToast("School configuration saved!");
+});
+
+editSchoolBtn.addEventListener("click", () => {
+  navItems.forEach(n => n.classList.remove("active"));
+  viewSections.forEach(v => v.classList.remove("active"));
+  document.querySelector('[data-target="viewSettings"]').classList.add("active");
+  document.getElementById("viewSettings").classList.add("active");
+  inputSchoolName.focus();
+});
+
+// Data Export & Reset
+exportDataBtn.addEventListener("click", () => {
+  const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(appState, null, 2));
+  const dlAnchor = document.createElement('a');
+  dlAnchor.setAttribute("href", dataStr);
+  dlAnchor.setAttribute("download", "feechase_backup.json");
+  document.body.appendChild(dlAnchor);
+  dlAnchor.click();
+  dlAnchor.remove();
+  showToast("Backup exported successfully");
+});
+
+resetDataBtn.addEventListener("click", () => {
+  if (confirm("Are you sure you want to reset all pupil data and settings? This cannot be undone.")) {
+    localStorage.removeItem(STORAGE_KEY);
+    appState = defaultState;
+    saveState();
+    render();
+    showToast("App data reset");
+  }
+});
+
+// Initial Render
+render();
+</script>
+</body>
+</html>
