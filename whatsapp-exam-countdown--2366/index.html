@@ -1,0 +1,810 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>WhatsApp Exam Countdown & Study Planner Bot</title>
+<meta name="description" content="WhatsApp Exam Countdown & Study Planner bot. This should help: Provides Nigerian students with a personalized countdown, study schedule, and daily reminder">
+    <link rel="icon" href="📱">
+    <style>
+        :root {
+            --wa-teal: #075E54;
+            --wa-light-teal: #128C7E;
+            --wa-green: #25D366;
+            --wa-chat-bg: #efeae2;
+            --wa-incoming: #ffffff;
+            --wa-outgoing: #d9fdd3;
+            --wa-text: #111b21;
+            --wa-gray: #667781;
+            --wa-border: #d1d7db;
+            --danger: #ea0038;
+            --gold: #f59e0b;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: #0b141a;
+            color: var(--wa-text);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            overflow: hidden;
+        }
+
+        .app-container {
+            width: 100%;
+            max-width: 480px;
+            height: 100vh;
+            max-height: 900px;
+            background-color: var(--wa-chat-bg);
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        }
+
+        @media (min-width: 481px) {
+            .app-container {
+                border-radius: 12px;
+                border: 8px solid #202c33;
+            }
+        }
+
+        /* WhatsApp Header */
+        .wa-header {
+            background-color: var(--wa-teal);
+            color: white;
+            padding: 10px 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            z-index: 10;
+        }
+
+        .wa-profile {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .wa-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background-color: var(--wa-green);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            position: relative;
+        }
+
+        .online-dot {
+            position: absolute;
+            bottom: 2px;
+            right: 2px;
+            width: 10px;
+            height: 10px;
+            background-color: var(--wa-green);
+            border: 2px solid var(--wa-teal);
+            border-radius: 50%;
+        }
+
+        .wa-info h1 {
+            font-size: 16px;
+            font-weight: 600;
+        }
+
+        .wa-info p {
+            font-size: 12px;
+            opacity: 0.8;
+        }
+
+        .wa-header-actions {
+            display: flex;
+            gap: 16px;
+        }
+
+        .wa-action-btn {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 18px;
+            cursor: pointer;
+        }
+
+        /* Top Banner for Premium / Monetization */
+        .premium-banner {
+            background: linear-gradient(135deg, #fff3cd 0%, #ffeeba 100%);
+            border-bottom: 1px solid #ffeeba;
+            padding: 8px 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 13px;
+            color: #856404;
+            z-index: 9;
+        }
+
+        .premium-btn {
+            background-color: #856404;
+            color: white;
+            border: none;
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-weight: 600;
+            font-size: 11px;
+            cursor: pointer;
+        }
+
+        /* Chat Body */
+        .wa-chat-body {
+            flex: 1;
+            padding: 16px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            background-image: radial-gradient(#cbd5e1 0.75px, transparent 0.75px);
+            background-size: 24px 24px;
+            padding-bottom: 90px; /* Safe padding for bottom bar */
+        }
+
+        .chat-date-badge {
+            align-self: center;
+            background-color: #e2e8f0;
+            color: var(--wa-gray);
+            font-size: 11px;
+            padding: 5px 12px;
+            border-radius: 6px;
+            box-shadow: 0 1px 1px rgba(0,0,0,0.05);
+            margin: 4px 0;
+            font-weight: 500;
+        }
+
+        .message {
+            max-width: 85%;
+            padding: 8px 12px;
+            border-radius: 8px;
+            font-size: 14px;
+            line-height: 1.4;
+            position: relative;
+            box-shadow: 0 1px 0.5px rgba(0,0,0,0.13);
+            word-wrap: break-word;
+        }
+
+        .message.incoming {
+            background-color: var(--wa-incoming);
+            align-self: flex-start;
+            border-top-left-radius: 0;
+        }
+
+        .message.outgoing {
+            background-color: var(--wa-outgoing);
+            align-self: flex-end;
+            border-top-right-radius: 0;
+        }
+
+        .message-time {
+            font-size: 10px;
+            color: var(--wa-gray);
+            float: right;
+            margin-left: 8px;
+            margin-top: 4px;
+            display: flex;
+            align-items: center;
+            gap: 2px;
+        }
+
+        /* Interactive Widgets inside Chat */
+        .widget-box {
+            background: #f8fafc;
+            border: 1px solid var(--wa-border);
+            border-radius: 8px;
+            padding: 10px;
+            margin-top: 8px;
+        }
+
+        .widget-title {
+            font-weight: 600;
+            font-size: 13px;
+            margin-bottom: 6px;
+            color: var(--wa-teal);
+        }
+
+        /* Countdown Grid inside Chat */
+        .countdown-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 4px;
+            text-align: center;
+            margin: 8px 0;
+        }
+
+        .countdown-card {
+            background: var(--wa-teal);
+            color: white;
+            padding: 6px 2px;
+            border-radius: 4px;
+        }
+
+        .countdown-card span {
+            display: block;
+            font-size: 14px;
+            font-weight: bold;
+        }
+
+        .countdown-card label {
+            font-size: 9px;
+            opacity: 0.8;
+            text-transform: uppercase;
+        }
+
+        /* Quick Reply Buttons */
+        .quick-replies {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-top: 8px;
+        }
+
+        .quick-btn {
+            background-color: white;
+            border: 1px solid var(--wa-light-teal);
+            color: var(--wa-light-teal);
+            padding: 6px 12px;
+            border-radius: 16px;
+            font-size: 12px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .quick-btn:hover, .quick-btn:active {
+            background-color: var(--wa-light-teal);
+            color: white;
+        }
+
+        /* Bottom Input Bar */
+        .wa-input-footer {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            background-color: #f0f2f5;
+            padding: 8px 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            border-top: 1px solid var(--wa-border);
+            z-index: 10;
+        }
+
+        .wa-input-footer input {
+            flex: 1;
+            background-color: white;
+            border: none;
+            padding: 10px 14px;
+            border-radius: 20px;
+            font-size: 14px;
+            outline: none;
+            color: var(--wa-text);
+        }
+
+        .wa-send-btn {
+            background-color: var(--wa-green);
+            color: white;
+            border: none;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+
+        /* Modal Overlays */
+        .modal-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.6);
+            display: flex;
+            justify-content: center;
+            align-items: flex-end;
+            z-index: 100;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+        }
+
+        .modal-overlay.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .modal-sheet {
+            background: white;
+            width: 100%;
+            max-height: 85vh;
+            border-top-left-radius: 16px;
+            border-top-right-radius: 16px;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            transform: translateY(100%);
+            transition: transform 0.3s cubic-bezier(0.1, 0.9, 0.2, 1);
+            overflow-y: auto;
+        }
+
+        .modal-overlay.active .modal-sheet {
+            transform: translateY(0);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--wa-border);
+            padding-bottom: 10px;
+        }
+
+        .modal-header h2 {
+            font-size: 18px;
+            color: var(--wa-teal);
+        }
+
+        .close-modal {
+            background: none;
+            border: none;
+            font-size: 20px;
+            cursor: pointer;
+            color: var(--wa-gray);
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .form-group label {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--wa-gray);
+        }
+
+        .form-group select, .form-group input {
+            padding: 10px;
+            border: 1px solid var(--wa-border);
+            border-radius: 8px;
+            font-size: 14px;
+            outline: none;
+        }
+
+        .primary-btn {
+            background-color: var(--wa-green);
+            color: white;
+            border: none;
+            padding: 12px;
+            border-radius: 8px;
+            font-weight: bold;
+            font-size: 15px;
+            cursor: pointer;
+            text-align: center;
+        }
+
+        .pricing-card {
+            border: 2px solid var(--wa-green);
+            border-radius: 10px;
+            padding: 16px;
+            text-align: center;
+            background: #f0fdf4;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .pricing-card h3 {
+            color: var(--wa-teal);
+            font-size: 18px;
+        }
+
+        .price-tag {
+            font-size: 24px;
+            font-weight: bold;
+            color: var(--wa-green);
+        }
+
+        .pricing-card ul {
+            text-align: left;
+            padding-left: 20px;
+            font-size: 13px;
+            color: var(--wa-gray);
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        /* Toast Notification */
+        .toast {
+            position: absolute;
+            top: 60px;
+            left: 50%;
+            transform: translateX(-50%) translateY(-20px);
+            background-color: #333;
+            color: white;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 12px;
+            opacity: 0;
+            transition: all 0.3s;
+            z-index: 200;
+            pointer-events: none;
+            white-space: nowrap;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        }
+
+        .toast.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="app-container">
+        <!-- WhatsApp Header -->
+        <header class="wa-header">
+            <div class="wa-profile">
+                <div class="wa-avatar">
+                    🤖
+                    <div class="online-dot"></div>
+                </div>
+                <div class="wa-info">
+                    <h1>NaijaExamBot 🇳🇬</h1>
+                    <p id="bot-status-text">Online • WAEC, NECO, JAMB</p>
+                </div>
+            </div>
+            <div class="wa-header-actions">
+                <button class="wa-action-btn" id="btn-settings" title="Exam Settings">⚙️</button>
+                <button class="wa-action-btn" id="btn-quiz" title="Daily Quiz">💡</button>
+            </div>
+        </header>
+
+        <!-- Premium Banner -->
+        <div class="premium-banner">
+            <span>⭐ Unlock Weekly AI Study Plan & Quiz</span>
+            <button class="premium-btn" id="open-premium-modal">Upgrade ₦500/mo</button>
+        </div>
+
+        <!-- Chat Body -->
+        <div class="wa-chat-body" id="chat-body">
+            <div class="chat-date-badge" id="current-date-badge">Today</div>
+
+            <!-- Initial Bot Greeting -->
+            <div class="message incoming">
+                👋 Hello Boss! I am <b>NaijaExamBot</b>, your automated WhatsApp study coach and countdown bot for <b>WAEC, NECO, JAMB & Scholarships</b>.
+                <div class="widget-box">
+                    <div class="widget-title">🎯 Active Target: <span id="target-exam-name">JAMB UTME 2026</span></div>
+                    <div class="countdown-grid" id="countdown-display">
+                        <div class="countdown-card"><span id="cd-days">00</span><label>Days</label></div>
+                        <div class="countdown-card"><span id="cd-hours">00</span><label>Hrs</label></div>
+                        <div class="countdown-card"><span id="cd-mins">00</span><label>Mins</label></div>
+                        <div class="countdown-card"><span id="cd-secs">00</span><label>Secs</label></div>
+                    </div>
+                </div>
+                <div class="quick-replies">
+                    <button class="quick-btn" data-action="countdown">⏳ Check Countdown</button>
+                    <button class="quick-btn" data-action="studyplan">📅 Todays Study Plan</button>
+                    <button class="quick-btn" data-action="quiz">✍️ Take CBT Quiz</button>
+                    <button class="quick-btn" data-action="scholarships">🎓 Scholarships</button>
+                </div>
+                <span class="message-time" id="init-time">8:54 AM</span>
+            </div>
+        </div>
+
+        <!-- Input Footer -->
+        <div class="wa-input-footer">
+            <input type="text" id="chat-input" placeholder="Type a message or command (e.g. 'quiz', 'plan')..." autocomplete="off">
+            <button class="wa-send-btn" id="send-btn">➤</button>
+        </div>
+    </div>
+
+    <!-- Modals -->
+    <!-- Settings / Exam Picker Modal -->
+    <div class="modal-overlay" id="settings-modal">
+        <div class="modal-sheet">
+            <div class="modal-header">
+                <h2>Configure Exam Goal</h2>
+                <button class="close-modal" data-close="settings-modal">&times;</button>
+            </div>
+            <div class="form-group">
+                <label for="select-exam">Select Primary Exam</label>
+                <select id="select-exam">
+                    <option value="JAMB">JAMB UTME (April 2026)</option>
+                    <option value="WAEC">WAEC WASSCE (May/June 2026)</option>
+                    <option value="NECO">NECO SSCE (July/August 2026)</option>
+                    <option value="PTDF">PTDF / Shell Scholarship (Deadlines)</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="input-target-date">Exam Date</label>
+                <input type="date" id="input-target-date" value="2026-04-18">
+            </div>
+            <button class="primary-btn" id="save-settings-btn">Save & Update Countdown</button>
+        </div>
+    </div>
+
+    <!-- Premium Upgrade Modal -->
+    <div class="modal-overlay" id="premium-modal">
+        <div class="modal-sheet">
+            <div class="modal-header">
+                <h2>Unlock NaijaExamBot Pro</h2>
+                <button class="close-modal" data-close="premium-modal">&times;</button>
+            </div>
+            <div class="pricing-card">
+                <h3>VIP Study Club 🚀</h3>
+                <div class="price-tag">₦500 <span style="font-size:12px; font-weight:normal;">/ month</span></div>
+                <ul>
+                    <li>✅ Detailed weekly AI syllabus breakdown</li>
+                    <li>✅ 50+ past questions with step-by-step explanations</li>
+                    <li>✅ Real-time WhatsApp push notifications for daily study tasks</li>
+                    <li>✅ Priority sponsor edtech alerts & scholarship guides</li>
+                </ul>
+            </div>
+            <button class="primary-btn" id="paystack-upgrade-btn">Pay ₦500 via Paystack / Transfer</button>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div class="toast" id="toast">Action completed successfully</div>
+
+    <script>
+        // Null checks and safe state loading
+        const chatBody = document.getElementById('chat-body');
+        const chatInput = document.getElementById('chat-input');
+        const sendBtn = document.getElementById('send-btn');
+        const btnSettings = document.getElementById('btn-settings');
+        const btnQuiz = document.getElementById('btn-quiz');
+        const settingsModal = document.getElementById('settings-modal');
+        const premiumModal = document.getElementById('premium-modal');
+        const openPremiumModal = document.getElementById('open-premium-modal');
+        const saveSettingsBtn = document.getElementById('save-settings-btn');
+        const paystackUpgradeBtn = document.getElementById('paystack-upgrade-btn');
+        const selectExam = document.getElementById('select-exam');
+        const inputTargetDate = document.getElementById('input-target-date');
+        const targetExamName = document.getElementById('target-exam-name');
+        const currentDateBadge = document.getElementById('current-date-badge');
+        const initTime = document.getElementById('init-time');
+        const toast = document.getElementById('toast');
+
+        // Countdown elements
+        const cdDays = document.getElementById('cd-days');
+        const cdHours = document.getElementById('cd-hours');
+        const cdMins = document.getElementById('cd-mins');
+        const cdSecs = document.getElementById('cd-secs');
+
+        // State persistence in LocalStorage
+        let botState = {
+            exam: 'JAMB',
+            examDate: '2026-04-18T08:00:00',
+            isPro: false,
+            messages: []
+        };
+
+        try {
+            const savedState = localStorage.getItem('naija_exam_bot_state');
+            if (savedState) {
+                botState = JSON.parse(savedState);
+                if (selectExam) selectExam.value = botState.exam;
+                if (inputTargetDate) inputTargetDate.value = botState.examDate.split('T')[0];
+                if (targetExamName) targetExamName.innerText = `${botState.exam} Exam Countdown`;
+            }
+        } catch (e) {
+            console.error('LocalStorage read error', e);
+        }
+
+        function saveState() {
+            try {
+                localStorage.setItem('naija_exam_bot_state', JSON.stringify(botState));
+            } catch (e) {
+                console.error('LocalStorage write error', e);
+            }
+        }
+
+        // Set Live Time
+        const now = new Date(2026, 11, 6, 8, 54); // Dec 6, 2026, 8:54 AM Nigeria Time
+        const timeString = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        if (initTime) initTime.innerText = timeString;
+        if (currentDateBadge) {
+            currentDateBadge.innerText = now.toLocaleDateString([], { weekday: 'long', year: 'numeric', month: 'short', day: 'numeric' });
+        }
+
+        // Countdown Timer Logic
+        function updateCountdown() {
+            const targetTime = new Date(botState.examDate).getTime();
+            const currentTime = new Date().getTime();
+            const difference = targetTime - currentTime;
+
+            if (difference > 0) {
+                const days = Math.floor(difference / (1000 * 60 * 60 * 24));
+                const hours = Math.floor((difference % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+                const mins = Math.floor((difference % (1000 * 60 * 60)) / (1000 * 60));
+                const secs = Math.floor((difference % (1000 * 60)) / 1000);
+
+                if (cdDays) cdDays.innerText = String(days).padStart(2, '0');
+                if (cdHours) cdHours.innerText = String(hours).padStart(2, '0');
+                if (cdMins) cdMins.innerText = String(mins).padStart(2, '0');
+                if (cdSecs) cdSecs.innerText = String(secs).padStart(2, '0');
+            } else {
+                if (cdDays) cdDays.innerText = "00";
+                if (cdHours) cdHours.innerText = "00";
+                if (cdMins) cdMins.innerText = "00";
+                if (cdSecs) cdSecs.innerText = "00";
+            }
+        }
+        setInterval(updateCountdown, 1000);
+        updateCountdown();
+
+        // Toast Helper
+        function showToast(message) {
+            if (!toast) return;
+            toast.innerText = message;
+            toast.classList.add('show');
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 3000);
+        }
+
+        // Add Chat Message Helper
+        function appendMessage(text, sender = 'incoming', extraHtml = '') {
+            if (!chatBody) return;
+            const msgDiv = document.createElement('div');
+            msgDiv.className = `message ${sender}`;
+            
+            const currentTimeStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+            
+            msgDiv.innerHTML = `${text} ${extraHtml} <span class="message-time">${currentTimeStr}</span>`;
+            chatBody.appendChild(msgDiv);
+            chatBody.scrollTop = chatBody.scrollHeight;
+        }
+
+        // Bot Brain / Intent Analyzer
+        function handleUserMessage(query) {
+            const q = query.toLowerCase().trim();
+            appendMessage(query, 'outgoing');
+
+            setTimeout(() => {
+                if (q.includes('countdown') || q.includes('time') || q.includes('days')) {
+                    const targetTime = new Date(botState.examDate).getTime();
+                    const diff = targetTime - new Date().getTime();
+                    const days = Math.max(0, Math.floor(diff / (1000 * 60 * 60 * 24)));
+                    appendMessage(`⏳ <b>${botState.exam} Countdown:</b><br>You have exactly <b>${days} days</b> left to prepare! No dulling, Boss! 🇳🇬💪`, 'incoming');
+                } else if (q.includes('plan') || q.includes('study') || q.includes('schedule')) {
+                    appendMessage(`📅 <b>Today's Study Plan (${botState.exam}):</b><br>
+                    • <b>08:00 AM - 10:00 AM:</b> English Language (Lexis & Structure)<br>
+                    • <b>11:00 AM - 01:00 PM:</b> Mathematics / Core Science<br>
+                    • <b>04:00 PM - 06:00 PM:</b> Past Questions Drill (2022-2025)<br>
+                    <i>Type 'quiz' to test what you learned!</i>`, 'incoming');
+                } else if (q.includes('quiz') || q.includes('test') || q.includes('question')) {
+                    appendMessage(`✍️ <b>CBT Practice Quiz (Question 1 of 3):</b><br>
+                    If $log_{10}(2) = 0.3010$, find the value of $log_{10}(8)$ without using tables.<br>
+                    <div class="quick-replies">
+                        <button class="quick-btn" onclick="window.answerQuiz(false)">A) 0.6020</button>
+                        <button class="quick-btn" onclick="window.answerQuiz(true)">B) 0.9030</button>
+                        <button class="quick-btn" onclick="window.answerQuiz(false)">C) 1.2040</button>
+                    </div>`, 'incoming');
+                } else if (q.includes('scholarship') || q.includes('sponsor') || q.includes('fund')) {
+                    appendMessage(`🎓 <b>Active Nigerian Scholarships (2026):</b><br>
+                    1. <b>PTDF Undergraduate Scholarship:</b> Closes March 2026.<br>
+                    2. <b>MTN Science & Technology Scholarship:</b> ₦300,000/year.<br>
+                    3. <b>Shell JV University Scholarship:</b> Open to 100L students.<br>
+                    <i>Upgrade to Pro to get direct PDF application guides!</i>`, 'incoming');
+                } else {
+                    appendMessage(`🤖 I didn't quite catch that, Boss. Try clicking one of the quick options below or type <b>'plan'</b>, <b>'quiz'</b>, or <b>'countdown'</b>.`, 'incoming', `
+                        <div class="quick-replies">
+                            <button class="quick-btn" data-action="countdown">⏳ Countdown</button>
+                            <button class="quick-btn" data-action="studyplan">📅 Study Plan</button>
+                            <button class="quick-btn" data-action="quiz">✍️ Quiz</button>
+                        </div>
+                    `);
+                }
+            }, 600);
+        }
+
+        // Global Quiz Answer Evaluator
+        window.answerQuiz = function(isCorrect) {
+            if (isCorrect) {
+                appendMessage(`✅ Correct! $log_{10}(8) = 3 \\times log_{10}(2) = 3 \\times 0.3010 = 0.9030$. Excellent brain work, Boss! 🎯`, 'incoming');
+            } else {
+                appendMessage(`❌ Incorrect! Remember that $\\log(a^b) = b \\log(a)$. Therefore $\\log(8) = \\log(2^3) = 3 \\log(2)$. Keep practicing! 💪`, 'incoming');
+            }
+        };
+
+        // Event Listeners for Send & Quick Replies
+        if (sendBtn && chatInput) {
+            sendBtn.addEventListener('click', () => {
+                if (chatInput.value.trim() !== '') {
+                    handleUserMessage(chatInput.value);
+                    chatInput.value = '';
+                }
+            });
+            chatInput.addEventListener('keypress', (e) => {
+                if (e.key === 'Enter' && chatInput.value.trim() !== '') {
+                    handleUserMessage(chatInput.value);
+                    chatInput.value = '';
+                }
+            });
+        }
+
+        // Event delegation for quick reply buttons
+        document.addEventListener('click', (e) => {
+            if (e.target.classList.contains('quick-btn') && e.target.getAttribute('data-action')) {
+                const action = e.target.getAttribute('data-action');
+                if (action === 'countdown') handleUserMessage('Show countdown');
+                if (action === 'studyplan') handleUserMessage('Give me today study plan');
+                if (action === 'quiz') handleUserMessage('Start quiz');
+                if (action === 'scholarships') handleUserMessage('Show scholarships');
+            }
+        });
+
+        // Modal Controls
+        if (btnSettings && settingsModal) {
+            btnSettings.addEventListener('click', () => settingsModal.classList.add('active'));
+        }
+        if (btnQuiz && settingsModal) {
+            btnQuiz.addEventListener('click', () => handleUserMessage('Start quiz'));
+        }
+        if (openPremiumModal && premiumModal) {
+            openPremiumModal.addEventListener('click', () => premiumModal.classList.add('active'));
+        }
+
+        document.querySelectorAll('.close-modal').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                const modalId = e.target.getAttribute('data-close');
+                const modal = document.getElementById(modalId);
+                if (modal) modal.classList.remove('active');
+            });
+        });
+
+        // Save Settings
+        if (saveSettingsBtn && selectExam && inputTargetDate) {
+            saveSettingsBtn.addEventListener('click', () => {
+                botState.exam = selectExam.value;
+                botState.examDate = inputTargetDate.value + 'T08:00:00';
+                if (targetExamName) targetExamName.innerText = `${botState.exam} Exam Countdown`;
+                saveState();
+                settingsModal.classList.remove('active');
+                showToast('Exam target updated successfully!');
+                handleUserMessage(`Countdown`);
+            });
+        }
+
+        // Paystack Mock Upgrade
+        if (paystackUpgradeBtn && premiumModal) {
+            paystackUpgradeBtn.addEventListener('click', () => {
+                botState.isPro = true;
+                saveState();
+                premiumModal.classList.remove('active');
+                showToast('🎉 Pro Subscription Activated!');
+                appendMessage(`⭐ <b>Payment Confirmed!</b> Welcome to NaijaExamBot VIP Club. All advanced AI study breakdowns and past question explanations are now fully unlocked for you, Boss! 🚀`, 'incoming');
+            });
+        }
+    </script>
+</body>
+</html>
