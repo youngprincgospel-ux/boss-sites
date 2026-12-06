@@ -1,0 +1,1163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Chemist Stock & Expiry Watch</title>
+<meta name="description" content="Chemist Stock & Expiry Watch — a one-page app for small neighbourhood chemists and patent medicine stores. The owner logs drug name, quantity, cost price, ">
+    <link rel="icon" href="💊">
+    <style>
+        :root {
+            --primary: #047857;
+            --primary-dark: #065f46;
+            --primary-light: #d1fae5;
+            --accent: #2563eb;
+            --danger: #dc2626;
+            --danger-bg: #fee2e2;
+            --warning: #d97706;
+            --warning-bg: #fef3c7;
+            --success: #16a34a;
+            --success-bg: #dcfce7;
+            --bg: #f8fafc;
+            --surface: #ffffff;
+            --text: #0f172a;
+            --text-muted: #64748b;
+            --border: #e2e8f0;
+            --radius: 12px;
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            --safe-bottom: env(safe-area-inset-bottom, 16px);
+        }
+
+        [data-theme="dark"] {
+            --bg: #0f172a;
+            --surface: #1e293b;
+            --text: #f8fafc;
+            --text-muted: #94a3b8;
+            --border: #334155;
+            --primary-light: #064e3b;
+            --danger-bg: #7f1d1d;
+            --warning-bg: #78350f;
+            --success-bg: #14532d;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            padding-bottom: calc(80px + var(--safe-bottom));
+            transition: background-color 0.3s, color 0.3s;
+        }
+
+        header {
+            background-color: var(--surface);
+            border-bottom: 1px solid var(--border);
+            padding: 16px;
+            position: sticky;
+            top: 0;
+            z-index: 40;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .header-title {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .header-title h1 {
+            font-size: 1.1rem;
+            font-weight: 700;
+        }
+
+        .header-title span {
+            font-size: 0.8rem;
+            background: var(--primary-light);
+            color: var(--primary);
+            padding: 2px 8px;
+            border-radius: 20px;
+            font-weight: 600;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .icon-btn {
+            background: none;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            width: 36px;
+            height: 36px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            color: var(--text);
+            font-size: 1rem;
+        }
+
+        main {
+            flex: 1;
+            padding: 16px;
+            max-width: 600px;
+            width: 100%;
+            margin: 0 auto;
+        }
+
+        .view-section {
+            display: none;
+        }
+
+        .view-section.active {
+            display: block;
+            animation: fadeIn 0.2s ease-in-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(4px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* STATS & ALERTS */
+        .alert-banner {
+            background: var(--danger-bg);
+            color: var(--danger);
+            padding: 12px 16px;
+            border-radius: var(--radius);
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 0.9rem;
+            font-weight: 500;
+            border: 1px solid rgba(220, 38, 38, 0.2);
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .stat-card {
+            background: var(--surface);
+            padding: 16px;
+            border-radius: var(--radius);
+            border: 1px solid var(--border);
+            box-shadow: var(--shadow);
+        }
+
+        .stat-card h3 {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 6px;
+        }
+
+        .stat-card .value {
+            font-size: 1.4rem;
+            font-weight: 700;
+        }
+
+        /* CONTROLS BAR */
+        .controls-bar {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 16px;
+        }
+
+        .search-input {
+            flex: 1;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            padding: 10px 14px;
+            border-radius: var(--radius);
+            color: var(--text);
+            font-size: 0.95rem;
+            outline: none;
+        }
+
+        .filter-select {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            padding: 10px 12px;
+            border-radius: var(--radius);
+            color: var(--text);
+            font-size: 0.9rem;
+            outline: none;
+        }
+
+        /* PRODUCTS LIST */
+        .product-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .product-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 16px;
+            box-shadow: var(--shadow);
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            position: relative;
+        }
+
+        .product-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+        }
+
+        .product-name {
+            font-size: 1.05rem;
+            font-weight: 700;
+        }
+
+        .badge {
+            font-size: 0.75rem;
+            padding: 3px 8px;
+            border-radius: 6px;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .badge.expired { background: var(--danger-bg); color: var(--danger); }
+        .badge.warning { background: var(--warning-bg); color: var(--warning); }
+        .badge.ok { background: var(--success-bg); color: var(--success); }
+        .badge.low { background: var(--warning-bg); color: var(--warning); }
+
+        .product-details {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            background: var(--bg);
+            padding: 8px 12px;
+            border-radius: 8px;
+        }
+
+        .product-details div span {
+            display: block;
+            color: var(--text);
+            font-weight: 600;
+        }
+
+        .product-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-top: 1px solid var(--border);
+            padding-top: 10px;
+            margin-top: 2px;
+        }
+
+        .product-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .btn-sm {
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+            border: none;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-outline {
+            background: transparent;
+            border: 1px solid var(--border);
+            color: var(--text);
+        }
+
+        .btn-danger {
+            background: var(--danger-bg);
+            color: var(--danger);
+        }
+
+        /* FORMS & INPUTS */
+        .form-group {
+            margin-bottom: 16px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-bottom: 6px;
+            color: var(--text-muted);
+        }
+
+        .form-control {
+            width: 100%;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            padding: 12px;
+            border-radius: var(--radius);
+            color: var(--text);
+            font-size: 1rem;
+            outline: none;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .btn-block {
+            width: 100%;
+            padding: 14px;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: var(--radius);
+            font-size: 1rem;
+            font-weight: 700;
+            cursor: pointer;
+            text-align: center;
+        }
+
+        .btn-block:active {
+            transform: scale(0.98);
+        }
+
+        /* WHOLESALE / RESTOCK */
+        .distributor-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 16px;
+            margin-bottom: 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .distributor-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .sponsored-tag {
+            font-size: 0.65rem;
+            background: #fef08a;
+            color: #854d0e;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-weight: 700;
+        }
+
+        /* PREMIUM / UPGRADE SCREEN */
+        .pricing-card {
+            background: var(--surface);
+            border: 2px solid var(--primary);
+            border-radius: var(--radius);
+            padding: 24px;
+            text-align: center;
+            box-shadow: var(--shadow);
+            margin-bottom: 20px;
+        }
+
+        .pricing-card h2 {
+            font-size: 1.5rem;
+            margin-bottom: 8px;
+            color: var(--primary);
+        }
+
+        .price {
+            font-size: 2rem;
+            font-weight: 800;
+            margin: 16px 0;
+        }
+
+        .pricing-features {
+            text-align: left;
+            margin: 20px 0;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            font-size: 0.95rem;
+        }
+
+        .pricing-features li {
+            list-style: none;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .pricing-features li::before {
+            content: "✓";
+            color: var(--primary);
+            font-weight: 800;
+        }
+
+        /* FIXED BOTTOM NAVIGATION BAR */
+        .nav-bar {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            background: var(--surface);
+            border-top: 1px solid var(--border);
+            display: flex;
+            justify-content: space-around;
+            padding: 8px 0 calc(8px + var(--safe-bottom)) 0;
+            z-index: 50;
+        }
+
+        .nav-item {
+            background: none;
+            border: none;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            color: var(--text-muted);
+            font-size: 0.75rem;
+            font-weight: 600;
+            cursor: pointer;
+            flex: 1;
+            padding: 4px;
+        }
+
+        .nav-item.active {
+            color: var(--primary);
+        }
+
+        .nav-item span.icon {
+            font-size: 1.3rem;
+        }
+
+        /* MODAL */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            backdrop-filter: blur(4px);
+            z-index: 100;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+        }
+
+        .modal-overlay.active {
+            display: flex;
+        }
+
+        .modal {
+            background: var(--surface);
+            width: 100%;
+            max-width: 480px;
+            border-radius: var(--radius);
+            padding: 20px;
+            border: 1px solid var(--border);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+
+        .modal-header h3 {
+            font-size: 1.2rem;
+            font-weight: 700;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: var(--text-muted);
+        }
+
+        .empty-state span {
+            font-size: 3rem;
+            display: block;
+            margin-bottom: 12px;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="header-title">
+            <h1>Chemist Watch</h1>
+            <span id="planBadge">Free Plan</span>
+        </div>
+        <div class="header-actions">
+            <button class="icon-btn" id="themeToggle" aria-label="Toggle Theme">🌓</button>
+            <button class="icon-btn" id="exportBtn" aria-label="Export Data">📥</button>
+        </div>
+    </header>
+
+    <main>
+        <!-- VIEW 1: DASHBOARD / INVENTORY -->
+        <section id="viewDashboard" class="view-section active">
+            <div id="alertBanner" class="alert-banner" style="display: none;">
+                <span id="alertText">⚠️ You have expired stock!</span>
+                <button class="btn-sm btn-danger" id="filterExpiredBtn">View</button>
+            </div>
+
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <h3>Total Products</h3>
+                    <div class="value" id="statTotal">0</div>
+                </div>
+                <div class="stat-card">
+                    <h3>Low Stock</h3>
+                    <div class="value" id="statLow" style="color: var(--warning);">0</div>
+                </div>
+                <div class="stat-card">
+                    <h3>Expiring Soon</h3>
+                    <div class="value" id="statExpiring" style="color: var(--warning);">0</div>
+                </div>
+                <div class="stat-card">
+                    <h3>Expired Stock</h3>
+                    <div class="value" id="statExpired" style="color: var(--danger);">0</div>
+                </div>
+            </div>
+
+            <div class="controls-bar">
+                <input type="text" id="searchInput" class="search-input" placeholder="Search drugs by name...">
+                <select id="filterSelect" class="filter-select">
+                    <option value="all">All Items</option>
+                    <option value="low">Low Stock</option>
+                    <option value="expiring">Expiring Soon</option>
+                    <option value="expired">Expired</option>
+                </select>
+            </div>
+
+            <div id="productList" class="product-list">
+                <!-- Dynamically populated -->
+            </div>
+        </section>
+
+        <!-- VIEW 2: ADD DRUG -->
+        <section id="viewAdd" class="view-section">
+            <div class="pricing-card" style="margin-bottom: 16px; padding: 12px; text-align: left; display: flex; align-items: center; justify-content: space-between;">
+                <div>
+                    <strong>📷 Mock Scan / Quick Add</strong>
+                    <div style="font-size: 0.8rem; color: var(--text-muted);">Simulate drug box OCR photo capture</div>
+                </div>
+                <button class="btn-sm btn-primary" id="mockScanBtn">Simulate Scan</button>
+            </div>
+
+            <form id="drugForm">
+                <div class="form-group">
+                    <label for="drugName">Drug Name & Dosage *</label>
+                    <input type="text" id="drugName" class="form-control" placeholder="e.g. Paracetamol 500mg (Emzor)" required>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="drugQty">Quantity *</label>
+                        <input type="number" id="drugQty" class="form-control" placeholder="e.g. 45" min="0" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="drugMinQty">Min Alert Qty</label>
+                        <input type="number" id="drugMinQty" class="form-control" placeholder="e.g. 5" min="0" value="5">
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="drugCost">Cost Price (₦)</label>
+                        <input type="number" id="drugCost" class="form-control" placeholder="e.g. 350" min="0">
+                    </div>
+                    <div class="form-group">
+                        <label for="drugPrice">Selling Price (₦) *</label>
+                        <input type="number" id="drugPrice" class="form-control" placeholder="e.g. 500" min="0" required>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="drugExpiry">Expiry Date *</label>
+                    <input type="date" id="drugExpiry" class="form-control" required>
+                </div>
+
+                <button type="submit" class="btn-block">Save Drug to Stock</button>
+            </form>
+        </section>
+
+        <!-- VIEW 3: RESTOCK & WHOLESALE -->
+        <section id="viewRestock" class="view-section">
+            <div style="margin-bottom: 16px;">
+                <h2 style="font-size: 1.1rem; font-weight: 700; margin-bottom: 4px;">Verified Distributors</h2>
+                <p style="font-size: 0.85rem; color: var(--text-muted);">Direct wholesale prices delivered to your chemist.</p>
+            </div>
+
+            <div id="distributorList">
+                <div class="distributor-card">
+                    <div class="distributor-header">
+                        <strong>MegaLifes Pharma Ltd</strong>
+                        <span class="sponsored-tag">Sponsored</span>
+                    </div>
+                    <p style="font-size: 0.85rem; color: var(--text-muted);">Direct distribution for Emzor, GSK & Fidson products. Free delivery over ₦50,000.</p>
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 4px;">
+                        <span style="font-size: 0.85rem; font-weight: 600;">📍 Idumota, Lagos</span>
+                        <a href="https://wa.me/2348000000000?text=Hello%20MegaLifes,%20I%20want%20to%20restock%20drugs%20for%20my%20chemist." target="_blank" rel="noopener" class="btn-sm btn-primary" style="text-decoration: none;">Chat on WhatsApp</a>
+                    </div>
+                </div>
+
+                <div class="distributor-card">
+                    <div class="distributor-header">
+                        <strong>PrimeCare Health Hub</strong>
+                        <span class="sponsored-tag">Sponsored</span>
+                    </div>
+                    <p style="font-size: 0.85rem; color: var(--text-muted);">Anti-malarials, antibiotics and surgicals at wholesale rates.</p>
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 4px;">
+                        <span style="font-size: 0.85rem; font-weight: 600;">📍 Onitsha Main Market</span>
+                        <a href="https://wa.me/2348000000000?text=Hello%20PrimeCare,%20send%20wholesale%20price%20list." target="_blank" rel="noopener" class="btn-sm btn-primary" style="text-decoration: none;">Chat on WhatsApp</a>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- VIEW 4: PREMIUM & SETUP -->
+        <section id="viewPremium" class="view-section">
+            <div class="pricing-card">
+                <h2>Pro Chemist Plan</h2>
+                <div class="price">₦1,500 <span style="font-size: 1rem; color: var(--text-muted); font-weight: normal;">/ month</span></div>
+                <p style="font-size: 0.9rem; color: var(--text-muted);">Take full control of your patent medicine store with zero limits.</p>
+                
+                <ul class="pricing-features">
+                    <li>Unlimited product tracking (Free is 50 items)</li>
+                    <li>Multi-staff login & cashier shift tracking</li>
+                    <li>Advanced daily sales & profit reports</li>
+                    <li>WhatsApp automated customer refill alerts</li>
+                </ul>
+
+                <button class="btn-block" id="upgradeBtn">Upgrade Now (₦1,500)</button>
+            </div>
+
+            <div class="pricing-card" style="border-color: var(--accent);">
+                <h2 style="color: var(--accent);">Done-For-You Setup</h2>
+                <div class="price">₦3,000 <span style="font-size: 1rem; color: var(--text-muted); font-weight: normal;">one-time</span></div>
+                <p style="font-size: 0.9rem; color: var(--text-muted);">Let our agent type your entire notebook inventory (up to 300 drugs) into your phone app for you.</p>
+                <button class="btn-block" style="background: var(--accent); margin-top: 16px;" id="dfyBtn">Book Setup Service</button>
+            </div>
+        </section>
+    </main>
+
+    <!-- FIXED BOTTOM NAV BAR -->
+    <nav class="nav-bar">
+        <button class="nav-item active" data-target="viewDashboard">
+            <span class="icon">💊</span>
+            <span>Stock</span>
+        </button>
+        <button class="nav-item" data-target="viewAdd">
+            <span class="icon">➕</span>
+            <span>Add Drug</span>
+        </button>
+        <button class="nav-item" data-target="viewRestock">
+            <span class="icon">📦</span>
+            <span>Restock</span>
+        </button>
+        <button class="nav-item" data-target="viewPremium">
+            <span class="icon">⭐</span>
+            <span>PRO</span>
+        </button>
+    </nav>
+
+    <!-- EDIT / QUICK SELL MODAL -->
+    <div id="actionModal" class="modal-overlay">
+        <div class="modal">
+            <div class="modal-header">
+                <h3 id="modalTitle">Manage Drug</h3>
+                <button class="icon-btn" id="closeModalBtn">✕</button>
+            </div>
+            <div id="modalBody">
+                <!-- Dynamic content -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // DOM Elements
+        const themeToggle = document.getElementById('themeToggle');
+        const exportBtn = document.getElementById('exportBtn');
+        const searchInput = document.getElementById('searchInput');
+        const filterSelect = document.getElementById('filterSelect');
+        const productList = document.getElementById('productList');
+        const drugForm = document.getElementById('drugForm');
+        const mockScanBtn = document.getElementById('mockScanBtn');
+        const alertBanner = document.getElementById('alertBanner');
+        const alertText = document.getElementById('alertText');
+        const filterExpiredBtn = document.getElementById('filterExpiredBtn');
+        const planBadge = document.getElementById('planBadge');
+        const upgradeBtn = document.getElementById('upgradeBtn');
+        const dfyBtn = document.getElementById('dfyBtn');
+        const actionModal = document.getElementById('actionModal');
+        const closeModalBtn = document.getElementById('closeModalBtn');
+        const modalTitle = document.getElementById('modalTitle');
+        const modalBody = document.getElementById('modalBody');
+
+        // Navigation elements
+        const navItems = document.querySelectorAll('.nav-item');
+        const viewSections = document.querySelectorAll('.view-section');
+
+        // State Management with LocalStorage
+        let state = {
+            theme: 'light',
+            isPro: false,
+            products: [
+                { id: '1', name: 'Emzor Paracetamol 500mg', qty: 12, minQty: 10, cost: 300, price: 500, expiry: '2026-04-15' },
+                { id: '2', name: 'Lonart DS (Artemether/Lumefantrine)', qty: 4, minQty: 5, cost: 2200, price: 3000, expiry: '2025-11-10' }, // Expired based on current date Dec 2026? Wait, current date is Dec 2026, let's make realistic dates
+                { id: '3', name: 'Ampiclox Capsules 500mg', qty: 25, minQty: 10, cost: 1200, price: 1800, expiry: '2027-08-20' },
+                { id: '4', name: 'Vitamin C Emzor 100tabs', qty: 2, minQty: 5, cost: 400, price: 700, expiry: '2027-01-10' }
+            ]
+        };
+
+        function loadState() {
+            try {
+                const saved = localStorage.getItem('chemist_watch_state');
+                if (saved) {
+                    state = JSON.parse(saved);
+                }
+            } catch (e) {
+                console.error('Failed to load storage', e);
+            }
+        }
+
+        function saveState() {
+            try {
+                localStorage.setItem('chemist_watch_state', JSON.stringify(state));
+            } catch (e) {
+                console.error('Failed to save storage', e);
+            }
+        }
+
+        // Initialize App
+        function init() {
+            loadState();
+            applyTheme();
+            renderApp();
+            setupEventListeners();
+        }
+
+        function applyTheme() {
+            if (state.theme === 'dark') {
+                document.documentElement.setAttribute('data-theme', 'dark');
+                if (themeToggle) themeToggle.textContent = '☀️';
+            } else {
+                document.documentElement.removeAttribute('data-theme');
+                if (themeToggle) themeToggle.textContent = '🌓';
+            }
+            if (planBadge) {
+                planBadge.textContent = state.isPro ? 'Pro Chemist' : 'Free Plan';
+            }
+        }
+
+        // Event Listeners Setup
+        function setupEventListeners() {
+            if (themeToggle) {
+                themeToggle.addEventListener('click', () => {
+                    state.theme = state.theme === 'light' ? 'dark' : 'light';
+                    saveState();
+                    applyTheme();
+                });
+            }
+
+            if (exportBtn) {
+                exportBtn.addEventListener('click', exportData);
+            }
+
+            // Navigation tabs
+            navItems.forEach(item => {
+                item.addEventListener('click', () => {
+                    const targetId = item.getAttribute('data-target');
+                    navItems.forEach(nav => nav.classList.remove('active'));
+                    item.classList.add('active');
+
+                    viewSections.forEach(sec => {
+                        sec.classList.remove('active');
+                        if (sec.id === targetId) {
+                            sec.classList.add('active');
+                        }
+                    });
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                });
+            });
+
+            if (searchInput) {
+                searchInput.addEventListener('input', renderProducts);
+            }
+
+            if (filterSelect) {
+                filterSelect.addEventListener('change', renderProducts);
+            }
+
+            if (filterExpiredBtn) {
+                filterExpiredBtn.addEventListener('click', () => {
+                    if (filterSelect) {
+                        filterSelect.value = 'expired';
+                        renderProducts();
+                        alertBanner.style.display = 'none';
+                    }
+                });
+            }
+
+            if (drugForm) {
+                drugForm.addEventListener('submit', handleAddDrug);
+            }
+
+            if (mockScanBtn) {
+                mockScanBtn.addEventListener('click', handleMockScan);
+            }
+
+            if (upgradeBtn) {
+                upgradeBtn.addEventListener('click', () => {
+                    state.isPro = true;
+                    saveState();
+                    applyTheme();
+                    alert('🎉 Pro Plan activated successfully! Unlimited stock unlocked.');
+                    renderApp();
+                });
+            }
+
+            if (dfyBtn) {
+                dfyBtn.addEventListener('click', () => {
+                    window.open('https://wa.me/2348000000000?text=Hello%20Boss,%20I%20want%20to%20pay%20₦3,000%20for%20the%20Done-For-You%20Chemist%20Setup%20service.', '_blank');
+                });
+            }
+
+            if (closeModalBtn) {
+                closeModalBtn.addEventListener('click', closeModal);
+            }
+
+            if (actionModal) {
+                actionModal.addEventListener('click', (e) => {
+                    if (e.target === actionModal) closeModal();
+                });
+            }
+        }
+
+        // Date calculations & Status Helpers
+        function getExpiryStatus(expiryDateStr) {
+            const today = new Date();
+            const expiry = new Date(expiryDateStr);
+            const diffTime = expiry - today;
+            const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+
+            if (diffDays < 0) return 'expired';
+            if (diffDays <= 60) return 'warning'; // 2 months threshold
+            return 'ok';
+        }
+
+        function formatDate(dateStr) {
+            if (!dateStr) return '';
+            const d = new Date(dateStr);
+            return d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+        }
+
+        // Render Dashboard & Products
+        function renderApp() {
+            renderStats();
+            renderProducts();
+        }
+
+        function renderStats() {
+            const total = state.products.length;
+            let lowCount = 0;
+            let expiringCount = 0;
+            let expiredCount = 0;
+
+            state.products.forEach(p => {
+                if (p.qty <= (p.minQty || 5)) lowCount++;
+                const status = getExpiryStatus(p.expiry);
+                if (status === 'expired') expiredCount++;
+                if (status === 'warning') expiringCount++;
+            });
+
+            document.getElementById('statTotal').textContent = total;
+            document.getElementById('statLow').textContent = lowCount;
+            document.getElementById('statExpiring').textContent = expiringCount;
+            document.getElementById('statExpired').textContent = expiredCount;
+
+            if (expiredCount > 0 || expiringCount > 0) {
+                alertBanner.style.display = 'flex';
+                alertText.textContent = `⚠️ Action needed: ${expiredCount} expired, ${expiringCount} expiring soon!`;
+            } else {
+                alertBanner.style.display = 'none';
+            }
+        }
+
+        function renderProducts() {
+            if (!productList) return;
+
+            const query = searchInput ? searchInput.value.toLowerCase() : '';
+            const filter = filterSelect ? filterSelect.value : 'all';
+
+            const filtered = state.products.filter(p => {
+                const matchesSearch = p.name.toLowerCase().includes(query);
+                const status = getExpiryStatus(p.expiry);
+                const isLow = p.qty <= (p.minQty || 5);
+
+                if (!matchesSearch) return false;
+                if (filter === 'low') return isLow;
+                if (filter === 'expiring') return status === 'warning';
+                if (filter === 'expired') return status === 'expired';
+                return true;
+            });
+
+            if (filtered.length === 0) {
+                productList.innerHTML = `
+                    <div class="empty-state">
+                        <span>🧪</span>
+                        <p>No drugs found in this view.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            productList.innerHTML = filtered.map(p => {
+                const status = getExpiryStatus(p.expiry);
+                const isLow = p.qty <= (p.minQty || 5);
+                
+                let badgeHtml = '<span class="badge ok">Fresh</span>';
+                if (status === 'expired') badgeHtml = '<span class="badge expired">Expired</span>';
+                else if (status === 'warning') badgeHtml = '<span class="badge warning">Expiring Soon</span>';
+
+                let lowBadge = isLow ? '<span class="badge low">Low Stock</span>' : '';
+
+                return `
+                    <div class="product-card">
+                        <div class="product-header">
+                            <div>
+                                <div class="product-name">${escapeHtml(p.name)}</div>
+                                <div style="display: flex; gap: 6px; margin-top: 4px;">
+                                    ${badgeHtml}
+                                    ${lowBadge}
+                                </div>
+                            </div>
+                            <div style="text-align: right; font-weight: 700; font-size: 1.1rem;">
+                                ₦${Number(p.price).toLocaleString()}
+                            </div>
+                        </div>
+
+                        <div class="product-details">
+                            <div>Stock Qty<span>${p.qty} units</span></div>
+                            <div>Cost Price<span>₦${Number(p.cost || 0).toLocaleString()}</span></div>
+                            <div>Expiry Date<span>${formatDate(p.expiry)}</span></div>
+                        </div>
+
+                        <div class="product-footer">
+                            <button class="btn-sm btn-primary" onclick="openQuickSell('${p.id}')">Quick Sell</button>
+                            <div class="product-actions">
+                                <button class="btn-sm btn-outline" onclick="openEditDrug('${p.id}')">Edit</button>
+                                <button class="btn-sm btn-danger" onclick="deleteDrug('${p.id}')">Delete</button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Add / Edit / Delete Actions
+        function handleAddDrug(e) {
+            e.preventDefault();
+
+            if (!state.isPro && state.products.length >= 50) {
+                alert('⚠️ Free plan limit reached (50 products). Please upgrade to Pro for unlimited stock tracking.');
+                return;
+            }
+
+            const name = document.getElementById('drugName').value.trim();
+            const qty = parseInt(document.getElementById('drugQty').value) || 0;
+            const minQty = parseInt(document.getElementById('drugMinQty').value) || 5;
+            const cost = parseFloat(document.getElementById('drugCost').value) || 0;
+            const price = parseFloat(document.getElementById('drugPrice').value) || 0;
+            const expiry = document.getElementById('drugExpiry').value;
+
+            if (!name || !expiry) {
+                alert('Please fill in all required fields.');
+                return;
+            }
+
+            const newDrug = {
+                id: Date.now().toString(),
+                name,
+                qty,
+                minQty,
+                cost,
+                price,
+                expiry
+            };
+
+            state.products.unshift(newDrug);
+            saveState();
+            drugForm.reset();
+            
+            // Switch back to dashboard view
+            document.querySelector('.nav-item[data-target="viewDashboard"]').click();
+            renderApp();
+        }
+
+        function handleMockScan() {
+            const samples = [
+                { name: 'Augmentin 625mg (GSK)', qty: 15, minQty: 5, cost: 4500, price: 6000, expiry: '2028-05-12' },
+                { name: 'Ciprofloxacin 500mg (Emzor)', qty: 8, minQty: 10, cost: 800, price: 1200, expiry: '2026-10-30' },
+                { name: 'Panadol Extra 50cards', qty: 30, minQty: 10, cost: 500, price: 800, expiry: '2027-12-01' }
+            ];
+            const randomSample = samples[Math.floor(Math.random() * samples.length)];
+
+            document.getElementById('drugName').value = randomSample.name;
+            document.getElementById('drugQty').value = randomSample.qty;
+            document.getElementById('drugMinQty').value = randomSample.minQty;
+            document.getElementById('drugCost').value = randomSample.cost;
+            document.getElementById('drugPrice').value = randomSample.price;
+            document.getElementById('drugExpiry').value = randomSample.expiry;
+
+            alert('📷 Mock OCR Scan successful! Form populated with scanned drug details.');
+        }
+
+        window.deleteDrug = function(id) {
+            if (confirm('Are you sure you want to remove this drug from inventory?')) {
+                state.products = state.products.filter(p => p.id !== id);
+                saveState();
+                renderApp();
+            }
+        };
+
+        window.openQuickSell = function(id) {
+            const product = state.products.find(p => p.id === id);
+            if (!product) return;
+
+            modalTitle.textContent = `Quick Sell: ${product.name}`;
+            modalBody.innerHTML = `
+                <div style="margin-bottom: 16px; font-size: 0.9rem; color: var(--text-muted);">
+                    Current Stock: <strong>${product.qty} units</strong> | Price: <strong>₦${product.price}</strong>
+                </div>
+                <div class="form-group">
+                    <label for="sellUnits">Quantity Sold</label>
+                    <input type="number" id="sellUnits" class="form-control" value="1" min="1" max="${product.qty}">
+                </div>
+                <button class="btn-block" onclick="confirmSell('${product.id}')">Complete Sale</button>
+            `;
+            actionModal.classList.add('active');
+        };
+
+        window.confirmSell = function(id) {
+            const units = parseInt(document.getElementById('sellUnits').value) || 1;
+            const product = state.products.find(p => p.id === id);
+            if (!product) return;
+
+            if (units > product.qty) {
+                alert('Cannot sell more than available quantity!');
+                return;
+            }
+
+            product.qty -= units;
+            saveState();
+            closeModal();
+            renderApp();
+            alert(`✅ Sold ${units} unit(s) of ${product.name}! Total: ₦${units * product.price}`);
+        };
+
+        window.openEditDrug = function(id) {
+            const product = state.products.find(p => p.id === id);
+            if (!product) return;
+
+            modalTitle.textContent = `Edit Drug`;
+            modalBody.innerHTML = `
+                <form id="editForm" onsubmit="confirmEdit(event, '${product.id}')">
+                    <div class="form-group">
+                        <label>Drug Name</label>
+                        <input type="text" id="editName" class="form-control" value="${escapeHtml(product.name)}" required>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Quantity</label>
+                            <input type="number" id="editQty" class="form-control" value="${product.qty}" min="0" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Selling Price (₦)</label>
+                            <input type="number" id="editPrice" class="form-control" value="${product.price}" min="0" required>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Expiry Date</label>
+                        <input type="date" id="editExpiry" class="form-control" value="${product.expiry}" required>
+                    </div>
+                    <button type="submit" class="btn-block">Update Drug</button>
+                </form>
+            `;
+            actionModal.classList.add('active');
+        };
+
+        window.confirmEdit = function(e, id) {
+            e.preventDefault();
+            const product = state.products.find(p => p.id === id);
+            if (!product) return;
+
+            product.name = document.getElementById('editName').value;
+            product.qty = parseInt(document.getElementById('editQty').value) || 0;
+            product.price = parseFloat(document.getElementById('editPrice').value) || 0;
+            product.expiry = document.getElementById('editExpiry').value;
+
+            saveState();
+            closeModal();
+            renderApp();
+        };
+
+        function closeModal() {
+            actionModal.classList.remove('active');
+        }
+
+        function exportData() {
+            const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(state, null, 2));
+            const downloadAnchor = document.createElement('a');
+            downloadAnchor.setAttribute("href", dataStr);
+            downloadAnchor.setAttribute("download", `chemist_stock_backup_${new Date().toISOString().slice(0,10)}.json`);
+            document.body.appendChild(downloadAnchor);
+            downloadAnchor.click();
+            downloadAnchor.remove();
+        }
+
+        function escapeHtml(str) {
+            return str.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#039;");
+        }
+
+        // Run on load
+        init();
+    </script>
+</body>
+</html>
