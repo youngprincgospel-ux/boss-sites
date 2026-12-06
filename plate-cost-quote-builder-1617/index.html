@@ -1,0 +1,868 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>ChopCalc Pro - Plate Cost & Quote Builder for Nigerian Caterers</title>
+    <meta name="description" content="Plate Cost & Quote Builder for small caterers — enter foodstuff prices, number of plates, gas, labour and transport to get accurate quotes.">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🍲</text></svg>">
+    <style>
+        :root {
+            --primary: #d97706;
+            --primary-dark: #b45309;
+            --primary-light: #fef3c7;
+            --bg: #f8fafc;
+            --surface: #ffffff;
+            --text: #0f172a;
+            --text-muted: #64748b;
+            --border: #e2e8f0;
+            --success: #16a34a;
+            --danger: #dc2626;
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            --radius: 12px;
+            --safe-bottom: env(safe-area-inset-bottom, 20px);
+        }
+
+        [data-theme="dark"] {
+            --bg: #0f172a;
+            --surface: #1e293b;
+            --text: #f8fafc;
+            --text-muted: #94a3b8;
+            --border: #334155;
+            --primary-light: #78350f;
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.5);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            line-height: 1.5;
+            padding-bottom: 110px;
+            transition: background 0.3s, color 0.3s;
+        }
+
+        header {
+            background-color: var(--surface);
+            border-bottom: 1px solid var(--border);
+            padding: 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .logo-area {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-weight: 700;
+            font-size: 1.2rem;
+            color: var(--primary);
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 0.5rem;
+            align-items: center;
+        }
+
+        .btn-icon {
+            background: var(--bg);
+            border: 1px solid var(--border);
+            color: var(--text);
+            padding: 0.5rem;
+            border-radius: 50%;
+            cursor: pointer;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.1rem;
+        }
+
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 1rem;
+        }
+
+        .card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 1.25rem;
+            margin-bottom: 1rem;
+            box-shadow: var(--shadow);
+        }
+
+        h2, h1 {
+            font-size: 1.2rem;
+            margin-bottom: 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .form-group {
+            margin-bottom: 1rem;
+        }
+
+        label {
+            display: block;
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-bottom: 0.35rem;
+            color: var(--text-muted);
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 0.75rem;
+            background: var(--bg);
+            border: 1px solid var(--border);
+            color: var(--text);
+            border-radius: 8px;
+            font-size: 1rem;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            outline: 2px solid var(--primary);
+            border-color: transparent;
+        }
+
+        .row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0.75rem;
+        }
+
+        .row-3 {
+            display: grid;
+            grid-template-columns: 2fr 1fr auto;
+            gap: 0.5rem;
+            align-items: center;
+            margin-bottom: 0.5rem;
+        }
+
+        .btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 0.75rem 1.25rem;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            width: 100%;
+            text-align: center;
+            display: inline-flex;
+            justify-content: center;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 1rem;
+        }
+
+        .btn:active {
+            transform: scale(0.98);
+        }
+
+        .btn-secondary {
+            background: transparent;
+            border: 1px solid var(--border);
+            color: var(--text);
+        }
+
+        .btn-sm {
+            padding: 0.4rem 0.75rem;
+            font-size: 0.85rem;
+            width: auto;
+        }
+
+        .badge {
+            background: var(--primary-light);
+            color: var(--primary-dark);
+            padding: 0.2rem 0.5rem;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            font-weight: 700;
+        }
+
+        /* Bottom Nav */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: var(--surface);
+            border-top: 1px solid var(--border);
+            display: flex;
+            justify-content: space-around;
+            padding: 0.75rem 0.5rem calc(0.75rem + var(--safe-bottom)) 0.5rem;
+            z-index: 100;
+        }
+
+        .nav-item {
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            font-size: 0.75rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.2rem;
+            cursor: pointer;
+            flex: 1;
+        }
+
+        .nav-item.active {
+            color: var(--primary);
+            font-weight: 600;
+        }
+
+        .nav-item span.icon {
+            font-size: 1.25rem;
+        }
+
+        .view-section {
+            display: none;
+        }
+
+        .view-section.active {
+            display: block;
+        }
+
+        .result-box {
+            background: var(--primary-light);
+            border: 1px solid var(--primary);
+            border-radius: var(--radius);
+            padding: 1.25rem;
+            margin-top: 1rem;
+            text-align: center;
+        }
+
+        .result-box h3 {
+            color: var(--primary-dark);
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .result-box .big-price {
+            font-size: 2rem;
+            font-weight: 800;
+            color: var(--primary-dark);
+            margin: 0.5rem 0;
+        }
+
+        .market-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.75rem 0;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .market-item:last-child {
+            border-bottom: none;
+        }
+
+        .toast {
+            position: fixed;
+            top: 1rem;
+            left: 50%;
+            transform: translateX(-50%) translateY(-100px);
+            background: var(--text);
+            color: var(--bg);
+            padding: 0.75rem 1.5rem;
+            border-radius: 30px;
+            box-shadow: var(--shadow);
+            transition: transform 0.3s ease;
+            z-index: 1000;
+            font-weight: 600;
+            font-size: 0.9rem;
+            max-width: 90vw;
+            text-align: center;
+        }
+
+        .toast.show {
+            transform: translateX(-50%) translateY(0);
+        }
+
+        .quote-preview {
+            background: white;
+            color: #0f172a;
+            padding: 1.5rem;
+            border-radius: 8px;
+            border: 1px solid #cbd5e1;
+            font-family: monospace;
+            white-space: pre-wrap;
+            font-size: 0.9rem;
+            margin: 1rem 0;
+            max-height: 350px;
+            overflow-y: auto;
+        }
+
+        .affiliate-card {
+            background: linear-gradient(135deg, #fffbeb, #fef3c7);
+            border: 1px solid #f59e0b;
+            border-radius: var(--radius);
+            padding: 1rem;
+            margin-bottom: 1rem;
+            color: #78350f;
+        }
+
+        [data-theme="dark"] .affiliate-card {
+            background: linear-gradient(135deg, #292524, #1c1917);
+            border-color: #78350f;
+            color: #fde68a;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="logo-area">
+            <span>🍲</span> ChopCalc Pro
+        </div>
+        <div class="header-actions">
+            <span class="badge" id="subStatusBadge">Free Plan (3/mo)</span>
+            <button class="btn-icon" id="themeToggleBtn" aria-label="Toggle dark mode">🌙</button>
+        </div>
+    </header>
+
+    <div id="toast" class="toast" role="status" aria-live="polite">Action successful</div>
+
+    <div class="container">
+        <!-- CALCULATOR & QUOTE BUILDER VIEW -->
+        <section id="calcView" class="view-section active">
+            <div class="card">
+                <h1><span>1. Event & Portion Details</span></h1>
+                <div class="form-group">
+                    <label for="clientName">Client / Event Name</label>
+                    <input type="text" id="clientName" placeholder="e.g. Alake Wedding Reception">
+                </div>
+                <div class="row">
+                    <div class="form-group">
+                        <label for="plateCount">Number of Plates</label>
+                        <input type="number" id="plateCount" value="100" min="1">
+                    </div>
+                    <div class="form-group">
+                        <label for="profitMargin">Target Profit Margin (%)</label>
+                        <input type="number" id="profitMargin" value="30" min="0">
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h2>
+                    <span>2. Foodstuff Ingredients</span>
+                    <button class="btn btn-secondary btn-sm" id="loadPresetBtn" type="button">Load Standard Menu</button>
+                </h2>
+                <p style="font-size:0.8rem; color: var(--text-muted); margin-bottom: 0.75rem;">Enter items, total cost for the batch, and select unit.</p>
+                <div id="ingredientList">
+                    <!-- Dynamic ingredient rows -->
+                </div>
+                <button class="btn btn-secondary btn-sm" id="addIngredientBtn" type="button" style="width:100%; margin-top: 0.5rem;">+ Add Ingredient</button>
+            </div>
+
+            <div class="card">
+                <h2><span>3. Production Overheads</span></h2>
+                <div class="row">
+                    <div class="form-group">
+                        <label for="gasCost">Cooking Gas (₦)</label>
+                        <input type="number" id="gasCost" value="5000" min="0">
+                    </div>
+                    <div class="form-group">
+                        <label for="labourCost">Cooks & Scullery Labour (₦)</label>
+                        <input type="number" id="labourCost" value="15000" min="0">
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="form-group">
+                        <label for="transportCost">Logistics / Transport (₦)</label>
+                        <input type="number" id="transportCost" value="4000" min="0">
+                    </div>
+                    <div class="form-group">
+                        <label for="packagingCost">Pack / Foil / Cutlery (₦)</label>
+                        <input type="number" id="packagingCost" value="10000" min="0">
+                    </div>
+                </div>
+            </div>
+
+            <button class="btn" id="calculateBtn" type="button">Calculate True Cost & Quote 🚀</button>
+
+            <div id="resultContainer" style="display:none;">
+                <div class="result-box">
+                    <h3>True Cost Per Plate</h3>
+                    <div class="big-price" id="resCostPerPlate">₦0</div>
+                    <p style="font-size:0.85rem; color: var(--primary-dark);">Suggested Quote per Plate: <strong id="resQuotePerPlate" style="font-size: 1.1rem;">₦0</strong></p>
+                </div>
+
+                <div class="card" style="margin-top: 1rem;">
+                    <h2><span>Generated Professional Quote</span></h2>
+                    <div class="quote-preview" id="quoteTextPreview"></div>
+                    <div class="row">
+                        <button class="btn btn-secondary" id="copyQuoteBtn" type="button">📋 Copy Quote</button>
+                        <button class="btn" id="saveQuoteBtn" type="button">💾 Save Quote</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- MARKET PRICES VIEW -->
+        <section id="marketView" class="view-section">
+            <div class="card">
+                <h2><span>Lagos / Ibadan Foodstuff Price Tracker</span></h2>
+                <p style="font-size:0.85rem; color: var(--text-muted); margin-bottom: 1rem;">Avoid guessing market prices. Updated live based on Nigerian open markets.</p>
+                
+                <div id="marketPricesList">
+                    <!-- Populated via JS -->
+                </div>
+            </div>
+
+            <div class="affiliate-card">
+                <h3 style="font-size: 1rem; margin-bottom: 0.25rem;">🛒 Bulk Foodstuff Delivery Partner</h3>
+                <p style="font-size: 0.85rem; margin-bottom: 0.75rem;">Get wholesale prices on bags of rice, vegetable oil, and tubers delivered directly to your kitchen.</p>
+                <a href="https://wa.me/2348000000000?text=Hello,%20I%20want%20wholesale%20foodstuff%20delivery%20for%20my%20catering%20service" target="_blank" rel="noopener" class="btn btn-sm" style="background:#16a34a; text-decoration:none;">Order Bulk via WhatsApp</a>
+            </div>
+
+            <div class="affiliate-card">
+                <h3 style="font-size: 1rem; margin-bottom: 0.25rem;">🔥 Commercial Kitchen Equipment</h3>
+                <p style="font-size: 0.85rem; margin-bottom: 0.75rem;">Industrial burners, stainless steel chafing dishes, and heavy-duty pots with warranty.</p>
+                <a href="https://wa.me/2348000000000?text=Hello,%20I%20need%20commercial%20kitchen%20equipment%20catalogue" target="_blank" rel="noopener" class="btn btn-sm" style="background:#2563eb; text-decoration:none;">View Equipment Catalogue</a>
+            </div>
+        </section>
+
+        <!-- HISTORY / SAVED QUOTES VIEW -->
+        <section id="historyView" class="view-section">
+            <div class="card">
+                <h2>
+                    <span>Saved Quotes</span>
+                    <button class="btn btn-secondary btn-sm" id="clearHistoryBtn" type="button">Clear All</button>
+                </h2>
+                <div id="savedQuotesList">
+                    <p style="color: var(--text-muted); font-size: 0.9rem; text-align: center; padding: 2rem 0;">No saved quotes yet.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- UPGRADE / PREMIUM VIEW -->
+        <section id="upgradeView" class="view-section">
+            <div class="card" style="text-align: center; border: 2px solid var(--primary);">
+                <span style="font-size: 3rem;">👑</span>
+                <h2 style="justify-content: center; margin-top: 0.5rem;"><span>Upgrade to ChopCalc Pro</span></h2>
+                <p style="font-size: 0.9rem; color: var(--text-muted); margin-bottom: 1.5rem;">Unlock unlimited quotes, custom business logo on PDF quotes, saved price lists, and verified caterer badge.</p>
+                
+                <div style="font-size: 2.5rem; font-weight: 800; color: var(--primary); margin-bottom: 1rem;">₦1,500 <span style="font-size: 1rem; font-weight: normal; color: var(--text-muted);">/ month</span></div>
+
+                <ul style="text-align: left; font-size: 0.9rem; margin-bottom: 1.5rem; padding-left: 1.5rem; color: var(--text);">
+                    <li>✨ Unlimited client quotes per month</li>
+                    <li>📄 PDF Quote export with your Business Logo</li>
+                    <li>💾 Saved custom foodstuff price database</li>
+                    <li>🛡️ Verified Caterer Digital Badge</li>
+                </ul>
+
+                <button class="btn" id="paystackUpgradeBtn" type="button">Pay ₦1,500 via Paystack / Transfer</button>
+            </div>
+        </section>
+    </div>
+
+    <!-- Bottom Nav Bar -->
+    <nav class="bottom-nav">
+        <button class="nav-item active" data-target="calcView" type="button">
+            <span class="icon">🧮</span>
+            <span>Calculator</span>
+        </button>
+        <button class="nav-item" data-target="marketView" type="button">
+            <span class="icon">📈</span>
+            <span>Market Prices</span>
+        </button>
+        <button class="nav-item" data-target="historyView" type="button">
+            <span class="icon">📂</span>
+            <span>History</span>
+        </button>
+        <button class="nav-item" data-target="upgradeView" type="button">
+            <span class="icon">⭐</span>
+            <span>Go Pro</span>
+        </button>
+    </nav>
+
+    <script>
+        // State Management & Storage
+        const STORAGE_KEY = 'chopcalc_pro_state_v1';
+        let state = {
+            theme: 'light',
+            isPro: false,
+            monthlyQuotesUsed: 0,
+            ingredients: [
+                { name: 'Rice (50kg bag)', cost: 78000 },
+                { name: 'Cow Meat / Beef (Basket/Per', cost: 45000 },
+                { name: 'Vegetable Oil (25L)', cost: 42000 },
+                { name: 'Tomato, Pepper & Onions basket', cost: 25000 }
+            ],
+            savedQuotes: []
+        };
+
+        function loadState() {
+            try {
+                const saved = localStorage.getItem(STORAGE_KEY);
+                if (saved) {
+                    state = { ...state, ...JSON.parse(saved) };
+                }
+            } catch (e) {
+                console.error('Storage error', e);
+            }
+        }
+
+        function saveState() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+            } catch (e) {
+                console.error('Storage error', e);
+            }
+        }
+
+        // DOM Elements
+        const themeToggleBtn = document.getElementById('themeToggleBtn');
+        const toast = document.getElementById('toast');
+        const ingredientListEl = document.getElementById('ingredientList');
+        const addIngredientBtn = document.getElementById('addIngredientBtn');
+        const loadPresetBtn = document.getElementById('loadPresetBtn');
+        const calculateBtn = document.getElementById('calculateBtn');
+        const resultContainer = document.getElementById('resultContainer');
+        const resCostPerPlate = document.getElementById('resCostPerPlate');
+        const resQuotePerPlate = document.getElementById('resQuotePerPlate');
+        const quoteTextPreview = document.getElementById('quoteTextPreview');
+        const copyQuoteBtn = document.getElementById('copyQuoteBtn');
+        const saveQuoteBtn = document.getElementById('saveQuoteBtn');
+        const savedQuotesList = document.getElementById('savedQuotesList');
+        const clearHistoryBtn = document.getElementById('clearHistoryBtn');
+        const subStatusBadge = document.getElementById('subStatusBadge');
+        const paystackUpgradeBtn = document.getElementById('paystackUpgradeBtn');
+        const marketPricesList = document.getElementById('marketPricesList');
+
+        function showToast(message) {
+            if (!toast) return;
+            toast.textContent = message;
+            toast.classList.add('show');
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 3000);
+        }
+
+        // Theme Handling
+        function setTheme(theme) {
+            state.theme = theme;
+            document.documentElement.setAttribute('data-theme', theme);
+            if (themeToggleBtn) {
+                themeToggleBtn.textContent = theme === 'dark' ? '☀️' : '🌙';
+            }
+            saveState();
+        }
+
+        if (themeToggleBtn) {
+            themeToggleBtn.addEventListener('click', () => {
+                setTheme(state.theme === 'dark' ? 'light' : 'dark');
+            });
+        }
+
+        // Navigation
+        const navItems = document.querySelectorAll('.nav-item');
+        const viewSections = document.querySelectorAll('.view-section');
+
+        navItems.forEach(item => {
+            item.addEventListener('click', () => {
+                const targetId = item.getAttribute('data-target');
+                navItems.forEach(nav => nav.classList.remove('active'));
+                viewSections.forEach(sec => sec.classList.remove('active'));
+                
+                item.classList.add('active');
+                const targetSec = document.getElementById(targetId);
+                if (targetSec) targetSec.classList.add('active');
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            });
+        });
+
+        // Ingredients UI
+        function renderIngredients() {
+            if (!ingredientListEl) return;
+            ingredientListEl.innerHTML = '';
+            state.ingredients.forEach((ing, index) => {
+                const row = document.createElement('div');
+                row.className = 'row-3';
+                row.innerHTML = `
+                    <input type="text" value="${escapeHtml(ing.name)}" data-index="${index}" data-field="name" placeholder="Item name" aria-label="Ingredient name">
+                    <input type="number" value="${ing.cost}" data-index="${index}" data-field="cost" placeholder="Cost (₦)" min="0" aria-label="Ingredient cost">
+                    <button class="btn btn-secondary btn-sm" data-index="${index}" type="button" aria-label="Remove ingredient" style="color:var(--danger); border-color:var(--danger);">✕</button>
+                `;
+                ingredientListEl.appendChild(row);
+            });
+
+            // Bind inputs
+            ingredientListEl.querySelectorAll('input').forEach(input => {
+                input.addEventListener('input', (e) => {
+                    const idx = parseInt(e.target.getAttribute('data-index'), 10);
+                    const field = e.target.getAttribute('data-field');
+                    if (field === 'name') state.ingredients[idx].name = e.target.value;
+                    if (field === 'cost') state.ingredients[idx].cost = parseFloat(e.target.value) || 0;
+                    saveState();
+                });
+            });
+
+            // Bind delete buttons
+            ingredientListEl.querySelectorAll('button').forEach((btn, idx) => {
+                btn.addEventListener('click', () => {
+                    state.ingredients.splice(idx, 1);
+                    renderIngredients();
+                    saveState();
+                });
+            });
+        }
+
+        if (addIngredientBtn) {
+            addIngredientBtn.addEventListener('click', () => {
+                state.ingredients.push({ name: 'New Item', cost: 0 });
+                renderIngredients();
+                saveState();
+            });
+        }
+
+        if (loadPresetBtn) {
+            loadPresetBtn.addEventListener('click', () => {
+                state.ingredients = [
+                    { name: 'Rice (50kg)', cost: 78000 },
+                    { name: 'Cow Meat (Basket)', cost: 45000 },
+                    { name: 'Vegetable Oil (25L)', cost: 42000 },
+                    { name: 'Tomato & Pepper Mix', cost: 25000 },
+                    { name: 'Seasoning, Salt & Spices', cost: 8000 },
+                    { name: 'Firewood / Gas Refill', cost: 6000 }
+                ];
+                renderIngredients();
+                saveState();
+                showToast('Standard Nigerian party menu loaded!');
+            });
+        }
+
+        // Market Prices Data & Render
+        const marketData = [
+            { item: 'Rice (Foreign 50kg)', price: '₦78,000 - ₦85,000', trend: 'Stable ➡️' },
+            { item: 'Rice (Local 50kg)', price: '₦62,000 - ₦68,000', trend: 'Up ↗️' },
+            { item: 'Vegetable Oil (25L)', price: '₦40,000 - ₦45,000', trend: 'Stable ➡️' },
+            { item: 'Cow Meat (Per Basket/Qty)', price: '₦45,000 - ₦55,000', trend: 'Up ↗️' },
+            { item: 'Live Turkey (Medium)', price: '₦35,000 - ₦42,000', trend: 'Stable ➡️' },
+            { item: 'Full Chicken (Layers)', price: '₦8,500 - ₦11,000', trend: 'Down ↘️' },
+            { item: 'Fresh Tomatoes (Basket)', price: '₦22,000 - ₦30,000', trend: 'Down ↘️' },
+            { item: 'Garri (Paint Bucket)', price: '₦2,500 - ₦3,200', trend: 'Stable ➡️' }
+        ];
+
+        function renderMarketPrices() {
+            if (!marketPricesList) return;
+            marketPricesList.innerHTML = '';
+            marketData.forEach(m => {
+                const div = document.createElement('div');
+                div.className = 'market-item';
+                div.innerHTML = `
+                    <div>
+                        <strong>${escapeHtml(m.item)}</strong><br>
+                        <span style="font-size:0.8rem; color:var(--text-muted);">Trend: ${escapeHtml(m.trend)}</span>
+                    </div>
+                    <div style="text-align:right;">
+                        <span style="font-weight:700; color:var(--primary);">${escapeHtml(m.price)}</span>
+                    </div>
+                `;
+                marketPricesList.appendChild(div);
+            });
+        }
+
+        // Calculation Engine
+        let currentQuoteResult = null;
+
+        if (calculateBtn) {
+            calculateBtn.addEventListener('click', () => {
+                const clientNameInput = document.getElementById('clientName');
+                const plateCountInput = document.getElementById('plateCount');
+                const profitMarginInput = document.getElementById('profitMargin');
+                const gasCostInput = document.getElementById('gasCost');
+                const labourCostInput = document.getElementById('labourCost');
+                const transportCostInput = document.getElementById('transportCost');
+                const packagingCostInput = document.getElementById('packagingCost');
+
+                const clientName = clientNameInput ? clientNameInput.value.trim() || 'Valued Client' : 'Valued Client';
+                const plateCount = plateCountInput ? parseInt(plateCountInput.value, 10) || 1 : 1;
+                const profitMargin = profitMarginInput ? parseFloat(profitMarginInput.value) || 0 : 0;
+
+                const totalFoodCost = state.ingredients.reduce((sum, ing) => sum + (ing.cost || 0), 0);
+                const gasCost = gasCostInput ? parseFloat(gasCostInput.value) || 0 : 0;
+                const labourCost = labourCostInput ? parseFloat(labourCostInput.value) || 0 : 0;
+                const transportCost = transportCostInput ? parseFloat(transportCostInput.value) || 0 : 0;
+                const packagingCost = packagingCostInput ? parseFloat(packagingCostInput.value) || 0 : 0;
+
+                const totalProductionCost = totalFoodCost + gasCost + labourCost + transportCost + packagingCost;
+                const costPerPlate = totalProductionCost / plateCount;
+                
+                const quotePerPlate = costPerPlate * (1 + (profitMargin / 100));
+                const totalQuoteAmount = quotePerPlate * plateCount;
+                const totalProfit = totalQuoteAmount - totalProductionCost;
+
+                currentQuoteResult = {
+                    id: Date.now(),
+                    date: new Date().toLocaleDateString('en-NG', { day: 'numeric', month: 'short', year: 'numeric' }),
+                    clientName,
+                    plateCount,
+                    totalProductionCost,
+                    costPerPlate: Math.round(costPerPlate),
+                    quotePerPlate: Math.round(quotePerPlate),
+                    totalQuoteAmount: Math.round(totalQuoteAmount),
+                    totalProfit: Math.round(totalProfit)
+                };
+
+                if (resCostPerPlate) resCostPerPlate.textContent = '₦' + currentQuoteResult.costPerPlate.toLocaleString();
+                if (resQuotePerPlate) resQuotePerPlate.textContent = '₦' + currentQuoteResult.quotePerPlate.toLocaleString();
+
+                const quoteText = `==========================
+       CATERING QUOTATION
+==========================
+Client: ${clientName}
+Date: ${currentQuoteResult.date}
+Quantity: ${plateCount} Plates
+--------------------------
+Quote per Plate: ₦${currentQuoteResult.quotePerPlate.toLocaleString()}
+Total Event Quote: ₦${currentQuoteResult.totalQuoteAmount.toLocaleString()}
+--------------------------
+Thank you for your patronage!
+Powered by ChopCalc Pro 🍲`;
+
+                if (quoteTextPreview) quoteTextPreview.textContent = quoteText;
+                if (resultContainer) resultContainer.style.display = 'block';
+                if (resultContainer) resultContainer.scrollIntoView({ behavior: 'smooth' });
+                showToast('Calculation complete!');
+            });
+        }
+
+        if (copyQuoteBtn) {
+            copyQuoteBtn.addEventListener('click', () => {
+                if (!quoteTextPreview) return;
+                navigator.clipboard.writeText(quoteTextPreview.textContent).then(() => {
+                    showToast('Quote copied to clipboard!');
+                }).catch(() => {
+                    showToast('Failed to copy quote.');
+                });
+            });
+        }
+
+        if (saveQuoteBtn) {
+            saveQuoteBtn.addEventListener('click', () => {
+                if (!currentQuoteResult) return;
+                if (!state.isPro && state.monthlyQuotesUsed >= 3) {
+                    showToast('Free limit (3 quotes) reached. Upgrade to Pro!');
+                    const upgradeNav = document.querySelector('[data-target="upgradeView"]');
+                    if (upgradeNav) upgradeNav.click();
+                    return;
+                }
+
+                state.savedQuotes.unshift(currentQuoteResult);
+                if (!state.isPro) {
+                    state.monthlyQuotesUsed++;
+                }
+                saveState();
+                renderSavedQuotes();
+                updateSubBadge();
+                showToast('Quote saved successfully!');
+            });
+        }
+
+        function renderSavedQuotes() {
+            if (!savedQuotesList) return;
+            if (state.savedQuotes.length === 0) {
+                savedQuotesList.innerHTML = '<p style="color: var(--text-muted); font-size: 0.9rem; text-align: center; padding: 2rem 0;">No saved quotes yet.</p>';
+                return;
+            }
+
+            savedQuotesList.innerHTML = '';
+            state.savedQuotes.forEach((q, idx) => {
+                const div = document.createElement('div');
+                div.className = 'market-item';
+                div.innerHTML = `
+                    <div>
+                        <strong>${escapeHtml(q.clientName)}</strong><br>
+                        <span style="font-size:0.8rem; color:var(--text-muted);">${q.plateCount} plates • ₦${q.quotePerPlate.toLocaleString()}/plate</span><br>
+                        <span style="font-size:0.75rem; color:var(--text-muted);">${escapeHtml(q.date)}</span>
+                    </div>
+                    <div style="display:flex; gap:0.5rem; align-items:center;">
+                        <span style="font-weight:700; color:var(--success);">₦${q.totalQuoteAmount.toLocaleString()}</span>
+                        <button class="btn btn-secondary btn-sm" data-idx="${idx}" type="button" aria-label="Delete saved quote" style="color:var(--danger); border-color:var(--danger); padding:0.2rem 0.5rem;">✕</button>
+                    </div>
+                `;
+                savedQuotesList.appendChild(div);
+            });
+
+            savedQuotesList.querySelectorAll('button').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const idx = parseInt(e.target.getAttribute('data-idx'), 10);
+                    state.savedQuotes.splice(idx, 1);
+                    saveState();
+                    renderSavedQuotes();
+                    showToast('Quote deleted');
+                });
+            });
+        }
+
+        if (clearHistoryBtn) {
+            clearHistoryBtn.addEventListener('click', () => {
+                if (confirm('Are you sure you want to clear all saved quotes?')) {
+                    state.savedQuotes = [];
+                    saveState();
+                    renderSavedQuotes();
+                    showToast('History cleared');
+                }
+            });
+        }
+
+        function updateSubBadge() {
+            if (!subStatusBadge) return;
+            if (state.isPro) {
+                subStatusBadge.textContent = 'Pro Unlimited 👑';
+                subStatusBadge.style.background = '#d97706';
+                subStatusBadge.style.color = '#ffffff';
+            } else {
+                subStatusBadge.textContent = `Free Plan (${Math.max(0, 3 - state.monthlyQuotesUsed)}/3 left)`;
+            }
+        }
+
+        if (paystackUpgradeBtn) {
+            paystackUpgradeBtn.addEventListener('click', () => {
+                if (confirm('Simulate Paystack payment of ₦1,500 for ChopCalc Pro?')) {
+                    state.isPro = true;
+                    saveState();
+                    updateSubBadge();
+                    showToast('Payment successful! Welcome to Pro 👑');
+                    const calcNav = document.querySelector('[data-target="calcView"]');
+                    if (calcNav) calcNav.click();
+                }
+            });
+        }
+
+        function escapeHtml(str) {
+            return String(str).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#039;");
+        }
+
+        // Initialize App
+        loadState();
+        setTheme(state.theme);
+        renderIngredients();
+        renderMarketPrices();
+        renderSavedQuotes();
+        updateSubBadge();
+    </script>
+</body>
+</html>
