@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Market Pulse – Low‑data price tracker</title>
+<meta name="description" content="Low‑data “Market Pulse” web app that lets street vendors and small shop owners input daily prices of common goods (e.g., rice, tomatoes, fuel). The app agg">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='0.9em' font-size='90'%3E📈%3C/text%3E%3C/svg%3E">
+<style>
+:root{
+  --bg:#fdfdfd;
+  --text:#111;
+  --primary:#0066cc;
+  --secondary:#ffcc00;
+  --danger:#c00;
+  --light:#fff;
+  --dark:#222;
+}
+html,body{
+  margin:0;
+  padding:0;
+  font-family:system-ui,sans-serif;
+  background:var(--bg);
+  color:var(--text);
+  line-height:1.5;
+}
+header{
+  padding:env(safe-area-inset-top) 1rem 0.5rem;
+  background:var(--primary);
+  color:var(--light);
+  text-align:center;
+}
+header h1{
+  margin:0.2rem 0;
+  font-size:1.5rem;
+}
+#time{
+  font-size:0.9rem;
+}
+main{
+  padding:1rem env(safe-area-inset-right) env(safe-area-inset-bottom) 1rem;
+}
+section{
+  margin-bottom:1.5rem;
+}
+label{
+  display:block;
+  margin-bottom:0.3rem;
+}
+input, select, button{
+  width:100%;
+  padding:0.6rem;
+  font-size:1rem;
+  margin-bottom:0.8rem;
+  border:1px solid #ccc;
+  border-radius:4px;
+}
+button{
+  background:var(--primary);
+  color:var(--light);
+  border:none;
+  cursor:pointer;
+  min-height:44px;
+}
+button:disabled{
+  background:#999;
+  cursor:not-allowed;
+}
+#adBanner{
+  background:var(--secondary);
+  color:#000;
+  text-align:center;
+  padding:0.5rem;
+  font-weight:bold;
+}
+#premiumInfo{
+  background:#e0f7fa;
+  border-left:4px solid var(--primary);
+  padding:0.8rem;
+}
+table{
+  width:100%;
+  border-collapse:collapse;
+}
+th,td{
+  border:1px solid #ddd;
+  padding:0.4rem;
+  text-align:left;
+}
+canvas{
+  width:100% !important;
+  height:auto;
+  background:#fafafa;
+}
+footer{
+  position:fixed;
+  bottom:0;
+  left:0;
+  width:100%;
+  padding:env(safe-area-inset-bottom) 0;
+  background:var(--dark);
+  color:var(--light);
+  text-align:center;
+  font-size:0.9rem;
+}
+</style>
+</head>
+<body>
+<header>
+  <h1>📈 Market Pulse</h1>
+  <div id="time" aria-live="polite"></div>
+</header>
+
+<div id="adBanner" role="region" aria-label="Advertisement">Ad: Grow your business – Contact us for marketing solutions!</div>
+
+<main>
+  <section aria-labelledby="input-section">
+    <h2 id="input-section">Add Daily Price</h2>
+    <form id="priceForm">
+      <label for="goodSelect">Good</label>
+      <select id="goodSelect" required>
+        <option value="">Select good</option>
+        <option value="Rice">Rice (kg)</option>
+        <option value="Tomatoes">Tomatoes (kg)</option>
+        <option value="Fuel">Fuel (liter)</option>
+      </select>
+
+      <label for="priceInput">Price (₦)</label>
+      <input type="number" id="priceInput" step="0.01" min="0" placeholder="e.g., 450" required>
+
+      <label for="dateInput">Date</label>
+      <input type="date" id="dateInput" required>
+
+      <button type="submit">Save Price</button>
+    </form>
+  </section>
+
+  <section aria-labelledby="entries-section">
+    <h2 id="entries-section">Recent Entries</h2>
+    <table id="entriesTable" aria-live="polite">
+      <thead>
+        <tr><th>Date</th><th>Good</th><th>Price (₦)</th></tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+  </section>
+
+  <section aria-labelledby="stats-section">
+    <h2 id="stats-section">Price Summary</h2>
+    <div id="statsContainer"></div>
+  </section>
+
+  <section id="premiumSection" aria-labelledby="premium-section">
+    <h2 id="premium-section">Premium Features</h2>
+    <div id="premiumInfo" hidden>
+      <p>✅ Premium unlocked – enjoy CSV export and SMS alerts.</p>
+      <button id="exportCsvBtn">Export CSV</button>
+      <button id="smsAlertBtn">Toggle SMS Alerts</button>
+    </div>
+    <button id="upgradeBtn">Upgrade to Premium (₦500 / month)</button>
+  </section>
+</main>
+
+<footer>
+  © 2026 Market Pulse – Empowering Nigerian vendors
+</footer>
+
+<script>
+(function(){
+  // Utility functions
+  function safeQuery(id){
+    var el=document.getElementById(id);
+    return el?el:null;
+  }
+
+  // Elements
+  var timeEl=safeQuery('time');
+  var adBanner=safeQuery('adBanner');
+  var priceForm=safeQuery('priceForm');
+  var goodSelect=safeQuery('goodSelect');
+  var priceInput=safeQuery('priceInput');
+  var dateInput=safeQuery('dateInput');
+  var entriesTableBody=safeQuery('entriesTable')?.querySelector('tbody');
+  var statsContainer=safeQuery('statsContainer');
+  var upgradeBtn=safeQuery('upgradeBtn');
+  var premiumInfo=safeQuery('premiumInfo');
+  var exportCsvBtn=safeQuery('exportCsvBtn');
+  var smsAlertBtn=safeQuery('smsAlertBtn');
+
+  // State
+  var data=[];
+  var isPremium=false;
+  var smsEnabled=false;
+
+  // Load from localStorage
+  try{
+    var stored=localStorage.getItem('marketPulseData');
+    if(stored){ data=JSON.parse(stored); }
+    var premium=localStorage.getItem('marketPulsePremium');
+    isPremium= premium==='true';
+    var sms=localStorage.getItem('marketPulseSMS');
+    smsEnabled= sms==='true';
+  }catch(e){ console.error('Storage error',e); }
+
+  // Initialize UI
+  function updateTime(){
+    if(!timeEl) return;
+    var now=new Date();
+    timeEl.textContent=now.toLocaleString('en-NG',{hour:'numeric',minute:'numeric',second:'numeric',hour12:true})+' '+now.toLocaleDateString('en-NG');
+  }
+  setInterval(updateTime,1000);
+  updateTime();
+
+  function renderAd(){
+    if(!adBanner) return;
+    adBanner.style.display=isPremium?'none':'block';
+  }
+
+  function renderPremium(){
+    if(!premiumInfo||!upgradeBtn) return;
+    if(isPremium){
+      premiumInfo.hidden=false;
+      upgradeBtn.hidden=true;
+    }else{
+      premiumInfo.hidden=true;
+      upgradeBtn.hidden=false;
+    }
+  }
+
+  function saveData(){
+    try{
+      localStorage.setItem('marketPulseData',JSON.stringify(data));
+    }catch(e){ console.error('Save error',e); }
+  }
+
+  function savePremium(){
+    try{
+      localStorage.setItem('marketPulsePremium',isPremium);
+    }catch(e){ console.error(e); }
+  }
+
+  function saveSMS(){
+    try{
+      localStorage.setItem('marketPulseSMS',smsEnabled);
+    }catch(e){ console.error(e); }
+  }
+
+  function addEntry(entry){
+    data.push(entry);
+    data.sort(function(a,b){ return new Date(b.date)-new Date(a.date); });
+    saveData();
+    renderAll();
+  }
+
+  function renderEntries(){
+    if(!entriesTableBody) return;
+    entriesTableBody.innerHTML='';
+    var recent=data.slice(0,10);
+    recent.forEach(function(e){
+      var tr=document.createElement('tr');
+      var tdDate=document.createElement('td'); tdDate.textContent=new Date(e.date).toLocaleDateString('en-NG');
+      var tdGood=document.createElement('td'); tdGood.textContent=e.good;
+      var tdPrice=document.createElement('td'); tdPrice.textContent=Number(e.price).toLocaleString('en-NG');
+      tr.append(tdDate,tdGood,tdPrice);
+      entriesTableBody.appendChild(tr);
+    });
+  }
+
+  function computeStats(){
+    var goods=['Rice','Tomatoes','Fuel'];
+    var stats={};
+    goods.forEach(function(g){
+      var filtered=data.filter(function(e){ return e.good===g; });
+      if(filtered.length===0) return;
+      var prices=filtered.map(function(e){ return Number(e.price); });
+      var sum=prices.reduce((a,b)=>a+b,0);
+      var avg=sum/prices.length;
+      var min=Math.min(...prices);
+      var max=Math.max(...prices);
+      stats[g]={avg, min, max, entries:filtered};
+    });
+    return stats;
+  }
+
+  function renderStats(){
+    if(!statsContainer) return;
+    statsContainer.innerHTML='';
+    var stats=computeStats();
+    Object.keys(stats).forEach(function(good){
+      var s=stats[good];
+      var div=document.createElement('div');
+      div.style.marginBottom='1rem';
+      div.innerHTML='<strong>'+good+'</strong><br>Average: '+s.avg.toFixed(2)+'₦ | Min: '+s.min+'₦ | Max: '+s.max+'₦';
+      // Simple trend chart (last 14 days)
+      var canvas=document.createElement('canvas');
+      canvas.width=300;
+      canvas.height=100;
+      div.appendChild(canvas);
+      drawTrend(canvas,s.entries);
+      statsContainer.appendChild(div);
+    });
+  }
+
+  function drawTrend(canvas,entries){
+    var ctx=canvas.getContext('2d');
+    if(!ctx) return;
+    // Prepare data: average per day for last 14 days
+    var today=new Date();
+    var days=[];
+    for(var i=13;i>=0;i--){
+      var d=new Date(today);
+      d.setDate(d.getDate()-i);
+      var iso=d.toISOString().split('T')[0];
+      days.push({date:iso,prices:[]});
+    }
+    entries.forEach(function(e){
+      var iso=e.date.split('T')[0];
+      var day=days.find(d=>d.date===iso);
+      if(day) day.prices.push(Number(e.price));
+    });
+    var points=days.map(function(d){
+      if(d.prices.length===0) return null;
+      var avg=d.prices.reduce((a,b)=>a+b,0)/d.prices.length;
+      return avg;
+    });
+    // Draw axes
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    ctx.strokeStyle='#999';
+    ctx.beginPath();
+    ctx.moveTo(30,5);
+    ctx.lineTo(30,canvas.height-20);
+    ctx.lineTo(canvas.width-5,canvas.height-20);
+    ctx.stroke();
+    // Plot line
+    ctx.strokeStyle=var(--primary);
+    ctx.beginPath();
+    var maxVal=Math.max(...points.filter(p=>p!==null))||1;
+    var minVal=Math.min(...points.filter(p=>p!==null))||0;
+    var range=maxVal-minVal||1;
+    var stepX=(canvas.width-40)/13;
+    points.forEach(function(p,idx){
+      if(p===null) return;
+      var x=30+idx*stepX;
+      var y=canvas.height-20-((p-minVal)/range)*(canvas.height-30);
+      if(idx===0 || points[idx-1]===null){
+        ctx.moveTo(x,y);
+      }else{
+        ctx.lineTo(x,y);
+      }
+    });
+    ctx.stroke();
+  }
+
+  function renderAll(){
+    renderEntries();
+    renderStats();
+    renderAd();
+    renderPremium();
+  }
+
+  // Event Listeners
+  if(priceForm){
+    priceForm.addEventListener('submit',function(e){
+      e.preventDefault();
+      if(!goodSelect||!priceInput||!dateInput) return;
+      var good=goodSelect.value;
+      var price=priceInput.value;
+      var date=dateInput.value;
+      if(!good||!price||!date) return;
+      addEntry({good,price,date});
+      priceForm.reset();
+      // set date to today for convenience
+      var today=new Date().toISOString().split('T')[0];
+      dateInput.value=today;
+    });
+  }
+
+  if(upgradeBtn){
+    upgradeBtn.addEventListener('click',function(){
+      isPremium=true;
+      savePremium();
+      renderAll();
+      alert('Premium activated! Enjoy ad‑free experience and extra tools.');
+    });
+  }
+
+  if(exportCsvBtn){
+    exportCsvBtn.addEventListener('click',function(){
+      if(!isPremium){ alert('Upgrade to premium to export data.'); return; }
+      var csv='Date,Good,Price\\n';
+      data.forEach(function(e){
+        csv+=e.date+','+e.good+','+e.price+'\\n';
+      });
+      var blob=new Blob([csv],{type:'text/csv;charset=utf-8;'});
+      var url=URL.createObjectURL(blob);
+      var a=document.createElement('a');
+      a.href=url;
+      a.download='market-pulse-data.csv';
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+  }
+
+  if(smsAlertBtn){
+    smsAlertBtn.addEventListener('click',function(){
+      if(!isPremium){ alert('Upgrade to premium to enable SMS alerts.'); return; }
+      smsEnabled=!smsEnabled;
+      saveSMS();
+      alert('SMS alerts '+(smsEnabled?'enabled':'disabled')+'. (Mock action)');
+    });
+  }
+
+  // Set default date to today
+  if(dateInput){
+    var todayStr=new Date().toISOString().split('T')[0];
+    dateInput.value=todayStr;
+  }
+
+  // Initial render
+  renderAll();
+})();
+</script>
+</body>
+</html>
