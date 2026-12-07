@@ -1,0 +1,1053 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>AjoLedger Pro - Nigerian Thrift & Esusu Manager</title>
+<meta name="description" content="Ajo/Esusu Ledger — an offline-first web app for Nigerian thrift contribution groups to track members, weekly contributions, payout rotation, and defaulters">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🤝</text></svg>">
+    <style>
+        :root {
+            --primary: #1b5e20;
+            --primary-light: #4c8c4a;
+            --primary-dark: #003300;
+            --accent: #ffb300;
+            --accent-dark: #c68400;
+            --danger: #d32f2f;
+            --danger-light: #ffcdd2;
+            --success: #388e3c;
+            --success-light: #c8e6c9;
+            --bg: #f4f6f4;
+            --surface: #ffffff;
+            --text: #212121;
+            --text-secondary: #757575;
+            --border: #e0e0e0;
+            --safe-bottom: env(safe-area-inset-bottom, 0px);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            font-size: 16px;
+            line-height: 1.5;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        header {
+            background: linear-gradient(135deg, var(--primary-dark), var(--primary));
+            color: white;
+            padding: 16px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+        }
+
+        .header-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        h1 {
+            font-size: 1.25rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .badge-pro {
+            background: var(--accent);
+            color: var(--primary-dark);
+            font-size: 0.7rem;
+            font-weight: 800;
+            padding: 2px 6px;
+            border-radius: 4px;
+            text-transform: uppercase;
+        }
+
+        .group-name-btn {
+            background: rgba(255,255,255,0.15);
+            border: 1px solid rgba(255,255,255,0.3);
+            color: white;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            cursor: pointer;
+        }
+
+        main {
+            flex: 1;
+            padding: 16px;
+            padding-bottom: calc(90px + var(--safe-bottom));
+            max-width: 600px;
+            width: 100%;
+            margin: 0 auto;
+        }
+
+        .card {
+            background: var(--surface);
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 16px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+            border: 1px solid var(--border);
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        .stat-card {
+            background: var(--surface);
+            padding: 12px;
+            border-radius: 10px;
+            border: 1px solid var(--border);
+            border-left: 4px solid var(--primary);
+        }
+
+        .stat-card.accent {
+            border-left-color: var(--accent);
+        }
+
+        .stat-card.danger {
+            border-left-color: var(--danger);
+        }
+
+        .stat-label {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            font-weight: 600;
+        }
+
+        .stat-value {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: var(--text);
+            margin-top: 4px;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .section-title {
+            font-size: 1rem;
+            font-weight: 700;
+            margin-bottom: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 10px 16px;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            text-align: center;
+            transition: background 0.2s;
+        }
+
+        .btn:active {
+            transform: scale(0.98);
+        }
+
+        .btn-accent {
+            background: var(--accent);
+            color: var(--primary-dark);
+        }
+
+        .btn-outline {
+            background: transparent;
+            border: 1px solid var(--primary);
+            color: var(--primary);
+        }
+
+        .btn-danger {
+            background: var(--danger);
+            color: white;
+        }
+
+        .btn-full {
+            width: 100%;
+        }
+
+        .btn-sm {
+            padding: 6px 10px;
+            font-size: 0.8rem;
+        }
+
+        .member-list, .payout-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .member-item, .payout-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px;
+            background: var(--bg);
+            border-radius: 8px;
+            border: 1px solid var(--border);
+        }
+
+        .member-info h4 {
+            font-size: 0.95rem;
+            font-weight: 600;
+        }
+
+        .member-info p {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+        }
+
+        .member-actions, .payout-actions {
+            display: flex;
+            gap: 6px;
+        }
+
+        .tag {
+            font-size: 0.7rem;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-weight: 600;
+        }
+
+        .tag-paid {
+            background: var(--success-light);
+            color: var(--success);
+        }
+
+        .tag-owing {
+            background: var(--danger-light);
+            color: var(--danger);
+        }
+
+        /* Fixed Bottom Nav */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: var(--surface);
+            border-top: 1px solid var(--border);
+            display: flex;
+            justify-content: space-around;
+            padding: 8px 4px calc(8px + var(--safe-bottom)) 4px;
+            z-index: 100;
+            box-shadow: 0 -2px 6px rgba(0,0,0,0.05);
+        }
+
+        .nav-item {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            background: none;
+            border: none;
+            color: var(--text-secondary);
+            font-size: 0.7rem;
+            font-weight: 600;
+            cursor: pointer;
+            padding: 4px;
+        }
+
+        .nav-item.active {
+            color: var(--primary);
+        }
+
+        .nav-item span.icon {
+            font-size: 1.3rem;
+            margin-bottom: 2px;
+        }
+
+        /* Modals */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.5);
+            display: flex;
+            align-items: flex-end;
+            z-index: 1000;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s;
+        }
+
+        .modal-overlay.open {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .modal {
+            background: var(--surface);
+            width: 100%;
+            max-height: 90vh;
+            border-top-left-radius: 16px;
+            border-top-right-radius: 16px;
+            padding: 20px;
+            overflow-y: auto;
+            transform: translateY(100%);
+            transition: transform 0.3s ease-out;
+            padding-bottom: calc(20px + var(--safe-bottom));
+        }
+
+        .modal-overlay.open .modal {
+            transform: translateY(0);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 1.25rem;
+            cursor: pointer;
+            color: var(--text-secondary);
+        }
+
+        .form-group {
+            margin-bottom: 14px;
+        }
+
+        .form-label {
+            display: block;
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-bottom: 6px;
+        }
+
+        .form-input, .form-select {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-size: 0.95rem;
+            background: var(--surface);
+            color: var(--text);
+        }
+
+        .form-input:focus, .form-select:focus {
+            outline: 2px solid var(--primary);
+            border-color: transparent;
+        }
+
+        .alert-banner {
+            background: #e8f5e9;
+            border: 1px solid var(--success-light);
+            padding: 12px;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            margin-bottom: 16px;
+            color: var(--primary-dark);
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+        }
+
+        .pro-banner {
+            background: linear-gradient(135deg, #fff8e1, #ffecb3);
+            border: 1px solid var(--accent);
+            padding: 14px;
+            border-radius: 10px;
+            margin-bottom: 16px;
+            text-align: center;
+        }
+
+        .pro-banner h3 {
+            color: var(--accent-dark);
+            font-size: 1rem;
+            margin-bottom: 4px;
+        }
+
+        .pro-banner p {
+            font-size: 0.85rem;
+            color: var(--text);
+            margin-bottom: 10px;
+        }
+
+        .ad-box {
+            background: #fff;
+            border: 1px dashed var(--border);
+            padding: 10px;
+            border-radius: 8px;
+            text-align: center;
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            margin-top: 16px;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 30px 0;
+            color: var(--text-secondary);
+        }
+
+        .empty-state span {
+            font-size: 2.5rem;
+            display: block;
+            margin-bottom: 8px;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="header-top">
+            <h1>🤝 AjoLedger <span id="proBadge" class="badge-pro" style="display:none;">PRO</span></h1>
+            <button id="btnEditGroup" class="group-name-btn" type="button">My Ajo Group ⚙️</button>
+        </div>
+    </header>
+
+    <main>
+        <!-- DASHBOARD TAB -->
+        <div id="tabDashboard" class="tab-content active">
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-label">Total Pot / Cycle</div>
+                    <div class="stat-value" id="statPotSize">₦0</div>
+                </div>
+                <div class="stat-card accent">
+                    <div class="stat-label">Collected</div>
+                    <div class="stat-value" id="statCollected">₦0</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Members</div>
+                    <div class="stat-value" id="statMembersCount">0</div>
+                </div>
+                <div class="stat-card danger">
+                    <div class="stat-label">Defaulters</div>
+                    <div class="stat-value" id="statDefaulters">0</div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="section-title">
+                    <span>Current Cycle Status</span>
+                    <span id="currentCycleWeek" style="font-size: 0.8rem; font-weight: normal; color: var(--text-secondary);">Week 1</span>
+                </div>
+                <p style="font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 12px;">Track who has paid their contribution for the current cycle.</p>
+                <div id="dashboardMemberList" class="member-list">
+                    <!-- Populated dynamically -->
+                </div>
+            </div>
+
+            <div id="freeAdContainer" class="ad-box">
+                📢 <strong>Sponsor:</strong> Need quick business capital? Compare verified micro-loans instantly with our trusted partner. <a href="#" style="color: var(--primary); font-weight: 600;">Learn more</a>
+            </div>
+        </div>
+
+        <!-- MEMBERS TAB -->
+        <div id="tabMembers" class="tab-content">
+            <div class="section-title">
+                <span>Group Members</span>
+                <button id="btnAddMember" class="btn btn-sm" type="button">＋ Add Member</button>
+            </div>
+            
+            <div class="card" style="padding: 12px; margin-bottom: 12px;">
+                <input type="text" id="memberSearch" class="form-input" placeholder="Search member name or phone...">
+            </div>
+
+            <div id="fullMemberList" class="member-list">
+                <!-- Populated dynamically -->
+            </div>
+        </div>
+
+        <!-- ROTATION & PAYOUTS TAB -->
+        <div id="tabRotation" class="tab-content">
+            <div class="section-title">
+                <span>Payout Rotation Schedule</span>
+                <button id="btnAutoSchedule" class="btn btn-sm btn-outline" type="button">Auto-Sort</button>
+            </div>
+            <p style="font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 12px;">Set who collects the total pot each week/turn.</p>
+            
+            <div id="rotationList" class="payout-list">
+                <!-- Populated dynamically -->
+            </div>
+        </div>
+
+        <!-- REPORTS & DEFAULTERS TAB -->
+        <div id="tabReports" class="tab-content">
+            <div class="section-title">
+                <span>Defaulters & Statement</span>
+                <button id="btnExportReport" class="btn btn-sm btn-accent" type="button">📋 Copy Summary</button>
+            </div>
+
+            <div class="alert-banner">
+                <span>⚠️</span>
+                <div>
+                    <strong>Default Notice:</strong> Members who fail to pay before collection date are marked as defaulters. Use WhatsApp to send payment reminders instantly.
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="section-title" style="font-size: 0.9rem;">Outstanding Balances</div>
+                <div id="defaultersList" class="member-list">
+                    <!-- Populated dynamically -->
+                </div>
+            </div>
+        </div>
+
+        <!-- SETTINGS & UPGRADE TAB -->
+        <div id="tabSettings" class="tab-content">
+            <div id="upgradeBanner" class="pro-banner">
+                <h3>Upgrade to AjoLedger PRO</h3>
+                <p>Unlock unlimited members, automated payout rotation scheduling, advanced defaulter reports & clean export statements for only ₦1,500/month.</p>
+                <button id="btnUpgradePro" class="btn btn-accent btn-sm" type="button">Activate PRO 🚀</button>
+            </div>
+
+            <div class="card">
+                <div class="section-title">Group Settings</div>
+                <form id="settingsForm">
+                    <div class="form-group">
+                        <label class="form-label" for="settingGroupName">Group Name</label>
+                        <input type="text" id="settingGroupName" class="form-input" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="settingContributionAmt">Contribution Amount per Member (₦)</label>
+                        <input type="number" id="settingContributionAmt" class="form-input" min="100" step="100" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="settingFrequency">Contribution Frequency</label>
+                        <select id="settingFrequency" class="form-select">
+                            <option value="Weekly">Weekly</option>
+                            <option value="Monthly">Monthly</option>
+                            <option value="Daily">Daily</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="btn btn-full" style="margin-top: 8px;">Save Settings</button>
+                </form>
+            </div>
+
+            <div class="card">
+                <div class="section-title">Data & Backup</div>
+                <p style="font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 12px;">Your data is saved safely on this device.</p>
+                <div style="display: flex; gap: 10px;">
+                    <button id="btnResetData" class="btn btn-danger btn-sm" type="button" style="flex:1;">Reset All Data</button>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- FIXED BOTTOM NAVIGATION -->
+    <nav class="bottom-nav">
+        <button class="nav-item active" data-target="tabDashboard" type="button">
+            <span class="icon">📊</span>
+            <span>Dashboard</span>
+        </button>
+        <button class="nav-item" data-target="tabMembers" type="button">
+            <span class="icon">👥</span>
+            <span>Members</span>
+        </button>
+        <button class="nav-item" data-target="tabRotation" type="button">
+            <span class="icon">🔄</span>
+            <span>Rotation</span>
+        </button>
+        <button class="nav-item" data-target="tabReports" type="button">
+            <span class="icon">📑</span>
+            <span>Reports</span>
+        </button>
+        <button class="nav-item" data-target="tabSettings" type="button">
+            <span class="icon">⚙️</span>
+            <span>Settings</span>
+        </button>
+    </nav>
+
+    <!-- MODAL: ADD/EDIT MEMBER -->
+    <div id="memberModal" class="modal-overlay">
+        <div class="modal">
+            <div class="modal-header">
+                <h3 id="modalMemberTitle">Add New Member</h3>
+                <button class="modal-close" id="btnCloseMemberModal" type="button">&times;</button>
+            </div>
+            <form id="memberForm">
+                <input type="hidden" id="memberEditId">
+                <div class="form-group">
+                    <label class="form-label" for="memberName">Full Name</label>
+                    <input type="text" id="memberName" class="form-input" placeholder="e.g. Mrs. Chioma Adebayo" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="memberPhone">WhatsApp Phone Number</label>
+                    <input type="tel" id="memberPhone" class="form-input" placeholder="e.g. 08031234567" required>
+                </div>
+                <button type="submit" class="btn btn-full">Save Member</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- JAVASCRIPT APP LOGIC -->
+    <script>
+        (function() {
+            'use strict';
+
+            // State Management & Storage
+            const STORAGE_KEY = 'ajo_ledger_data_v1';
+            
+            let state = {
+                groupName: 'Unity Esusu Club',
+                contributionAmount: 5000,
+                frequency: 'Weekly',
+                currentCycle: 1,
+                isPro: false,
+                members: [
+                    { id: 'm1', name: 'Alhaji Ibrahim', phone: '08021112223', paid: true, payoutWeek: 1 },
+                    { id: 'm2', name: 'Mrs. Ngozi Okafor', phone: '08034445566', paid: true, payoutWeek: 2 },
+                    { id: 'm3', name: 'Mr. Tunde Bakare', phone: '08057778899', paid: false, payoutWeek: 3 },
+                    { id: 'm4', name: 'Miss Blessing Effiong', phone: '08089990011', paid: false, payoutWeek: 4 }
+                ]
+            };
+
+            function loadState() {
+                try {
+                    const saved = localStorage.getItem(STORAGE_KEY);
+                    if (saved) {
+                        state = JSON.parse(saved);
+                    }
+                } catch (e) {
+                    console.error('Failed to load storage', e);
+                }
+            }
+
+            function saveState() {
+                try {
+                    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+                } catch (e) {
+                    console.error('Failed to save storage', e);
+                }
+            }
+
+            // DOM Elements Query & Null Checks
+            const el = {
+                proBadge: document.getElementById('proBadge'),
+                upgradeBanner: document.getElementById('upgradeBanner'),
+                freeAdContainer: document.getElementById('freeAdContainer'),
+                statPotSize: document.getElementById('statPotSize'),
+                statCollected: document.getElementById('statCollected'),
+                statMembersCount: document.getElementById('statMembersCount'),
+                statDefaulters: document.getElementById('statDefaulters'),
+                currentCycleWeek: document.getElementById('currentCycleWeek'),
+                dashboardMemberList: document.getElementById('dashboardMemberList'),
+                fullMemberList: document.getElementById('fullMemberList'),
+                rotationList: document.getElementById('rotationList'),
+                defaultersList: document.getElementById('defaultersList'),
+                memberSearch: document.getElementById('memberSearch'),
+                
+                // Modals & Forms
+                memberModal: document.getElementById('memberModal'),
+                modalMemberTitle: document.getElementById('modalMemberTitle'),
+                memberForm: document.getElementById('memberForm'),
+                memberEditId: document.getElementById('memberEditId'),
+                memberName: document.getElementById('memberName'),
+                memberPhone: document.getElementById('memberPhone'),
+                
+                settingsForm: document.getElementById('settingsForm'),
+                settingGroupName: document.getElementById('settingGroupName'),
+                settingContributionAmt: document.getElementById('settingContributionAmt'),
+                settingFrequency: document.getElementById('settingFrequency'),
+                
+                // Buttons
+                btnEditGroup: document.getElementById('btnEditGroup'),
+                btnAddMember: document.getElementById('btnAddMember'),
+                btnCloseMemberModal: document.getElementById('btnCloseMemberModal'),
+                btnAutoSchedule: document.getElementById('btnAutoSchedule'),
+                btnExportReport: document.getElementById('btnExportReport'),
+                btnUpgradePro: document.getElementById('btnUpgradePro'),
+                btnResetData: document.getElementById('btnResetData')
+            };
+
+            // Currency Formatter
+            function formatNaira(amount) {
+                return '₦' + Number(amount).toLocaleString('en-NG');
+            }
+
+            // UI Render Functions
+            function render() {
+                // Header & Badges
+                if (el.proBadge) el.proBadge.style.display = state.isPro ? 'inline-block' : 'none';
+                if (el.upgradeBanner) el.upgradeBanner.style.display = state.isPro ? 'none' : 'block';
+                if (el.freeAdContainer) el.freeAdContainer.style.display = state.isPro ? 'none' : 'block';
+                if (el.btnEditGroup) el.btnEditGroup.textContent = state.groupName + ' ⚙️';
+
+                // Settings inputs
+                if (el.settingGroupName) el.settingGroupName.value = state.groupName;
+                if (el.settingContributionAmt) el.settingContributionAmt.value = state.contributionAmount;
+                if (el.settingFrequency) el.settingFrequency.value = state.frequency;
+                if (el.currentCycleWeek) el.currentCycleWeek.textContent = `${state.frequency} Cycle • Week ${state.currentCycle}`;
+
+                // Stats calculations
+                const totalMembers = state.members.length;
+                const totalPot = totalMembers * state.contributionAmount;
+                const paidCount = state.members.filter(m => m.paid).length;
+                const collectedAmt = paidCount * state.contributionAmount;
+                const defaultersCount = totalMembers - paidCount;
+
+                if (el.statPotSize) el.statPotSize.textContent = formatNaira(totalPot);
+                if (el.statCollected) el.statCollected.textContent = formatNaira(collectedAmt);
+                if (el.statMembersCount) el.statMembersCount.textContent = totalMembers;
+                if (el.statDefaulters) el.statDefaulters.textContent = defaultersCount;
+
+                // Render Dashboard Member List
+                if (el.dashboardMemberList) {
+                    if (state.members.length === 0) {
+                        el.dashboardMemberList.innerHTML = `<div class="empty-state"><span>📭</span>No members added yet.</div>`;
+                    } else {
+                        el.dashboardMemberList.innerHTML = state.members.map(m => `
+                            <div class="member-item">
+                                <div class="member-info">
+                                    <h4>${escapeHtml(m.name)}</h4>
+                                    <p>${m.paid ? '<span class="tag tag-paid">Paid</span>' : '<span class="tag tag-owing">Not Paid</span>'}</p>
+                                </div>
+                                <div class="member-actions">
+                                    <button class="btn btn-sm ${m.paid ? 'btn-outline' : 'btn-accent'}" data-action="toggle-pay" data-id="${m.id}" type="button">
+                                        ${m.paid ? 'Undo' : 'Mark Paid'}
+                                    </button>
+                                </div>
+                            </div>
+                        `).join('');
+                    }
+                }
+
+                // Render Full Member List
+                const searchTerm = el.memberSearch ? el.memberSearch.value.toLowerCase() : '';
+                const filteredMembers = state.members.filter(m => 
+                    m.name.toLowerCase().includes(searchTerm) || m.phone.includes(searchTerm)
+                );
+
+                if (el.fullMemberList) {
+                    if (filteredMembers.length === 0) {
+                        el.fullMemberList.innerHTML = `<div class="empty-state"><span>🔍</span>No matching members found.</div>`;
+                    } else {
+                        el.fullMemberList.innerHTML = filteredMembers.map(m => `
+                            <div class="member-item">
+                                <div class="member-info">
+                                    <h4>${escapeHtml(m.name)}</h4>
+                                    <p>📱 ${escapeHtml(m.phone)} | Payout Wk: ${m.payoutWeek || '-'}</p>
+                                </div>
+                                <div class="member-actions">
+                                    <button class="btn btn-sm btn-outline" data-action="edit-member" data-id="${m.id}" type="button">Edit</button>
+                                    <button class="btn btn-sm btn-danger" data-action="delete-member" data-id="${m.id}" type="button">×</button>
+                                </div>
+                            </div>
+                        `).join('');
+                    }
+                }
+
+                // Render Rotation Schedule
+                if (el.rotationList) {
+                    if (state.members.length === 0) {
+                        el.rotationList.innerHTML = `<div class="empty-state"><span>🔄</span>Add members to schedule rotation.</div>`;
+                    } else {
+                        el.rotationList.innerHTML = state.members.map((m, index) => {
+                            const weekNum = m.payoutWeek || (index + 1);
+                            const potVal = state.members.length * state.contributionAmount;
+                            return `
+                                <div class="payout-item">
+                                    <div class="member-info">
+                                        <h4>Week ${weekNum}: ${escapeHtml(m.name)}</h4>
+                                        <p>Expected Payout: <strong>${formatNaira(potVal)}</strong></p>
+                                    </div>
+                                    <button class="btn btn-sm btn-outline" data-action="remind-payout" data-phone="${m.phone}" data-name="${escapeHtml(m.name)}" type="button">💬 Remind</button>
+                                </div>
+                            `;
+                        }).join('');
+                    }
+                }
+
+                // Render Defaulters List
+                if (el.defaultersList) {
+                    const defaulters = state.members.filter(m => !m.paid);
+                    if (defaulters.length === 0) {
+                        el.defaultersList.innerHTML = `<div class="empty-state"><span>🎉</span>Fantastic! No defaulters right now.</div>`;
+                    } else {
+                        el.defaultersList.innerHTML = defaulters.map(m => `
+                            <div class="member-item">
+                                <div class="member-info">
+                                    <h4>${escapeHtml(m.name)}</h4>
+                                    <p>Owes: ${formatNaira(state.contributionAmount)}</p>
+                                </div>
+                                <button class="btn btn-sm btn-accent" data-action="whatsapp-remind" data-phone="${m.phone}" data-name="${escapeHtml(m.name)}" type="button">💬 Remind</button>
+                            </div>
+                        `).join('');
+                    }
+                }
+            }
+
+            function escapeHtml(str) {
+                return str.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#039;");
+            }
+
+            // Tab Navigation wiring
+            const navItems = document.querySelectorAll('.nav-item');
+            navItems.forEach(item => {
+                item.addEventListener('click', function() {
+                    const targetTabId = this.getAttribute('data-target');
+                    
+                    navItems.forEach(n => n.classList.remove('active'));
+                    this.classList.add('active');
+
+                    document.querySelectorAll('.tab-content').forEach(tab => {
+                        tab.classList.remove('active');
+                    });
+
+                    const targetTab = document.getElementById(targetTabId);
+                    if (targetTab) targetTab.classList.add('active');
+                });
+            });
+
+            // Event Listeners for Actions (Delegated & Direct)
+            if (el.btnAddMember) {
+                el.btnAddMember.addEventListener('click', function() {
+                    // Check free limit
+                    if (!state.isPro && state.members.length >= 5) {
+                        alert('Free plan supports up to 5 members. Upgrade to PRO for unlimited members!');
+                        // Switch to settings/upgrade tab
+                        document.querySelector('[data-target="tabSettings"]').click();
+                        return;
+                    }
+                    if (el.modalMemberTitle) el.modalMemberTitle.textContent = 'Add New Member';
+                    if (el.memberEditId) el.memberEditId.value = '';
+                    if (el.memberName) el.memberName.value = '';
+                    if (el.memberPhone) el.memberPhone.value = '';
+                    if (el.memberModal) el.memberModal.classList.add('open');
+                });
+            }
+
+            if (el.btnCloseMemberModal) {
+                el.btnCloseMemberModal.addEventListener('click', function() {
+                    if (el.memberModal) el.memberModal.classList.remove('open');
+                });
+            }
+
+            // Click outside modal to close
+            if (el.memberModal) {
+                el.memberModal.addEventListener('click', function(e) {
+                    if (e.target === el.memberModal) {
+                        el.memberModal.classList.remove('open');
+                    }
+                });
+            }
+
+            // Member Form Submission
+            if (el.memberForm) {
+                el.memberForm.addEventListener('submit', function(e) {
+                    e.preventDefault();
+                    const id = el.memberEditId ? el.memberEditId.value : '';
+                    const name = el.memberName ? el.memberName.value.trim() : '';
+                    const phone = el.memberPhone ? el.memberPhone.value.trim() : '';
+
+                    if (!name || !phone) return;
+
+                    if (id) {
+                        // Edit existing
+                        const member = state.members.find(m => m.id === id);
+                        if (member) {
+                            member.name = name;
+                            member.phone = phone;
+                        }
+                    } else {
+                        // Add new
+                        const newMember = {
+                            id: 'm_' + Date.now(),
+                            name: name,
+                            phone: phone,
+                            paid: false,
+                            payoutWeek: state.members.length + 1
+                        };
+                        state.members.push(newMember);
+                    }
+
+                    saveState();
+                    render();
+                    if (el.memberModal) el.memberModal.classList.remove('open');
+                });
+            }
+
+            // Settings Form Submission
+            if (el.settingsForm) {
+                el.settingsForm.addEventListener('submit', function(e) {
+                    e.preventDefault();
+                    state.groupName = el.settingGroupName.value.trim() || 'My Ajo Group';
+                    state.contributionAmount = Number(el.settingContributionAmt.value) || 1000;
+                    state.frequency = el.settingFrequency.value;
+
+                    saveState();
+                    render();
+                    alert('Settings updated successfully!');
+                });
+            }
+
+            // Group settings shortcut button in header
+            if (el.btnEditGroup) {
+                el.btnEditGroup.addEventListener('click', function() {
+                    document.querySelector('[data-target="tabSettings"]').click();
+                });
+            }
+
+            // Document click delegation for dynamic list buttons
+            document.addEventListener('click', function(e) {
+                const target = e.target;
+                const action = target.getAttribute('data-action');
+                const id = target.getAttribute('data-id');
+
+                if (!action) return;
+
+                if (action === 'toggle-pay') {
+                    const member = state.members.find(m => m.id === id);
+                    if (member) {
+                        member.paid = !member.paid;
+                        saveState();
+                        render();
+                    }
+                } else if (action === 'delete-member') {
+                    if (confirm('Are you sure you want to remove this member?')) {
+                        state.members = state.members.filter(m => m.id !== id);
+                        saveState();
+                        render();
+                    }
+                } else if (action === 'edit-member') {
+                    const member = state.members.find(m => m.id === id);
+                    if (member) {
+                        if (el.modalMemberTitle) el.modalMemberTitle.textContent = 'Edit Member';
+                        if (el.memberEditId) el.memberEditId.value = member.id;
+                        if (el.memberName) el.memberName.value = member.name;
+                        if (el.memberPhone) el.memberPhone.value = member.phone;
+                        if (el.memberModal) el.memberModal.classList.add('open');
+                    }
+                } else if (action === 'whatsapp-remind' || action === 'remind-payout') {
+                    const phone = target.getAttribute('data-phone');
+                    const name = target.getAttribute('data-name');
+                    const amt = formatNaira(state.contributionAmount);
+                    
+                    let msg = `Hello ${name}, friendly reminder from ${state.groupName} admin regarding your Ajo contribution of ${amt}. Kindly send payment to secure our group rotation. Thank you! 🙏`;
+                    if (action === 'remind-payout') {
+                        msg = `Hello ${name}, this is an update from ${state.groupName}. Your payout collection turn is coming up soon! Please keep your records ready. 🤝`;
+                    }
+
+                    const cleanPhone = phone.startsWith('0') ? '+234' + phone.slice(1) : phone;
+                    const url = `https://wa.me/${cleanPhone}?text=${encodeURIComponent(msg)}`;
+                    window.open(url, '_blank');
+                }
+            });
+
+            // Member Search Filter
+            if (el.memberSearch) {
+                el.memberSearch.addEventListener('input', function() {
+                    render();
+                });
+            }
+
+            // Auto-Schedule Rotation
+            if (el.btnAutoSchedule) {
+                el.btnAutoSchedule.addEventListener('click', function() {
+                    // Shuffle or re-index payout weeks
+                    state.members.forEach((m, idx) => {
+                        m.payoutWeek = idx + 1;
+                    });
+                    saveState();
+                    render();
+                    alert('Payout rotation schedule successfully auto-sorted!');
+                });
+            }
+
+            // Export Summary Report
+            if (el.btnExportReport) {
+                el.btnExportReport.addEventListener('click', function() {
+                    const totalPot = state.members.length * state.contributionAmount;
+                    const paidCount = state.members.filter(m => m.paid).length;
+                    const collected = paidCount * state.contributionAmount;
+                    const defaulters = state.members.filter(m => !m.paid);
+
+                    let report = `📊 *${state.groupName.toUpperCase()} SUMMARY* 📊\n`;
+                    report += `Cycle: ${state.frequency} (Week ${state.currentCycle})\n`;
+                    report += `Contribution per member: ${formatNaira(state.contributionAmount)}\n`;
+                    report += `Total Expected Pot: ${formatNaira(totalPot)}\n`;
+                    report += `Total Collected: ${formatNaira(collected)}\n\n`;
+                    report += `❌ *Defaulters (${defaulters.length}):*\n`;
+                    if (defaulters.length === 0) {
+                        report += `None! All members have paid. 🎉\n`;
+                    } else {
+                        defaulters.forEach(d => {
+                            report += `• ${d.name} (${d.phone})\n`;
+                        });
+                    }
+
+                    if (navigator.clipboard) {
+                        navigator.clipboard.writeText(report).then(() => {
+                            alert('Summary report copied to clipboard! You can paste it directly into your WhatsApp group.');
+                        }).catch(() => {
+                            alert(report);
+                        });
+                    } else {
+                        alert(report);
+                    }
+                });
+            }
+
+            // Upgrade PRO Simulation
+            if (el.btnUpgradePro) {
+                el.btnUpgradePro.addEventListener('click', function() {
+                    const confirmed = confirm('Simulate Paystack payment of ₦1,500 for AjoLedger PRO?');
+                    if (confirmed) {
+                        state.isPro = true;
+                        saveState();
+                        render();
+                        alert('Congratulations! AjoLedger PRO is now active on this device. Enjoy unlimited members and advanced reports.');
+                    }
+                });
+            }
+
+            // Reset Data
+            if (el.btnResetData) {
+                el.btnResetData.addEventListener('click', function() {
+                    if (confirm('Are you sure you want to reset all data back to default?')) {
+                        localStorage.removeItem(STORAGE_KEY);
+                        location.reload();
+                    }
+                });
+            }
+
+            // Initialize app on load
+            loadState();
+            render();
+
+        })();
+    </script>
+</body>
+</html>
