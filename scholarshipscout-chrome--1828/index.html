@@ -1,0 +1,948 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>ScholarshipScout - Extension Hub & Simulator</title>
+<meta name="description" content="ScholarshipScout Chrome Extension – a browser add‑on that, when a Nigerian student visits any university or scholarship portal, auto‑populates a personaliz">
+    <link rel="icon" href="🎓">
+    <style>
+        :root {
+            --primary: #10b981;
+            --primary-dark: #059669;
+            --secondary: #3b82f6;
+            --bg: #0f172a;
+            --surface: #1e293b;
+            --surface-card: #334155;
+            --text: #f8fafc;
+            --text-muted: #94a3b8;
+            --border: #475569;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+            --safe-bottom: env(safe-area-inset-bottom, 20px);
+        }
+
+        [data-theme="light"] {
+            --bg: #f8fafc;
+            --surface: #ffffff;
+            --surface-card: #f1f5f9;
+            --text: #0f172a;
+            --text-muted: #64748b;
+            --border: #cbd5e1;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            transition: background 0.3s, color 0.3s;
+        }
+
+        header {
+            background-color: var(--surface);
+            border-bottom: 1px solid var(--border);
+            padding: 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .logo-area {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-weight: 700;
+            font-size: 1.1rem;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 0.5rem;
+            align-items: center;
+        }
+
+        .btn {
+            background: var(--surface-card);
+            color: var(--text);
+            border: 1px solid var(--border);
+            padding: 0.5rem 1rem;
+            border-radius: 0.5rem;
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.3rem;
+            transition: all 0.2s;
+        }
+
+        .btn:hover {
+            opacity: 0.9;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: #fff;
+            border-color: var(--primary-dark);
+        }
+
+        .main-container {
+            flex: 1;
+            max-width: 1200px;
+            width: 100%;
+            margin: 0 auto;
+            padding: 1rem 1rem calc(5rem + var(--safe-bottom)) 1rem;
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 1.5rem;
+        }
+
+        @media(min-width: 768px) {
+            .main-container {
+                grid-template-columns: 350px 1fr;
+            }
+        }
+
+        .card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 1rem;
+            padding: 1.25rem;
+            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1);
+        }
+
+        h2 {
+            font-size: 1.25rem;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        h3 {
+            font-size: 1rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .form-group {
+            margin-bottom: 1rem;
+        }
+
+        label {
+            display: block;
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            margin-bottom: 0.3rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 0.75rem;
+            background: var(--surface-card);
+            border: 1px solid var(--border);
+            color: var(--text);
+            border-radius: 0.5rem;
+            font-size: 0.95rem;
+        }
+
+        input:focus, select:focus {
+            outline: 2px solid var(--primary);
+            border-color: transparent;
+        }
+
+        .simulator-window {
+            background: #1e1e1e;
+            color: #d4d4d4;
+            border-radius: 0.75rem;
+            border: 1px solid #333;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            min-height: 450px;
+        }
+
+        .browser-chrome {
+            background: #2d2d2d;
+            padding: 0.5rem 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            border-bottom: 1px solid #3d3d3d;
+        }
+
+        .browser-dots {
+            display: flex;
+            gap: 0.3rem;
+        }
+
+        .dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+        }
+
+        .dot-r { background: #ff5f56; }
+        .dot-y { background: #ffbd2e; }
+        .dot-g { background: #27c93f; }
+
+        .browser-address {
+            background: #1a1a1a;
+            color: #aaa;
+            padding: 0.3rem 0.8rem;
+            border-radius: 4px;
+            font-size: 0.8rem;
+            flex: 1;
+            border: 1px solid #333;
+        }
+
+        .browser-viewport {
+            padding: 1.5rem;
+            flex: 1;
+            position: relative;
+            overflow-y: auto;
+            background: #fdfdfd;
+            color: #333;
+        }
+
+        .sim-uni-header {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #1e3a8a;
+            margin-bottom: 0.5rem;
+        }
+
+        .sim-uni-sub {
+            color: #666;
+            font-size: 0.9rem;
+            margin-bottom: 1.5rem;
+        }
+
+        /* Extension Overlay UI inside Simulator */
+        .scout-overlay {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            width: 320px;
+            background: var(--surface);
+            color: var(--text);
+            border-radius: 0.75rem;
+            border: 2px solid var(--primary);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+            z-index: 50;
+            overflow: hidden;
+            animation: slideIn 0.3s ease-out;
+        }
+
+        @keyframes slideIn {
+            from { transform: translateY(-10px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        .scout-header {
+            background: var(--primary);
+            color: white;
+            padding: 0.75rem 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-weight: bold;
+            font-size: 0.9rem;
+        }
+
+        .scout-body {
+            padding: 1rem;
+            max-height: 320px;
+            overflow-y: auto;
+        }
+
+        .scholarship-card {
+            background: var(--surface-card);
+            border: 1px solid var(--border);
+            border-radius: 0.5rem;
+            padding: 0.75rem;
+            margin-bottom: 0.75rem;
+            font-size: 0.85rem;
+        }
+
+        .scholarship-card.sponsored {
+            border-color: var(--warning);
+            background: rgba(245, 158, 11, 0.05);
+        }
+
+        .badge {
+            display: inline-block;
+            font-size: 0.65rem;
+            font-weight: bold;
+            padding: 0.15rem 0.4rem;
+            border-radius: 0.25rem;
+            background: var(--primary);
+            color: white;
+            margin-bottom: 0.3rem;
+        }
+
+        .badge-sponsored {
+            background: var(--warning);
+            color: #000;
+        }
+
+        .stat-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 0.75rem;
+            margin-bottom: 1rem;
+        }
+
+        .stat-box {
+            background: var(--surface-card);
+            padding: 0.75rem;
+            border-radius: 0.5rem;
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 1.25rem;
+            font-weight: bold;
+            color: var(--primary);
+        }
+
+        .stat-label {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+        }
+
+        .tabs {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 0.5rem;
+        }
+
+        .tab {
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            font-weight: 600;
+            cursor: pointer;
+            font-size: 0.9rem;
+            padding: 0.25rem 0.5rem;
+            border-radius: 0.25rem;
+        }
+
+        .tab.active {
+            color: var(--text);
+            background: var(--surface-card);
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .list-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .list-item {
+            background: var(--surface-card);
+            padding: 0.75rem;
+            border-radius: 0.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.9rem;
+        }
+
+        .fixed-bottom-bar {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: var(--surface);
+            border-top: 1px solid var(--border);
+            padding: 0.75rem 1rem;
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            z-index: 99;
+            box-shadow: 0 -4px 6px -1px rgba(0,0,0,0.1);
+        }
+
+        .nav-icon-btn {
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            font-size: 0.7rem;
+            gap: 0.2rem;
+            cursor: pointer;
+        }
+
+        .nav-icon-btn.active {
+            color: var(--primary);
+        }
+
+        .nav-icon-btn span {
+            font-size: 1.2rem;
+        }
+
+        .toast {
+            position: fixed;
+            top: 1rem;
+            left: 50%;
+            transform: translateX(-50%) translateY(-100px);
+            background: var(--primary);
+            color: white;
+            padding: 0.75rem 1.5rem;
+            border-radius: 0.5rem;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+            transition: transform 0.3s ease;
+            z-index: 1000;
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        .toast.show {
+            transform: translateX(-50%) translateY(0);
+        }
+
+        .text-right { text-align: right; }
+        .flex-between { display: flex; justify-content: space-between; align-items: center; }
+        .mt-2 { margin-top: 0.5rem; }
+        .mt-4 { margin-top: 1rem; }
+    </style>
+</head>
+<body data-theme="dark">
+
+    <header>
+        <div class="logo-area">
+            <span>🎓</span> ScholarshipScout
+        </div>
+        <div class="header-actions">
+            <button class="btn" id="themeToggleBtn">☀️ Light</button>
+            <button class="btn btn-primary" id="installExtBtn">📥 Simulate Install</button>
+        </div>
+    </header>
+
+    <div class="toast" id="toastMsg">Action successful</div>
+
+    <main class="main-container">
+        <!-- Sidebar Controls & Monetization -->
+        <div class="card">
+            <div class="tabs">
+                <button class="tab active" data-tab="tabProfile">Profile</button>
+                <button class="tab" data-tab="tabMonetize">Monetization</button>
+                <button class="tab" data-tab="tabSaved">Saved</button>
+            </div>
+
+            <!-- Profile Tab -->
+            <div class="tab-content active" id="tabProfile">
+                <h1>Student Profile</h2>
+                <form id="profileForm">
+                    <div class="form-group">
+                        <label for="fullName">Full Name</label>
+                        <input type="text" id="fullName" value="Oluwaseun Adebayo">
+                    </div>
+                    <div class="form-group">
+                        <label for="university">Current University</label>
+                        <select id="university">
+                            <option value="UI">University of Ibadan (UI)</option>
+                            <option value="UNILAG" selected>University of Lagos (UNILAG)</option>
+                            <option value="UNN">University of Nigeria, Nsukka (UNN)</option>
+                            <option value="ABU">Ahmadu Bello University (ABU)</option>
+                            <option value="LASU">Lagos State University (LASU)</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="course">Course of Study</label>
+                        <select id="course">
+                            <option value="Engineering" selected>Computer Engineering</option>
+                            <option value="Medicine">Medicine & Surgery</option>
+                            <option value="Law">Law</option>
+                            <option value="Sciences">Pure & Applied Sciences</option>
+                            <option value="Arts">Arts & Humanities</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="cgpa">Current CGPA (5.0 scale)</label>
+                        <input type="number" id="cgpa" step="0.01" min="1.0" max="5.0" value="4.65">
+                    </div>
+                    <div class="form-group">
+                        <label for="stateOrigin">State of Origin</label>
+                        <select id="stateOrigin">
+                            <option value="Lagos" selected>Lagos State</option>
+                            <option value="Ogun">Ogun State</option>
+                            <option value="Oyo">Oyo State</option>
+                            <option value="Anambra">Anambra State</option>
+                            <option value="Rivers">Rivers State</option>
+                            <option value="Kano">Kano State</option>
+                            <option value="Other">Other State</option>
+                        </select>
+                    </div>
+                    <button type="button" class="btn btn-primary" id="saveProfileBtn" style="width: 100%;">Update Student Profile</button>
+                </form>
+            </div>
+
+            <!-- Monetization Tab -->
+            <div class="tab-content" id="tabMonetize">
+                <h2>Business Dashboard</h2>
+                <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 1rem;">Revenue channels active for ScholarshipScout Nigeria.</p>
+                
+                <div class="stat-grid">
+                    <div class="stat-box">
+                        <div class="stat-value" id="revLeads">₦45,200</div>
+                        <div class="stat-label">Lead Gen Fees</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-value" id="revSubs">₦18,500</div>
+                        <div class="stat-label">Premium Subscriptions</div>
+                    </div>
+                </div>
+
+                <div class="card" style="padding: 0.75rem; margin-bottom: 0.75rem; background: var(--surface-card);">
+                    <h3>Sponsored Listing Slot</h3>
+                    <p style="font-size: 0.8rem; color: var(--text-muted);">Feature your corporate scholarship at the top of all university portal injections.</p>
+                    <button class="btn btn-primary mt-2" id="sponsorSlotBtn" style="width: 100%;">Book Sponsored Slot (₦10,000)</button>
+                </div>
+
+                <div class="card" style="padding: 0.75rem; background: var(--surface-card);">
+                    <h3>Upgrade to Pro (₦1,500/mo)</h3>
+                    <p style="font-size: 0.8rem; color: var(--text-muted);">Auto-apply bot & instant push alerts via WhatsApp.</p>
+                    <button class="btn btn-primary mt-2" id="upgradeProBtn" style="width: 100%;">Upgrade Now</button>
+                </div>
+            </div>
+
+            <!-- Saved Tab -->
+            <div class="tab-content" id="tabSaved">
+                <h2>Bookmarked Grants</h2>
+                <div class="list-group" id="savedListContainer">
+                    <div style="font-size: 0.85rem; color: var(--text-muted); text-align: center; padding: 1rem;">No saved scholarships yet. Click "Save" inside the simulator.</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Portal Simulator -->
+        <div class="card" style="display: flex; flex-direction: column;">
+            <div class="flex-between mb-2">
+                <h2>Live Browser Simulator</h2>
+                <div style="font-size: 0.85rem; color: var(--text-muted);">Simulates visiting student portals</div>
+            </div>
+
+            <div class="form-group">
+                <label for="portalSelect">Target Portal to Visit</label>
+                <select id="portalSelect">
+                    <option value="unilag">UNILAG Student Portal (unilag.edu.ng/portal)</option>
+                    <option value="ui">UI Undergraduate Portal (ui.edu.ng/admissions)</option>
+                    <option value="nass">NASS Scholarship Portal (scholarships.nass.gov.ng)</option>
+                </select>
+            </div>
+
+            <div class="simulator-window">
+                <div class="browser-chrome">
+                    <div class="browser-dots">
+                        <div class="dot dot-r"></div>
+                        <div class="dot dot-y"></div>
+                        <div class="dot dot-g"></div>
+                    </div>
+                    <div class="browser-address" id="browserAddressBar">https://studentportal.unilag.edu.ng/dashboard</div>
+                </div>
+                <div class="browser-viewport" id="browserViewport">
+                    <div id="portalContent">
+                        <div class="sim-uni-header" id="simPortalTitle">University of Lagos Student Information System</div>
+                        <div class="sim-uni-sub" id="simPortalSub">Welcome back, Oluwaseun. Matric No: 190402012. Session: 2026/2027.</div>
+                        <hr style="border: 0; border-top: 1px solid #ddd; margin: 1.5rem 0;">
+                        <h4 style="color: #333; margin-bottom: 0.5rem;">Semester Course Registration</h4>
+                        <p style="color: #666; font-size: 0.85rem;">CSC 401 - Software Engineering II (3 Units)</p>
+                        <p style="color: #666; font-size: 0.85rem;">CSC 403 - Distributed Computing (3 Units)</p>
+                        <p style="color: #666; font-size: 0.85rem;">MTS 411 - Numerical Analysis (2 Units)</p>
+                    </div>
+
+                    <!-- Extension Overlay injected when active -->
+                    <div class="scout-overlay" id="scoutOverlay">
+                        <div class="scout-header">
+                            <span>🎓 ScholarshipScout (3 Found)</span>
+                            <button id="closeOverlayBtn" style="background:none; border:none; color:white; font-weight:bold; cursor:pointer;">&times;</button>
+                        </div>
+                        <div class="scout-body" id="scoutList">
+                            <!-- Populated dynamically -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Fixed Bottom Navigation for Mobile Ergonomics -->
+    <nav class="fixed-bottom-bar">
+        <button class="nav-icon-btn active" data-nav="sim">
+            <span>💻</span> Simulator
+        </button>
+        <button class="nav-icon-btn" data-nav="profile">
+            <span>👤</span> Profile
+        </button>
+        <button class="nav-icon-btn" data-nav="monetize">
+            <span>💼</span> Business
+        </button>
+        <button class="nav-icon-btn" data-nav="saved">
+            <span>⭐</span> Saved
+        </button>
+    </nav>
+
+    <script>
+        // State Management with localStorage
+        const STORAGE_KEY = 'scholarship_scout_state_v1';
+        
+        let state = {
+            theme: 'dark',
+            profile: {
+                fullName: 'Oluwaseun Adebayo',
+                university: 'UNILAG',
+                course: 'Engineering',
+                cgpa: 4.65,
+                stateOrigin: 'Lagos'
+            },
+            revenue: {
+                leads: 45200,
+                subs: 18500
+            },
+            saved: [],
+            extensionActive: true
+        };
+
+        try {
+            const savedState = localStorage.getItem(STORAGE_KEY);
+            if (savedState) {
+                state = JSON.parse(savedState);
+            }
+        } catch(e) {
+            console.error('Failed to load storage', e);
+        }
+
+        function persist() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+            } catch(e) {
+                console.error('Failed to save storage', e);
+            }
+        }
+
+        // DOM Elements
+        const themeToggleBtn = document.getElementById('themeToggleBtn');
+        const installExtBtn = document.getElementById('installExtBtn');
+        const toastMsg = document.getElementById('toastMsg');
+        const profileForm = document.getElementById('profileForm');
+        const saveProfileBtn = document.getElementById('saveProfileBtn');
+        const portalSelect = document.getElementById('portalSelect');
+        const browserAddressBar = document.getElementById('browserAddressBar');
+        const simPortalTitle = document.getElementById('simPortalTitle');
+        const simPortalSub = document.getElementById('simPortalSub');
+        const scoutOverlay = document.getElementById('scoutOverlay');
+        const closeOverlayBtn = document.getElementById('closeOverlayBtn');
+        const scoutList = document.getElementById('scoutList');
+        const revLeads = document.getElementById('revLeads');
+        const revSubs = document.getElementById('revSubs');
+        const sponsorSlotBtn = document.getElementById('sponsorSlotBtn');
+        const upgradeProBtn = document.getElementById('upgradeProBtn');
+        const savedListContainer = document.getElementById('savedListContainer');
+
+        // Initialize UI from state
+        function initUI() {
+            document.body.setAttribute('data-theme', state.theme);
+            themeToggleBtn.textContent = state.theme === 'dark' ? '☀️ Light' : '🌙 Dark';
+
+            document.getElementById('fullName').value = state.profile.fullName;
+            document.getElementById('university').value = state.profile.university;
+            document.getElementById('course').value = state.profile.course;
+            document.getElementById('cgpa').value = state.profile.cgpa;
+            document.getElementById('stateOrigin').value = state.profile.stateOrigin;
+
+            revLeads.textContent = '₦' + state.revenue.leads.toLocaleString();
+            revSubs.textContent = '₦' + state.revenue.subs.toLocaleString();
+
+            renderSaved();
+            renderScoutMatches();
+        }
+
+        function showToast(msg) {
+            if (!toastMsg) return;
+            toastMsg.textContent = msg;
+            toastMsg.classList.add('show');
+            setTimeout(() => {
+                toastMsg.classList.remove('show');
+            }, 3000);
+        }
+
+        // Theme Toggle
+        if (themeToggleBtn) {
+            themeToggleBtn.addEventListener('click', () => {
+                state.theme = state.theme === 'dark' ? 'light' : 'dark';
+                persist();
+                initUI();
+                showToast(`Switched to ${state.theme} mode`);
+            });
+        }
+
+        // Profile Update
+        if (saveProfileBtn) {
+            saveProfileBtn.addEventListener('click', () => {
+                state.profile.fullName = document.getElementById('fullName').value;
+                state.profile.university = document.getElementById('university').value;
+                state.profile.course = document.getElementById('course').value;
+                state.profile.cgpa = parseFloat(document.getElementById('cgpa').value) || 0.0;
+                state.profile.stateOrigin = document.getElementById('stateOrigin').value;
+                persist();
+                initUI();
+                showToast('Student profile updated successfully!');
+            });
+        }
+
+        // Scholarship Database (Matched against student profile)
+        const scholarships = [
+            {
+                id: 'mtn_2026',
+                title: 'MTN Science & Technology Scholarship',
+                amount: '₦200,000 / yr',
+                match: '98%',
+                sponsor: true,
+                desc: 'Open to 300L engineering & science students with 3.5 CGPA+',
+                criteria: { minCgpa: 3.5, faculty: 'Engineering' }
+            },
+            {
+                id: 'nlng_2026',
+                title: 'NLNG Undergraduate Scholarship',
+                amount: '$3,000 / yr',
+                match: '94%',
+                sponsor: false,
+                desc: 'Merit-based award for high-performing Nigerian undergraduates.',
+                criteria: { minCgpa: 4.0, faculty: 'All' }
+            },
+            {
+                id: 'tony_elumelu',
+                title: 'TEF Future Innovators Grant',
+                amount: '₦150,000',
+                match: '89%',
+                sponsor: true,
+                desc: 'Special tech grant for undergraduates building software solutions.',
+                criteria: { minCgpa: 3.0, faculty: 'Engineering' }
+            },
+            {
+                id: 'ptdf_2026',
+                title: 'PTDF Local Scholarship Scheme',
+                amount: '₦250,000 / yr',
+                match: '92%',
+                sponsor: false,
+                desc: 'For students in oil, gas, and related engineering disciplines.',
+                criteria: { minCgpa: 3.5, faculty: 'Engineering' }
+            }
+        ];
+
+        function renderScoutMatches() {
+            if (!scoutList) return;
+            scoutList.innerHTML = '';
+
+            let filtered = scholarships.filter(s => {
+                if (state.profile.cgpa < s.criteria.minCgpa) return false;
+                if (s.criteria.faculty !== 'All' && s.criteria.faculty !== state.profile.course) return false;
+                return true;
+            });
+
+            if (filtered.length === 0) {
+                scoutList.innerHTML = `<div style="font-size:0.8rem; color:var(--text-muted); text-align:center;">No direct matches for current CGPA/Course. Try lowering criteria.</div>`;
+                return;
+            }
+
+            filtered.forEach(s => {
+                const isSaved = state.saved.some(item => item.id === s.id);
+                const card = document.createElement('div');
+                card.className = `scholarship-card ${s.sponsor ? 'sponsored' : ''}`;
+                card.innerHTML = `
+                    ${s.sponsor ? '<span class="badge badge-sponsored">⭐ Sponsored</span>' : '<span class="badge">🎯 ' + s.match + ' Match</span>'}
+                    <h4 style="font-size:0.9rem; margin-bottom:0.2rem;">${s.title}</h4>
+                    <p style="color:var(--primary); font-weight:bold; margin-bottom:0.2rem;">${s.amount}</p>
+                    <p style="font-size:0.75rem; color:var(--text-muted); margin-bottom:0.5rem;">${s.desc}</p>
+                    <div style="display:flex; gap:0.5rem;">
+                        <button class="btn btn-primary btn-sm apply-btn" data-id="${s.id}" style="padding:0.3rem 0.6rem; font-size:0.75rem; flex:1;">Auto-Apply (Lead Gen)</button>
+                        <button class="btn save-btn" data-id="${s.id}" style="padding:0.3rem 0.6rem; font-size:0.75rem;">${isSaved ? '⭐ Saved' : '🔖 Save'}</button>
+                    </div>
+                `;
+                scoutList.appendChild(card);
+            });
+
+            // Bind actions inside overlay
+            scoutList.querySelectorAll('.apply-btn').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const id = e.target.getAttribute('data-id');
+                    state.revenue.leads += 1500; // Lead gen fee earned
+                    persist();
+                    initUI();
+                    showToast('Application submitted successfully! Lead fee earned.');
+                });
+            });
+
+            scoutList.querySelectorAll('.save-btn').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const id = e.target.getAttribute('data-id');
+                    const item = scholarships.find(s => s.id === id);
+                    if (!state.saved.some(s => s.id === id)) {
+                        state.saved.push(item);
+                        persist();
+                        initUI();
+                        showToast('Scholarship bookmarked!');
+                    } else {
+                        state.saved = state.saved.filter(s => s.id !== id);
+                        persist();
+                        initUI();
+                        showToast('Removed from bookmarks');
+                    }
+                });
+            });
+        }
+
+        function renderSaved() {
+            if (!savedListContainer) return;
+            if (state.saved.length === 0) {
+                savedListContainer.innerHTML = `<div style="font-size: 0.85rem; color: var(--text-muted); text-align: center; padding: 1rem;">No saved scholarships yet. Click "Save" inside the simulator.</div>`;
+                return;
+            }
+            savedListContainer.innerHTML = '';
+            state.saved.forEach(s => {
+                const div = document.createElement('div');
+                div.className = 'list-item';
+                div.innerHTML = `
+                    <div>
+                        <strong>${s.title}</strong>
+                        <div style="font-size: 0.75rem; color: var(--text-muted);">${s.amount}</div>
+                    </div>
+                    <button class="btn btn-sm remove-saved" data-id="${s.id}" style="background: var(--danger); color: white; border: none; padding: 0.2rem 0.5rem; font-size: 0.75rem;">Remove</button>
+                `;
+                savedListContainer.appendChild(div);
+            });
+
+            savedListContainer.querySelectorAll('.remove-saved').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const id = e.target.getAttribute('data-id');
+                    state.saved = state.saved.filter(s => s.id !== id);
+                    persist();
+                    initUI();
+                    showToast('Scholarship removed');
+                });
+            });
+        }
+
+        // Portal Selector Simulation
+        if (portalSelect) {
+            portalSelect.addEventListener('change', (e) => {
+                const val = e.target.value;
+                if (val === 'unilag') {
+                    browserAddressBar.textContent = 'https://studentportal.unilag.edu.ng/dashboard';
+                    simPortalTitle.textContent = 'University of Lagos Student Information System';
+                    simPortalSub.textContent = `Welcome back, ${state.profile.fullName}. Matric No: 190402012.`;
+                } else if (val === 'ui') {
+                    browserAddressBar.textContent = 'https://admissions.ui.edu.ng/portal/student';
+                    simPortalTitle.textContent = 'University of Ibadan Portal';
+                    simPortalSub.textContent = `Student Portal — ${state.profile.course} Dept`;
+                } else {
+                    browserAddressBar.textContent = 'https://scholarships.nass.gov.ng/applicant';
+                    simPortalTitle.textContent = 'National Assembly Scholarship Portal';
+                    simPortalSub.textContent = `Federal Government Grant Portal`;
+                }
+                scoutOverlay.style.display = 'block';
+            });
+        }
+
+        if (closeOverlayBtn) {
+            closeOverlayBtn.addEventListener('click', () => {
+                scoutOverlay.style.display = 'none';
+                showToast('Extension minimized. Click "Simulate Install" to reopen.');
+            });
+        }
+
+        if (installExtBtn) {
+            installExtBtn.addEventListener('click', () => {
+                scoutOverlay.style.display = 'block';
+                showToast('ScholarshipScout Extension injected into page!');
+            });
+        }
+
+        // Monetization Action Buttons
+        if (sponsorSlotBtn) {
+            sponsorSlotBtn.addEventListener('click', () => {
+                state.revenue.leads += 10000;
+                persist();
+                initUI();
+                showToast('Sponsored slot booked! ₦10,000 added to revenue.');
+            });
+        }
+
+        if (upgradeProBtn) {
+            upgradeProBtn.addEventListener('click', () => {
+                state.revenue.subs += 1500;
+                persist();
+                initUI();
+                showToast('New Pro Subscriber registered! ₦1,500 added.');
+            });
+        }
+
+        // Tab Navigation inside sidebar
+        const tabs = document.querySelectorAll('.tab');
+        tabs.forEach(tab => {
+            tab.addEventListener('click', (e) => {
+                const targetId = e.target.getAttribute('data-tab');
+                document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+                document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+                
+                e.target.classList.add('active');
+                const targetContent = document.getElementById(targetId);
+                if (targetContent) targetContent.classList.add('active');
+            });
+        });
+
+        // Bottom Navigation Bar
+        const navButtons = document.querySelectorAll('.nav-icon-btn');
+        navButtons.forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                navButtons.forEach(b => b.classList.remove('active'));
+                const targetBtn = e.currentTarget;
+                targetBtn.classList.add('active');
+                const navType = targetBtn.getAttribute('data-nav');
+                
+                if (navType === 'profile') {
+                    document.querySelector('[data-tab="tabProfile"]').click();
+                } else if (navType === 'monetize') {
+                    document.querySelector('[data-tab="tabMonetize"]').click();
+                } else if (navType === 'saved') {
+                    document.querySelector('[data-tab="tabSaved"]').click();
+                } else {
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                }
+            });
+        });
+
+        // Initialize on load
+        initUI();
+    </script>
+</body>
+</html>
