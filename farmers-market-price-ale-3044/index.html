@@ -1,0 +1,1113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>AgriPrice Alert Nigeria — Farmers' Market WhatsApp Bot</title>
+<meta name="description" content="Farmers' Market Price Alert WhatsApp Bot. This should help: Sends daily SMS/WhatsApp alerts to smallholder farmers with the latest market prices for key cr">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🌾</text></svg>">
+    <style>
+        :root {
+            --primary: #1b5e20;
+            --primary-light: #2e7d32;
+            --primary-dark: #003300;
+            --accent: #fbc02d;
+            --accent-dark: #f57f17;
+            --bg: #f4f6f4;
+            --surface: #ffffff;
+            --text: #1a2e1a;
+            --text-secondary: #556b55;
+            --border: #c8d7c8;
+            --danger: #c62828;
+            --success: #2e7d32;
+            --shadow: 0 4px 12px rgba(27, 94, 32, 0.08);
+            --radius: 12px;
+            --safe-bottom: env(safe-area-inset-bottom, 20px);
+        }
+
+        [data-theme="dark"] {
+            --primary: #2e7d32;
+            --primary-light: #388e3c;
+            --primary-dark: #1b5e20;
+            --accent: #fbc02d;
+            --accent-dark: #f57f17;
+            --bg: #121a12;
+            --surface: #1e2a1e;
+            --text: #e2e8e2;
+            --text-secondary: #a3b8a3;
+            --border: #2d402d;
+            --danger: #ef5350;
+            --success: #66bb6a;
+            --shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            line-height: 1.5;
+            padding-bottom: calc(80px + var(--safe-bottom));
+        }
+
+        header {
+            background: linear-gradient(135deg, var(--primary-dark), var(--primary));
+            color: white;
+            padding: 16px 20px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: var(--shadow);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo-area {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .logo-area span {
+            font-size: 28px;
+        }
+
+        .logo-text h1 {
+            font-size: 18px;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+        }
+
+        .logo-text p {
+            font-size: 11px;
+            opacity: 0.85;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .icon-btn {
+            background: rgba(255, 255, 255, 0.15);
+            border: none;
+            color: white;
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .icon-btn:hover {
+            background: rgba(255, 255, 255, 0.25);
+        }
+
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 16px;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+            animation: fadeIn 0.25s ease-in-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(4px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 16px;
+            margin-bottom: 16px;
+            box-shadow: var(--shadow);
+        }
+
+        .card h2 {
+            font-size: 16px;
+            margin-bottom: 12px;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        [data-theme="dark"] .card h2 {
+            color: var(--success);
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            margin-bottom: 16px;
+        }
+
+        .stat-box {
+            background: var(--bg);
+            border: 1px solid var(--border);
+            padding: 12px;
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        .stat-box .val {
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        [data-theme="dark"] .stat-box .val {
+            color: var(--success);
+        }
+
+        .stat-box .lbl {
+            font-size: 11px;
+            color: var(--text-secondary);
+        }
+
+        .form-group {
+            margin-bottom: 12px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 12px;
+            font-weight: 600;
+            margin-bottom: 4px;
+            color: var(--text-secondary);
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid var(--border);
+            background: var(--bg);
+            color: var(--text);
+            border-radius: 8px;
+            font-size: 14px;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        .form-control:focus {
+            border-color: var(--primary);
+        }
+
+        .btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            width: 100%;
+            padding: 12px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: opacity 0.2s, transform 0.1s;
+        }
+
+        .btn:active {
+            transform: scale(0.98);
+        }
+
+        .btn-accent {
+            background: var(--accent);
+            color: #212121;
+        }
+
+        .btn-outline {
+            background: transparent;
+            border: 1px solid var(--primary);
+            color: var(--primary);
+        }
+
+        [data-theme="dark"] .btn-outline {
+            border-color: var(--success);
+            color: var(--success);
+        }
+
+        .price-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .price-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px;
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+        }
+
+        .crop-info h4 {
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .crop-info p {
+            font-size: 11px;
+            color: var(--text-secondary);
+        }
+
+        .crop-price {
+            text-align: right;
+        }
+
+        .crop-price .price {
+            font-size: 15px;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        [data-theme="dark"] .crop-price .price {
+            color: var(--success);
+        }
+
+        .crop-price .trend {
+            font-size: 10px;
+            padding: 2px 6px;
+            border-radius: 4px;
+            display: inline-block;
+        }
+
+        .trend.up { background: rgba(46, 125, 50, 0.15); color: var(--success); }
+        .trend.down { background: rgba(198, 40, 40, 0.15); color: var(--danger); }
+
+        .simulator-box {
+            background: #e8f5e9;
+            border: 1px solid #a5d6a7;
+            padding: 14px;
+            border-radius: 8px;
+            font-family: monospace;
+            font-size: 13px;
+            color: #1b5e20;
+            white-space: pre-wrap;
+            margin-top: 10px;
+            max-height: 250px;
+            overflow-y: auto;
+        }
+
+        [data-theme="dark"] .simulator-box {
+            background: #142414;
+            border: 1px solid #2e7d32;
+            color: #a5d6a7;
+        }
+
+        .badge {
+            background: var(--accent);
+            color: #1a2e1a;
+            font-size: 10px;
+            font-weight: 700;
+            padding: 2px 6px;
+            border-radius: 4px;
+            text-transform: uppercase;
+        }
+
+        .nav-bar {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: var(--surface);
+            border-top: 1px solid var(--border);
+            display: flex;
+            justify-content: space-around;
+            padding: 8px 0 calc(8px + var(--safe-bottom)) 0;
+            z-index: 99;
+            box-shadow: 0 -2px 10px rgba(0,0,0,0.05);
+        }
+
+        .nav-item {
+            background: none;
+            border: none;
+            color: var(--text-secondary);
+            font-size: 11px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 3px;
+            cursor: pointer;
+            flex: 1;
+            padding: 4px;
+            transition: color 0.2s;
+        }
+
+        .nav-item span.icon {
+            font-size: 20px;
+        }
+
+        .nav-item.active {
+            color: var(--primary);
+            font-weight: 600;
+        }
+
+        [data-theme="dark"] .nav-item.active {
+            color: var(--success);
+        }
+
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.6);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.2s;
+            padding: 16px;
+        }
+
+        .modal-overlay.open {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .modal {
+            background: var(--surface);
+            width: 100%;
+            max-width: 400px;
+            border-radius: var(--radius);
+            padding: 20px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+            transform: translateY(10px);
+            transition: transform 0.2s;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .modal-overlay.open .modal {
+            transform: translateY(0);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+
+        .modal-header h3 {
+            font-size: 16px;
+            color: var(--primary);
+        }
+
+        [data-theme="dark"] .modal-header h3 {
+            color: var(--success);
+        }
+
+        .close-modal {
+            background: none;
+            border: none;
+            font-size: 20px;
+            color: var(--text-secondary);
+            cursor: pointer;
+        }
+
+        .filter-row {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+
+        .filter-row select {
+            flex: 1;
+        }
+
+        .toast {
+            position: fixed;
+            top: 70px;
+            left: 50%;
+            transform: translateX(-50%) translateY(-20px);
+            background: var(--primary-dark);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 30px;
+            font-size: 13px;
+            font-weight: 500;
+            box-shadow: var(--shadow);
+            opacity: 0;
+            pointer-events: none;
+            transition: all 0.3s;
+            z-index: 1100;
+        }
+
+        .toast.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+
+        .sponsor-card {
+            background: linear-gradient(135deg, #1b5e20, #2e7d32);
+            color: white;
+            padding: 14px;
+            border-radius: 8px;
+            margin-bottom: 12px;
+            position: relative;
+        }
+
+        .sponsor-card .tag {
+            background: var(--accent);
+            color: #000;
+            font-size: 9px;
+            font-weight: 700;
+            padding: 2px 6px;
+            border-radius: 4px;
+            display: inline-block;
+            margin-bottom: 6px;
+        }
+
+        .sponsor-card h4 {
+            font-size: 14px;
+            margin-bottom: 4px;
+        }
+
+        .sponsor-card p {
+            font-size: 12px;
+            opacity: 0.9;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="logo-area">
+            <span>🌾</span>
+            <div class="logo-text">
+                <h1>AgriPrice Alert NG</h1>
+                <p>WhatsApp Market Bot & Revenue Hub</p>
+            </div>
+        </div>
+        <div class="header-actions">
+            <button class="icon-btn" id="themeToggleBtn" aria-label="Toggle Theme">🌙</button>
+            <button class="icon-btn" id="broadcastBtn" aria-label="Simulate Broadcast">📢</button>
+        </div>
+    </header>
+
+    <div class="toast" id="toastMsg">Action completed successfully</div>
+
+    <div class="container">
+        <!-- TAB 1: DASHBOARD -->
+        <div id="tab-dashboard" class="tab-content active">
+            <div class="stats-grid">
+                <div class="stat-box">
+                    <div class="val" id="statSubs">1,420</div>
+                    <div class="lbl">Subscribed Farmers</div>
+                </div>
+                <div class="stat-box">
+                    <div class="val" id="statForecast">₦71,000</div>
+                    <div class="lbl">Forecast Revenue (Mo)</div>
+                </div>
+                <div class="stat-box">
+                    <div class="val" id="statSponsors">₦150,000</div>
+                    <div class="lbl">Agro-Dealer Ads</div>
+                </div>
+                <div class="stat-box">
+                    <div class="val" id="statLeads">₦45,000</div>
+                    <div class="lbl">Input Leads Fee</div>
+                </div>
+            </div>
+
+            <div class="sponsor-card">
+                <span class="tag">Sponsored Broadcast Ad</span>
+                <h4>Oando Clean Cooking & Fertilizer Promo</h4>
+                <p>NPK 20-10-10 available at ₦24,500/bag in Kaduna & Kano depots. Tap to message regional rep.</p>
+            </div>
+
+            <div class="card">
+                <h2>📱 Live WhatsApp Bot Simulator</h2>
+                <p style="font-size: 12px; color: var(--text-secondary); margin-bottom: 8px;">Test what smallholder farmers receive daily on WhatsApp:</p>
+                
+                <div class="form-group">
+                    <label for="simStateSelect">Select State for Price Alert</label>
+                    <select id="simStateSelect" class="form-control">
+                        <option value="Kaduna">Kaduna State</option>
+                        <option value="Kano">Kano State</option>
+                        <option value="Benue">Benue State (Food Basket)</option>
+                        <option value="Oyo">Oyo State</option>
+                        <option value="Rivers">Rivers State</option>
+                    </select>
+                </div>
+                <button class="btn" id="runSimBtn">🚀 Generate WhatsApp Alert</button>
+
+                <div class="simulator-box" id="simOutputBox">Tap above to generate live broadcast message preview...</div>
+            </div>
+
+            <div class="card">
+                <h2>📈 Revenue Streams Summary</h2>
+                <div style="display: flex; flex-direction: column; gap: 8px; font-size: 13px;">
+                    <div style="display: flex; justify-content: space-between;">
+                        <span>🔒 VIP Forecast Subscription (₦500/mo)</span>
+                        <strong id="revSubTotal">₦71,000</strong>
+                    </div>
+                    <div style="display: flex; justify-content: space-between;">
+                        <span>📢 Agro-Dealer Sponsor Broadcasts</span>
+                        <strong id="revSponTotal">₦150,000</strong>
+                    </div>
+                    <div style="display: flex; justify-content: space-between;">
+                        <span>🤝 Input Supplier Lead Commission</span>
+                        <strong id="revLeadTotal">₦45,000</strong>
+                    </div>
+                    <hr style="border: 0; border-top: 1px solid var(--border); margin: 4px 0;">
+                    <div style="display: flex; justify-content: space-between; font-size: 15px; color: var(--primary);">
+                        <strong>Total Monthly Revenue</strong>
+                        <strong id="revGrandTotal">₦266,000</strong>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB 2: MARKET PRICES -->
+        <div id="tab-prices" class="tab-content">
+            <div class="card">
+                <h2>🌾 Live Commodity Market Tracker</h2>
+                <div class="filter-row">
+                    <select id="filterState" class="form-control">
+                        <option value="All">All States</option>
+                        <option value="Kaduna">Kaduna</option>
+                        <option value="Kano">Kano</option>
+                        <option value="Benue">Benue</option>
+                        <option value="Oyo">Oyo</option>
+                    </select>
+                    <select id="filterCrop" class="form-control">
+                        <option value="All">All Crops</option>
+                        <option value="Maize">Maize</option>
+                        <option value="Rice">Rice (Paddy)</option>
+                        <option value="Soybeans">Soybeans</option>
+                        <option value="Yam">Yam</option>
+                    </select>
+                </div>
+                <button class="btn btn-outline" id="openAddPriceModalBtn" style="margin-bottom: 12px;">+ Update Market Price</button>
+
+                <div class="price-list" id="priceListContainer">
+                    <!-- Rendered via JS -->
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB 3: MONETIZATION & LEADS -->
+        <div id="tab-monetize" class="tab-content">
+            <div class="card">
+                <h2>👑 VIP Price Forecasting (₦500/mo)</h2>
+                <p style="font-size: 13px; color: var(--text-secondary); margin-bottom: 12px;">Get 14-day advance price projections and best market timing alerts.</p>
+                <div class="form-group">
+                    <label for="vipFarmerName">Farmer Name / Phone</label>
+                    <input type="text" id="vipFarmerName" class="form-control" placeholder="e.g. 08031234567">
+                </div>
+                <button class="btn btn-accent" id="subscribeVipBtn">Subscribe Farmer (₦500/mo)</button>
+            </div>
+
+            <div class="card">
+                <h2>🤝 Agro-Dealer Lead Gen Hub</h2>
+                <p style="font-size: 13px; color: var(--text-secondary); margin-bottom: 12px;">Connect farmers directly with certified input suppliers for seedlings and fertilizers.</p>
+                <div class="form-group">
+                    <label for="leadInputType">Input Needed</label>
+                    <select id="leadInputType" class="form-control">
+                        <option value="Hybrid Maize Seeds">Hybrid Maize Seeds (10kg)</option>
+                        <option value="NPK Fertilizer">NPK 20-10-10 Fertilizer (50kg)</option>
+                        <option value="Glyphosate Herbicide">Glyphosate Herbicide (4L)</option>
+                        <option value="Knapsack Sprayer">Knapsack Sprayer 16L</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="leadFarmerPhone">Farmer Phone Number</label>
+                    <input type="text" id="leadFarmerPhone" class="form-control" placeholder="WhatsApp Number">
+                </div>
+                <button class="btn" id="submitLeadBtn">Submit Order to Supplier (Earn ₦500 Lead Fee)</button>
+            </div>
+        </div>
+
+        <!-- TAB 4: SUBSCRIBERS -->
+        <div id="tab-subscribers" class="tab-content">
+            <div class="card">
+                <h2>👥 Subscriber Directory</h2>
+                <div class="form-group">
+                    <input type="text" id="searchSubInput" class="form-control" placeholder="Search by name or state...">
+                </div>
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+                    <span style="font-size: 12px; color: var(--text-secondary);" id="subCountText">Showing all farmers</span>
+                    <button class="btn btn-outline" id="openAddSubModalBtn" style="width: auto; padding: 6px 12px; font-size: 12px;">+ Add Farmer</button>
+                </div>
+
+                <div class="price-list" id="subscriberListContainer">
+                    <!-- Rendered via JS -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- BOTTOM NAV -->
+    <nav class="nav-bar">
+        <button class="nav-item active" data-target="tab-dashboard">
+            <span class="icon">📊</span>
+            <span>Dashboard</span>
+        </button>
+        <button class="nav-item" data-target="tab-prices">
+            <span class="icon">📈</span>
+            <span>Prices</span>
+        </button>
+        <button class="nav-item" data-target="tab-monetize">
+            <span class="icon">💰</span>
+            <span>Monetize</span>
+        </button>
+        <button class="nav-item" data-target="tab-subscribers">
+            <span class="icon">👥</span>
+            <span>Subscribers</span>
+        </button>
+    </nav>
+
+    <!-- MODAL: ADD PRICE -->
+    <div class="modal-overlay" id="addPriceModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3>Update Market Price</h3>
+                <button class="close-modal" id="closePriceModal">&times;</button>
+            </div>
+            <div class="form-group">
+                <label for="modalCropName">Crop Name</label>
+                <input type="text" id="modalCropName" class="form-control" placeholder="e.g. Sorghum">
+            </div>
+            <div class="form-group">
+                <label for="modalStateName">State / Market</label>
+                <input type="text" id="modalStateName" class="form-control" placeholder="e.g. Katsina Central Market">
+            </div>
+            <div class="form-group">
+                <label for="modalCropPrice">Price per 100kg Bag (₦)</label>
+                <input type="number" id="modalCropPrice" class="form-control" placeholder="e.g. 42000">
+            </div>
+            <div class="form-group">
+                <label for="modalTrend">Price Trend</label>
+                <select id="modalTrend" class="form-control">
+                    <option value="up">↑ Rising (+)</option>
+                    <option value="down">↓ Falling (-)</option>
+                </select>
+            </div>
+            <button class="btn" id="savePriceBtn">Save & Broadcast Update</button>
+        </div>
+    </div>
+
+    <!-- MODAL: ADD SUBSCRIBER -->
+    <div class="modal-overlay" id="addSubModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3>Register New Farmer</h3>
+                <button class="close-modal" id="closeSubModal">&times;</button>
+            </div>
+            <div class="form-group">
+                <label for="modalSubName">Farmer Full Name</label>
+                <input type="text" id="modalSubName" class="form-control" placeholder="e.g. Mallam Ibrahim">
+            </div>
+            <div class="form-group">
+                <label for="modalSubPhone">WhatsApp Number</label>
+                <input type="text" id="modalSubPhone" class="form-control" placeholder="080XXXXXXXX">
+            </div>
+            <div class="form-group">
+                <label for="modalSubState">State</label>
+                <select id="modalSubState" class="form-control">
+                    <option value="Kaduna">Kaduna</option>
+                    <option value="Kano">Kano</option>
+                    <option value="Benue">Benue</option>
+                    <option value="Oyo">Oyo</option>
+                    <option value="Rivers">Rivers</option>
+                </select>
+            </div>
+            <button class="btn" id="saveSubBtn">Register & Send Welcome Alert</button>
+        </div>
+    </div>
+
+    <script>
+        // State & Data
+        const defaultPrices = [
+            { id: 1, crop: 'Maize (White)', state: 'Kaduna', price: 38500, unit: '100kg bag', trend: 'up' },
+            { id: 2, crop: 'Rice (Paddy)', state: 'Kano', price: 62000, unit: '100kg bag', trend: 'up' },
+            { id: 3, crop: 'Soybeans', state: 'Benue', price: 54000, unit: '100kg bag', trend: 'down' },
+            { id: 4, crop: 'Yam Tuber (Large)', state: 'Oyo', price: 3200, unit: 'per tuber', trend: 'up' },
+            { id: 5, crop: 'Garri (White)', state: 'Rivers', price: 41000, unit: '50kg bag', trend: 'down' }
+        ];
+
+        const defaultSubscribers = [
+            { id: 1, name: 'Chief Adeleke', phone: '08031112233', state: 'Oyo', type: 'VIP' },
+            { id: 2, name: 'Hajiya Fatima', phone: '08094445566', state: 'Kano', type: 'Free' },
+            { id: 3, name: 'Aiden Daniel', phone: '08057778899', state: 'Kaduna', type: 'VIP' },
+            { id: 4, name: 'Terver Ugba', phone: '08023334455', state: 'Benue', type: 'Free' }
+        ];
+
+        let state = {
+            theme: localStorage.getItem('agri_theme') || 'light',
+            prices: JSON.parse(localStorage.getItem('agri_prices')) || defaultPrices,
+            subscribers: JSON.parse(localStorage.getItem('agri_subs')) || defaultSubscribers,
+            vipCount: parseInt(localStorage.getItem('agri_vipCount')) || 142,
+            sponsorsRevenue: parseInt(localStorage.getItem('agri_sponsorsRev')) || 150000,
+            leadsRevenue: parseInt(localStorage.getItem('agri_leadsRev')) || 45000
+        };
+
+        // DOM Elements
+        const themeToggleBtn = document.getElementById('themeToggleBtn');
+        const broadcastBtn = document.getElementById('broadcastBtn');
+        const toastMsg = document.getElementById('toastMsg');
+        const navItems = document.querySelectorAll('.nav-item');
+        const tabContents = document.querySelectorAll('.tab-content');
+
+        // Dashboard Stats
+        const statSubs = document.getElementById('statSubs');
+        const statForecast = document.getElementById('statForecast');
+        const statSponsors = document.getElementById('statSponsors');
+        const statLeads = document.getElementById('statLeads');
+        const revSubTotal = document.getElementById('revSubTotal');
+        const revSponTotal = document.getElementById('revSponTotal');
+        const revLeadTotal = document.getElementById('revLeadTotal');
+        const revGrandTotal = document.getElementById('revGrandTotal');
+
+        // Simulator
+        const simStateSelect = document.getElementById('simStateSelect');
+        const runSimBtn = document.getElementById('runSimBtn');
+        const simOutputBox = document.getElementById('simOutputBox');
+
+        // Prices
+        const filterState = document.getElementById('filterState');
+        const filterCrop = document.getElementById('filterCrop');
+        const priceListContainer = document.getElementById('priceListContainer');
+        const openAddPriceModalBtn = document.getElementById('openAddPriceModalBtn');
+        const addPriceModal = document.getElementById('addPriceModal');
+        const closePriceModal = document.getElementById('closePriceModal');
+        const savePriceBtn = document.getElementById('savePriceBtn');
+
+        // Subscribers
+        const subscriberListContainer = document.getElementById('subscriberListContainer');
+        const searchSubInput = document.getElementById('searchSubInput');
+        const subCountText = document.getElementById('subCountText');
+        const openAddSubModalBtn = document.getElementById('openAddSubModalBtn');
+        const addSubModal = document.getElementById('addSubModal');
+        const closeSubModal = document.getElementById('closeSubModal');
+        const saveSubBtn = document.getElementById('saveSubBtn');
+
+        // Monetization
+        const vipFarmerName = document.getElementById('vipFarmerName');
+        const subscribeVipBtn = document.getElementById('subscribeVipBtn');
+        const leadInputType = document.getElementById('leadInputType');
+        const leadFarmerPhone = document.getElementById('leadFarmerPhone');
+        const submitLeadBtn = document.getElementById('submitLeadBtn');
+
+        // Initialize App
+        function init() {
+            applyTheme();
+            renderDashboard();
+            renderPrices();
+            renderSubscribers();
+            setupEventListeners();
+        }
+
+        function showToast(msg) {
+            if (!toastMsg) return;
+            toastMsg.textContent = msg;
+            toastMsg.classList.add('show');
+            setTimeout(() => {
+                toastMsg.classList.remove('show');
+            }, 3000);
+        }
+
+        function applyTheme() {
+            document.documentElement.setAttribute('data-theme', state.theme);
+            if (themeToggleBtn) {
+                themeToggleBtn.textContent = state.theme === 'dark' ? '☀️' : '🌙';
+            }
+        }
+
+        function saveState() {
+            try {
+                localStorage.setItem('agri_theme', state.theme);
+                localStorage.setItem('agri_prices', JSON.stringify(state.prices));
+                localStorage.setItem('agri_subs', JSON.stringify(state.subscribers));
+                localStorage.setItem('agri_vipCount', state.vipCount);
+                localStorage.setItem('agri_sponsorsRev', state.sponsorsRevenue);
+                localStorage.setItem('agri_leadsRev', state.leadsRevenue);
+            } catch (e) {
+                console.error(e);
+            }
+        }
+
+        function renderDashboard() {
+            const totalSubsCount = state.subscribers.length + 1280; // base scale
+            const forecastMonthly = state.vipCount * 500;
+            const grandTotal = forecastMonthly + state.sponsorsRevenue + state.leadsRevenue;
+
+            if (statSubs) statSubs.textContent = totalSubsCount.toLocaleString();
+            if (statForecast) statForecast.textContent = '₦' + forecastMonthly.toLocaleString();
+            if (statSponsors) statSponsors.textContent = '₦' + state.sponsorsRevenue.toLocaleString();
+            if (statLeads) statLeads.textContent = '₦' + state.leadsRevenue.toLocaleString();
+
+            if (revSubTotal) revSubTotal.textContent = '₦' + forecastMonthly.toLocaleString();
+            if (revSponTotal) revSponTotal.textContent = '₦' + state.sponsorsRevenue.toLocaleString();
+            if (revLeadTotal) revLeadTotal.textContent = '₦' + state.leadsRevenue.toLocaleString();
+            if (revGrandTotal) revGrandTotal.textContent = '₦' + grandTotal.toLocaleString();
+        }
+
+        function renderPrices() {
+            if (!priceListContainer) return;
+            const fState = filterState ? filterState.value : 'All';
+            const fCrop = filterCrop ? filterCrop.value : 'All';
+
+            const filtered = state.prices.filter(p => {
+                const matchState = (fState === 'All' || p.state.toLowerCase() === fState.toLowerCase());
+                const matchCrop = (fCrop === 'All' || p.crop.toLowerCase().includes(fCrop.toLowerCase()));
+                return matchState && matchCrop;
+            });
+
+            if (filtered.length === 0) {
+                priceListContainer.innerHTML = '<p style="text-align:center; color: var(--text-secondary); padding: 20px;">No market prices found for this filter.</p>';
+                return;
+            }
+
+            priceListContainer.innerHTML = filtered.map(p => `
+                <div class="price-item">
+                    <div class="crop-info">
+                        <h4>${p.crop}</h4>
+                        <p>📍 ${p.state} Market • ${p.unit}</p>
+                    </div>
+                    <div class="crop-price">
+                        <div class="price">₦${p.price.toLocaleString()}</div>
+                        <span class="trend ${p.trend}">${p.trend === 'up' ? '↑ +3.2%' : '↓ -1.5%'}</span>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function renderSubscribers() {
+            if (!subscriberListContainer) return;
+            const q = searchSubInput ? searchSubInput.value.toLowerCase().trim() : '';
+
+            const filtered = state.subscribers.filter(s => 
+                s.name.toLowerCase().includes(q) || s.state.toLowerCase().includes(q) || s.phone.includes(q)
+            );
+
+            if (subCountText) {
+                subCountText.textContent = `Showing ${filtered.length} registered farmers`;
+            }
+
+            if (filtered.length === 0) {
+                subscriberListContainer.innerHTML = '<p style="text-align:center; color: var(--text-secondary); padding: 20px;">No subscribers matched your search.</p>';
+                return;
+            }
+
+            subscriberListContainer.innerHTML = filtered.map(s => `
+                <div class="price-item">
+                    <div class="crop-info">
+                        <h4>${s.name} ${s.type === 'VIP' ? '<span class="badge">VIP</span>' : ''}</h4>
+                        <p>📱 ${s.phone} • 📍 ${s.state}</p>
+                    </div>
+                    <div>
+                        <button class="btn btn-outline" style="padding: 4px 10px; font-size: 11px;" onclick="window.sendIndividualAlert('${s.phone}')">Alert</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Global helper for inline onclick in template
+        window.sendIndividualAlert = function(phone) {
+            showToast(`WhatsApp price bulletin sent to ${phone}!`);
+        };
+
+        // Navigation
+        navItems.forEach(item => {
+            item.addEventListener('click', () => {
+                const target = item.getAttribute('data-target');
+                navItems.forEach(n => n.classList.remove('active'));
+                tabContents.forEach(t => t.classList.remove('active'));
+
+                item.classList.add('active');
+                const targetTab = document.getElementById(target);
+                if (targetTab) targetTab.classList.add('active');
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            });
+        });
+
+        // Event Listeners setup
+        function setupEventListeners() {
+            if (themeToggleBtn) {
+                themeToggleBtn.addEventListener('click', () => {
+                    state.theme = state.theme === 'light' ? 'dark' : 'light';
+                    applyTheme();
+                    saveState();
+                    showToast(`Switched to ${state.theme} mode`);
+                });
+            }
+
+            if (broadcastBtn) {
+                broadcastBtn.addEventListener('click', () => {
+                    showToast('📢 Daily WhatsApp Broadcast triggered to 1,420 farmers!');
+                });
+            }
+
+            if (runSimBtn) {
+                runSimBtn.addEventListener('click', () => {
+                    const selState = simStateSelect ? simStateSelect.value : 'Kaduna';
+                    const relevantPrices = state.prices.filter(p => p.state.toLowerCase() === selState.toLowerCase());
+                    let priceText = relevantPrices.map(p => `• ${p.crop}: ₦${p.price.toLocaleString()} (${p.unit}) ${p.trend === 'up' ? '📈' : '📉'}`).join('\n');
+                    if (!priceText) {
+                        priceText = '• General Staple Average: ₦35,000 / 100kg bag 📈';
+                    }
+
+                    const todayStr = new Date().toLocaleDateString('en-NG', { weekday: 'long', year: 'numeric', month: 'short', day: 'numeric' });
+
+                    simOutputBox.textContent = `🌾 *AGRIPRICE DAILY WHATSAPP ALERT* (${selState})\n📅 ${todayStr}\n\nHello Farmer! Here are today's verified market prices to help you sell for maximum profit:\n\n${priceText}\n\n💡 *Tip of the Day:* Storage in hermetic bags preserves quality for 6 months.\n\n📢 *Sponsored by Oando Agro:* NPK 20-10-10 available at ₦24,500/bag. Reply 'NPK' to order.\n\n_To upgrade to VIP Forecasts (₦500/mo), reply VIP._`;
+                    showToast('WhatsApp bulletin generated!');
+                });
+            }
+
+            if (filterState) filterState.addEventListener('change', renderPrices);
+            if (filterCrop) filterCrop.addEventListener('change', renderPrices);
+
+            // Modals
+            if (openAddPriceModalBtn && addPriceModal) {
+                openAddPriceModalBtn.addEventListener('click', () => addPriceModal.classList.add('open'));
+            }
+            if (closePriceModal && addPriceModal) {
+                closePriceModal.addEventListener('click', () => addPriceModal.classList.remove('open'));
+            }
+
+            if (openAddSubModalBtn && addSubModal) {
+                openAddSubModalBtn.addEventListener('click', () => addSubModal.classList.add('open'));
+            }
+            if (closeSubModal && addSubModal) {
+                closeSubModal.addEventListener('click', () => addSubModal.classList.remove('open'));
+            }
+
+            // Save Price
+            if (savePriceBtn) {
+                savePriceBtn.addEventListener('click', () => {
+                    const crop = document.getElementById('modalCropName').value.trim();
+                    const marketState = document.getElementById('modalStateName').value.trim();
+                    const priceVal = parseFloat(document.getElementById('modalCropPrice').value);
+                    const trend = document.getElementById('modalTrend').value;
+
+                    if (!crop || !marketState || isNaN(priceVal)) {
+                        showToast('Please fill all price fields correctly.');
+                        return;
+                    }
+
+                    state.prices.unshift({
+                        id: Date.now(),
+                        crop,
+                        state: marketState,
+                        price: priceVal,
+                        unit: '100kg bag',
+                        trend
+                    });
+
+                    saveState();
+                    renderPrices();
+                    addPriceModal.classList.remove('open');
+                    showToast('Price updated and broadcasted successfully!');
+                });
+            }
+
+            // Save Subscriber
+            if (saveSubBtn) {
+                saveSubBtn.addEventListener('click', () => {
+                    const name = document.getElementById('modalSubName').value.trim();
+                    const phone = document.getElementById('modalSubPhone').value.trim();
+                    const fState = document.getElementById('modalSubState').value;
+
+                    if (!name || !phone) {
+                        showToast('Please enter farmer name and phone number.');
+                        return;
+                    }
+
+                    state.subscribers.unshift({
+                        id: Date.now(),
+                        name,
+                        phone,
+                        state: fState,
+                        type: 'Free'
+                    });
+
+                    saveState();
+                    renderSubscribers();
+                    renderDashboard();
+                    addSubModal.classList.remove('open');
+                    showToast(`Farmer ${name} registered successfully!`);
+                });
+            }
+
+            if (searchSubInput) {
+                searchSubInput.addEventListener('input', renderSubscribers);
+            }
+
+            // VIP Subscription
+            if (subscribeVipBtn) {
+                subscribeVipBtn.addEventListener('click', () => {
+                    const farmer = vipFarmerName.value.trim();
+                    if (!farmer) {
+                        showToast('Please enter farmer name or phone.');
+                        return;
+                    }
+                    state.vipCount += 1;
+                    state.subscribers.unshift({
+                        id: Date.now(),
+                        name: farmer,
+                        phone: '080 VIP REGISTERED',
+                        state: 'Nigeria',
+                        type: 'VIP'
+                    });
+                    saveState();
+                    renderDashboard();
+                    renderSubscribers();
+                    vipFarmerName.value = '';
+                    showToast('VIP Subscription activated (₦500 added)!');
+                });
+            }
+
+            // Lead Generation Submission
+            if (submitLeadBtn) {
+                submitLeadBtn.addEventListener('click', () => {
+                    const phone = leadFarmerPhone.value.trim();
+                    if (!phone) {
+                        showToast('Please enter farmer WhatsApp phone number.');
+                        return;
+                    }
+                    state.leadsRevenue += 500;
+                    saveState();
+                    renderDashboard();
+                    leadFarmerPhone.value = '';
+                    showToast('Order sent to input supplier! Earned ₦500 lead fee.');
+                });
+            }
+        }
+
+        // Run on load
+        init();
+    </script>
+</body>
+</html>
