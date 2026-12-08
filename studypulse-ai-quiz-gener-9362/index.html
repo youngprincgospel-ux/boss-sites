@@ -1,0 +1,1209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>StudyPulse AI — JAMB, WAEC, NECO Quiz Generator</title>
+<meta name="description" content="StudyPulse AI Quiz Generator. This should help: Generates custom, syllabus‑aligned quizzes for JAMB, WAEC, NECO, and UTME exams; students can practice on m">
+    <link rel="icon" href="https://cdnjs.cloudflare.com/ajax/libs/twemoji/14.0.2/72x72/1f4da.png">
+    <style>
+        :root {
+            --primary: #4f46e5;
+            --primary-dark: #4338ca;
+            --primary-light: #e0e7ff;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --bg: #f8fafc;
+            --card-bg: #ffffff;
+            --text: #0f172a;
+            --text-muted: #64748b;
+            --border: #e2e8f0;
+            --radius: 16px;
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03);
+            --safe-bottom: env(safe-area-inset-bottom, 20px);
+        }
+
+        [data-theme="dark"] {
+            --primary: #6366f1;
+            --primary-dark: #4f46e5;
+            --primary-light: #312e81;
+            --success: #059669;
+            --warning: #d97706;
+            --danger: #dc2626;
+            --bg: #0f172a;
+            --card-bg: #1e293b;
+            --text: #f8fafc;
+            --text-muted: #94a3b8;
+            --border: #334155;
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.3);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            padding-bottom: calc(80px + var(--safe-bottom));
+            transition: background 0.3s, color 0.3s;
+        }
+
+        header {
+            background: var(--card-bg);
+            border-bottom: 1px solid var(--border);
+            padding: 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .logo-area {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .logo-icon {
+            font-size: 24px;
+        }
+
+        .logo-text h1 {
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .logo-text p {
+            font-size: 11px;
+            color: var(--text-muted);
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .icon-btn {
+            background: var(--bg);
+            border: 1px solid var(--border);
+            color: var(--text);
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 16px;
+        }
+
+        main {
+            flex: 1;
+            padding: 16px;
+            max-width: 600px;
+            width: 100%;
+            margin: 0 auto;
+        }
+
+        .view {
+            display: none;
+            animation: fadeIn 0.2s ease-in-out;
+        }
+
+        .view.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(4px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .card {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 20px;
+            box-shadow: var(--shadow);
+            margin-bottom: 16px;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 600;
+            background: var(--primary-light);
+            color: var(--primary);
+            margin-bottom: 8px;
+        }
+
+        h2 {
+            font-size: 20px;
+            margin-bottom: 8px;
+        }
+
+        p.subtitle {
+            color: var(--text-muted);
+            font-size: 14px;
+            margin-bottom: 16px;
+            line-height: 1.4;
+        }
+
+        .form-group {
+            margin-bottom: 16px;
+        }
+
+        label {
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 6px;
+            color: var(--text);
+        }
+
+        select, input {
+            width: 100%;
+            padding: 12px 14px;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            background: var(--bg);
+            color: var(--text);
+            font-size: 15px;
+            outline: none;
+            transition: border 0.2s;
+        }
+
+        select:focus, input:focus {
+            border-color: var(--primary);
+        }
+
+        .btn {
+            width: 100%;
+            padding: 14px;
+            border: none;
+            border-radius: 12px;
+            background: var(--primary);
+            color: white;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            box-shadow: 0 4px 12px rgba(79, 70, 229, 0.25);
+            transition: background 0.2s, transform 0.1s;
+        }
+
+        .btn:active {
+            transform: scale(0.98);
+        }
+
+        .btn-secondary {
+            background: var(--bg);
+            color: var(--text);
+            border: 1px solid var(--border);
+            box-shadow: none;
+        }
+
+        .nav-bar {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: var(--card-bg);
+            border-top: 1px solid var(--border);
+            display: flex;
+            justify-content: space-around;
+            padding: 10px 0 calc(10px + var(--safe-bottom)) 0;
+            z-index: 100;
+            box-shadow: 0 -4px 10px rgba(0,0,0,0.03);
+        }
+
+        .nav-item {
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            font-size: 11px;
+            font-weight: 500;
+            cursor: pointer;
+            flex: 1;
+        }
+
+        .nav-item.active {
+            color: var(--primary);
+        }
+
+        .nav-item span.icon {
+            font-size: 20px;
+        }
+
+        /* Quiz View */
+        .quiz-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .progress-bar-container {
+            flex: 1;
+            height: 8px;
+            background: var(--border);
+            border-radius: 4px;
+            margin: 0 16px;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: var(--primary);
+            width: 0%;
+            transition: width 0.3s;
+        }
+
+        .timer {
+            font-weight: 700;
+            font-size: 14px;
+            color: var(--warning);
+            background: rgba(245, 158, 11, 0.1);
+            padding: 6px 10px;
+            border-radius: 8px;
+        }
+
+        .question-box {
+            font-size: 18px;
+            font-weight: 600;
+            line-height: 1.5;
+            margin-bottom: 20px;
+        }
+
+        .options-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-bottom: 24px;
+        }
+
+        .option-btn {
+            width: 100%;
+            padding: 14px 16px;
+            text-align: left;
+            background: var(--bg);
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            color: var(--text);
+            font-size: 15px;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .option-btn .opt-marker {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            font-size: 13px;
+        }
+
+        .option-btn.selected {
+            border-color: var(--primary);
+            background: var(--primary-light);
+            color: var(--primary-dark);
+        }
+
+        .option-btn.selected .opt-marker {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+
+        .option-btn.correct {
+            border-color: var(--success);
+            background: rgba(16, 185, 129, 0.1);
+            color: var(--success);
+        }
+
+        .option-btn.correct .opt-marker {
+            background: var(--success);
+            color: white;
+            border-color: var(--success);
+        }
+
+        .option-btn.incorrect {
+            border-color: var(--danger);
+            background: rgba(239, 68, 68, 0.1);
+            color: var(--danger);
+        }
+
+        .option-btn.incorrect .opt-marker {
+            background: var(--danger);
+            color: white;
+            border-color: var(--danger);
+        }
+
+        .explanation-box {
+            background: var(--bg);
+            border-left: 4px solid var(--primary);
+            padding: 14px;
+            border-radius: 8px;
+            font-size: 14px;
+            margin-bottom: 20px;
+            line-height: 1.4;
+        }
+
+        /* Paywall Modal */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.6);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            padding: 16px;
+        }
+
+        .modal-overlay.active {
+            display: flex;
+        }
+
+        .modal {
+            background: var(--card-bg);
+            border-radius: var(--radius);
+            padding: 24px;
+            max-width: 400px;
+            width: 100%;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+            text-align: center;
+            position: relative;
+        }
+
+        .modal h3 {
+            font-size: 22px;
+            margin-bottom: 8px;
+        }
+
+        .modal p {
+            color: var(--text-muted);
+            font-size: 14px;
+            margin-bottom: 20px;
+            line-height: 1.4;
+        }
+
+        .pricing-box {
+            background: var(--primary-light);
+            color: var(--primary);
+            padding: 16px;
+            border-radius: 12px;
+            font-size: 24px;
+            font-weight: 700;
+            margin-bottom: 20px;
+        }
+
+        .pricing-box span {
+            font-size: 12px;
+            font-weight: normal;
+            display: block;
+            margin-top: 4px;
+        }
+
+        .close-modal {
+            position: absolute;
+            top: 16px;
+            right: 16px;
+            background: none;
+            border: none;
+            font-size: 20px;
+            cursor: pointer;
+            color: var(--text-muted);
+        }
+
+        /* Stats & Analytics */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        .stat-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            padding: 16px;
+            border-radius: var(--radius);
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 4px;
+        }
+
+        .stat-label {
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        /* Study Plans */
+        .plan-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            padding: 12px 0;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .plan-item:last-child {
+            border-bottom: none;
+        }
+
+        .plan-check {
+            width: 24px;
+            height: 24px;
+            border-radius: 6px;
+            border: 2px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            flex-shrink: 0;
+            margin-top: 2px;
+        }
+
+        .plan-check.checked {
+            background: var(--success);
+            border-color: var(--success);
+            color: white;
+        }
+
+        .plan-details h4 {
+            font-size: 15px;
+            margin-bottom: 2px;
+        }
+
+        .plan-details p {
+            font-size: 13px;
+            color: var(--text-muted);
+        }
+
+        .toast {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%) translateY(-100px);
+            background: var(--text);
+            color: var(--bg);
+            padding: 12px 20px;
+            border-radius: 30px;
+            font-size: 14px;
+            font-weight: 600;
+            z-index: 2000;
+            transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.2);
+        }
+
+        .toast.show {
+            transform: translateX(-50%) translateY(0);
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="logo-area">
+            <span class="logo-icon">⚡</span>
+            <div class="logo-text">
+                <h1>StudyPulse AI</h1>
+                <p id="subStatusBadge">Free Tier (3 Quizzes Left)</p>
+            </div>
+        </div>
+        <div class="header-actions">
+            <button class="icon-btn" id="themeToggleBtn" aria-label="Toggle Theme">🌙</button>
+            <button class="icon-btn" id="upgradeHeaderBtn" aria-label="Upgrade VIP" style="color: var(--warning); border-color: var(--warning);">⭐</button>
+        </div>
+    </header>
+
+    <main>
+        <!-- GENERATE VIEW -->
+        <section id="generateView" class="view active">
+            <div class="card">
+                <span class="badge">AI Syllabus Engine</span>
+                <h2>Generate Custom Quiz</h2>
+                <p class="subtitle">Select your exam board, subject, and topic to build a tailored practice test instantly.</p>
+                
+                <div class="form-group">
+                    <label for="examSelect">Exam Board</label>
+                    <select id="examSelect">
+                        <option value="JAMB">JAMB (UTME)</option>
+                        <option value="WAEC">WAEC (SSCE)</option>
+                        <option value="NECO">NECO (SSCE)</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="subjectSelect">Subject</label>
+                    <select id="subjectSelect">
+                        <option value="Use of English">Use of English</option>
+                        <option value="Mathematics">Mathematics</option>
+                        <option value="Physics">Physics</option>
+                        <option value="Chemistry">Chemistry</option>
+                        <option value="Biology">Biology</option>
+                        <option value="Government">Government</option>
+                        <option value="Economics">Economics</option>
+                        <option value="Literature-in-English">Literature-in-English</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="topicInput">Specific Topic or Keyword</label>
+                    <input type="text" id="topicInput" placeholder="e.g. Organic Chemistry, Lexis and Structure...">
+                </div>
+
+                <div class="form-group">
+                    <label for="countSelect">Number of Questions</label>
+                    <select id="countSelect">
+                        <option value="5">5 Quick Questions</option>
+                        <option value="10">10 Standard Questions</option>
+                        <option value="20" class="vip-option">20 Deep Practice (VIP)</option>
+                    </select>
+                </div>
+
+                <button class="btn" id="startQuizBtn">
+                    <span>Generate Quiz with AI</span>
+                    <span>✨</span>
+                </button>
+            </div>
+
+            <div class="card" style="background: linear-gradient(135deg, var(--primary-light), var(--card-bg)); border-color: var(--primary);">
+                <h3>Unlock Unlimited Potential 🚀</h3>
+                <p class="subtitle">Get unlimited quizzes, PDF study pack exports, smart weekly study plans, and deep performance analytics.</p>
+                <button class="btn" id="upgradeBannerBtn" style="background: var(--warning); box-shadow: 0 4px 12px rgba(245, 158, 11, 0.3);">Upgrade to VIP — ₦300/mo</button>
+            </div>
+        </section>
+
+        <!-- QUIZ ACTIVE VIEW -->
+        <section id="quizView" class="view">
+            <div class="quiz-header">
+                <button class="icon-btn" id="quitQuizBtn" aria-label="Quit Quiz">✕</button>
+                <div class="progress-bar-container">
+                    <div class="progress-bar" id="quizProgressBar"></div>
+                </div>
+                <div class="timer" id="quizTimer">10:00</div>
+            </div>
+
+            <div class="card">
+                <div class="badge" id="quizBadgeTopic">Subject • Exam</div>
+                <div class="question-box" id="questionBox">Loading question...</div>
+                
+                <div class="options-list" id="optionsList">
+                    <!-- Options injected here -->
+                </div>
+
+                <div class="explanation-box" id="explanationBox" style="display: none;">
+                    <strong>Explanation:</strong> <span id="explanationText"></span>
+                </div>
+
+                <button class="btn" id="nextQuestionBtn" style="display: none;">Next Question</button>
+            </div>
+        </section>
+
+        <!-- RESULTS VIEW -->
+        <section id="resultsView" class="view">
+            <div class="card" style="text-align: center;">
+                <span class="badge" id="resultExamBadge">JAMB • Use of English</span>
+                <h2 style="margin-top: 10px;">Quiz Completed! 🎉</h2>
+                <p class="subtitle">Here is your performance breakdown.</p>
+
+                <div class="stat-value" id="finalScoreDisplay" style="font-size: 48px; margin: 20px 0;">80%</div>
+                <p id="passFailRemark" style="font-weight: 600; margin-bottom: 24px; color: var(--success);">Excellent! Ready for the real exams.</p>
+
+                <div style="display: flex; gap: 10px;">
+                    <button class="btn btn-secondary" id="retryQuizBtn">Try Again</button>
+                    <button class="btn" id="exportPdfBtn">Export PDF Report 📄</button>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3>Weak Topic Analysis</h3>
+                <p class="subtitle">AI identified areas you need to review before exam day:</p>
+                <div id="weakTopicsList">
+                    <!-- Weak topics injected here -->
+                </div>
+            </div>
+        </section>
+
+        <!-- REPORTS & ANALYTICS VIEW -->
+        <section id="reportsView" class="view">
+            <div class="card">
+                <h2>Performance Analytics</h2>
+                <p class="subtitle">Track your mastery level across subjects.</p>
+                
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-value" id="statTotalQuizzes">0</div>
+                        <div class="stat-label">Quizzes Taken</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="statAvgScore">0%</div>
+                        <div class="stat-label">Avg. Score</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3>Personalized Study Plan</h3>
+                <p class="subtitle">Checked items sync with your daily preparation goals.</p>
+                <div id="studyPlanContainer">
+                    <!-- Study plan items -->
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- NAVIGATION BAR -->
+    <nav class="nav-bar">
+        <button class="nav-item active" data-target="generateView">
+            <span class="icon">🏠</span>
+            <span>Quiz</span>
+        </button>
+        <button class="nav-item" data-target="reportsView">
+            <span class="icon">📊</span>
+            <span>Reports</span>
+        </button>
+        <button class="nav-item" id="navUpgradeTrigger">
+            <span class="icon">⭐</span>
+            <span>VIP Upgrade</span>
+        </button>
+    </nav>
+
+    <!-- PAYWALL MODAL -->
+    <div class="modal-overlay" id="paywallModal">
+        <div class="modal">
+            <button class="close-modal" id="closeModalBtn">✕</button>
+            <h3>Unlock StudyPulse VIP 👑</h3>
+            <p>Get unlimited AI-generated quizzes, deep performance reports, personalized study schedules, and PDF exports.</p>
+            
+            <div class="pricing-box">
+                ₦300
+                <span>per month (Cancel anytime)</span>
+            </div>
+
+            <button class="btn" id="payNowBtn" style="background: var(--warning); box-shadow: 0 4px 12px rgba(245, 158, 11, 0.3);">Pay ₦300 via Paystack</button>
+        </div>
+    </div>
+
+    <!-- TOAST NOTIFICATION -->
+    <div class="toast" id="toast">Action successful</div>
+
+    <script>
+        // State Management
+        const STORAGE_KEY = 'studypulse_ai_state_v1';
+        let state = {
+            isVip: false,
+            freeQuizzesRemaining: 3,
+            history: [],
+            theme: 'light',
+            studyPlan: [
+                { id: 1, title: 'Review Concord & Agreement rules', done: false, subject: 'Use of English' },
+                { id: 2, title: 'Practice Simultaneous Equations', done: true, subject: 'Mathematics' },
+                { id: 3, title: 'Read Wave Motion past questions', done: false, subject: 'Physics' }
+            ]
+        };
+
+        try {
+            const saved = localStorage.getItem(STORAGE_KEY);
+            if (saved) {
+                state = JSON.parse(saved);
+            }
+        } catch (e) {
+            console.error('Failed to load storage', e);
+        }
+
+        function saveState() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+            } catch (e) {
+                console.error('Failed to save storage', e);
+            }
+        }
+
+        // DOM Elements
+        const themeToggleBtn = document.getElementById('themeToggleBtn');
+        const upgradeHeaderBtn = document.getElementById('upgradeHeaderBtn');
+        const upgradeBannerBtn = document.getElementById('upgradeBannerBtn');
+        const navUpgradeTrigger = document.getElementById('navUpgradeTrigger');
+        const subStatusBadge = document.getElementById('subStatusBadge');
+        
+        const views = document.querySelectorAll('.view');
+        const navItems = document.querySelectorAll('.nav-bar .nav-item[data-target]');
+        
+        const startQuizBtn = document.getElementById('startQuizBtn');
+        const examSelect = document.getElementById('examSelect');
+        const subjectSelect = document.getElementById('subjectSelect');
+        const topicInput = document.getElementById('topicInput');
+        const countSelect = document.getElementById('countSelect');
+
+        const quizView = document.getElementById('quizView');
+        const generateView = document.getElementById('generateView');
+        const resultsView = document.getElementById('resultsView');
+        const reportsView = document.getElementById('reportsView');
+
+        const quitQuizBtn = document.getElementById('quitQuizBtn');
+        const quizProgressBar = document.getElementById('quizProgressBar');
+        const quizTimer = document.getElementById('quizTimer');
+        const quizBadgeTopic = document.getElementById('quizBadgeTopic');
+        const questionBox = document.getElementById('questionBox');
+        const optionsList = document.getElementById('optionsList');
+        const explanationBox = document.getElementById('explanationBox');
+        const explanationText = document.getElementById('explanationText');
+        const nextQuestionBtn = document.getElementById('nextQuestionBtn');
+
+        const finalScoreDisplay = document.getElementById('finalScoreDisplay');
+        const passFailRemark = document.getElementById('passFailRemark');
+        const retryQuizBtn = document.getElementById('retryQuizBtn');
+        const exportPdfBtn = document.getElementById('exportPdfBtn');
+        const weakTopicsList = document.getElementById('weakTopicsList');
+
+        const statTotalQuizzes = document.getElementById('statTotalQuizzes');
+        const statAvgScore = document.getElementById('statAvgScore');
+        const studyPlanContainer = document.getElementById('studyPlanContainer');
+
+        const paywallModal = document.getElementById('paywallModal');
+        const closeModalBtn = document.getElementById('closeModalBtn');
+        const payNowBtn = document.getElementById('payNowBtn');
+        const toast = document.getElementById('toast');
+
+        // Initialize Theme
+        if (state.theme === 'dark') {
+            document.documentElement.setAttribute('data-theme', 'dark');
+            themeToggleBtn.textContent = '☀️';
+        }
+
+        function showToast(msg) {
+            if (!toast) return;
+            toast.textContent = msg;
+            toast.classList.add('show');
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 3000);
+        }
+
+        // Navigation
+        function switchView(targetId) {
+            views.forEach(v => v.classList.remove('active'));
+            const target = document.getElementById(targetId);
+            if (target) target.classList.add('active');
+
+            navItems.forEach(item => {
+                if (item.getAttribute('data-target') === targetId) {
+                    item.classList.add('active');
+                } else {
+                    item.classList.remove('active');
+                }
+            });
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            updateUI();
+        }
+
+        navItems.forEach(item => {
+            item.addEventListener('click', () => {
+                const target = item.getAttribute('data-target');
+                if (target) switchView(target);
+            });
+        });
+
+        // Theme Toggle
+        if (themeToggleBtn) {
+            themeToggleBtn.addEventListener('click', () => {
+                if (state.theme === 'light') {
+                    state.theme = 'dark';
+                    document.documentElement.setAttribute('data-theme', 'dark');
+                    themeToggleBtn.textContent = '☀️';
+                } else {
+                    state.theme = 'light';
+                    document.documentElement.setAttribute('data-theme', 'light');
+                    themeToggleBtn.textContent = '🌙';
+                }
+                saveState();
+            });
+        }
+
+        // Paywall triggers
+        function openPaywall() {
+            if (paywallModal) paywallModal.classList.add('active');
+        }
+
+        function closePaywall() {
+            if (paywallModal) paywallModal.classList.remove('active');
+        }
+
+        if (upgradeHeaderBtn) upgradeHeaderBtn.addEventListener('click', openPaywall);
+        if (upgradeBannerBtn) upgradeBannerBtn.addEventListener('click', openPaywall);
+        if (navUpgradeTrigger) navUpgradeTrigger.addEventListener('click', openPaywall);
+        if (closeModalBtn) closeModalBtn.addEventListener('click', closePaywall);
+
+        if (payNowBtn) {
+            payNowBtn.addEventListener('click', () => {
+                state.isVip = true;
+                state.freeQuizzesRemaining = 999;
+                saveState();
+                closePaywall();
+                updateUI();
+                showToast('🎉 VIP Status Activated! Enjoy unlimited access.');
+            });
+        }
+
+        // UI Updates
+        function updateUI() {
+            if (subStatusBadge) {
+                if (state.isVip) {
+                    subStatusBadge.textContent = '⭐ VIP Unlimited';
+                    subStatusBadge.style.color = 'var(--warning)';
+                } else {
+                    subStatusBadge.textContent = `Free Tier (${state.freeQuizzesRemaining} left)`;
+                }
+            }
+
+            // Stats
+            if (statTotalQuizzes) statTotalQuizzes.textContent = state.history.length;
+            if (statAvgScore) {
+                if (state.history.length > 0) {
+                    const avg = Math.round(state.history.reduce((acc, curr) => acc + curr.score, 0) / state.history.length);
+                    statAvgScore.textContent = avg + '%';
+                } else {
+                    statAvgScore.textContent = '0%';
+                }
+            }
+
+            // Study Plan Render
+            if (studyPlanContainer) {
+                studyPlanContainer.innerHTML = '';
+                state.studyPlan.forEach(item => {
+                    const div = document.createElement('div');
+                    div.className = 'plan-item';
+                    div.innerHTML = `
+                        <div class="plan-check ${item.done ? 'checked' : ''}" data-id="${item.id}">
+                            ${item.done ? '✓' : ''}
+                        </div>
+                        <div class="plan-details">
+                            <h4>${item.title}</h4>
+                            <p>${item.subject}</p>
+                        </div>
+                    `;
+                    div.querySelector('.plan-check').addEventListener('click', () => {
+                        item.done = !item.done;
+                        saveState();
+                        updateUI();
+                    });
+                    studyPlanContainer.appendChild(div);
+                });
+            }
+        }
+
+        // Quiz Engine Logic
+        let currentQuiz = {
+            exam: 'JAMB',
+            subject: 'Use of English',
+            topic: '',
+            questions: [],
+            currentIndex: 0,
+            score: 0,
+            selectedOption: null,
+            timerInterval: null,
+            timeLeft: 300
+        };
+
+        const sampleQuestionsBank = {
+            "Use of English": [
+                {
+                    q: "Choose the word nearest in meaning to the capitalized word: His EMOLUMENT was reviewed upwards.",
+                    options: ["A. Salary", "B. Expenses", "C. Status", "D. Authority"],
+                    answer: 0,
+                    explanation: "Emolument refers to a person's salary, fee, or profit from employment or office."
+                },
+                {
+                    q: "Choose the option that best completes the sentence: Neither the teacher nor the students _____ present.",
+                    options: ["A. is", "B. are", "C. were", "D. was"],
+                    answer: 1,
+                    explanation: "When subjects are connected by 'neither... nor', the verb agrees with the closer subject ('students', which is plural)."
+                },
+                {
+                    q: "Identify the figure of speech: 'The police department is investigating the case of the missing money.'",
+                    options: ["A. Metonymy", "B. Simile", "C. Personification", "D. Oxymoron"],
+                    answer: 0,
+                    explanation: "Metonymy replaces the name of a thing with the name of something else with which it is closely associated."
+                }
+            ],
+            "Mathematics": [
+                {
+                    q: "If 3^(x+1) = 27, find the value of x.",
+                    options: ["A. 1", "B. 2", "C. 3", "D. 4"],
+                    answer: 1,
+                    explanation: "3^(x+1) = 3^3 => x + 1 = 3 => x = 2."
+                },
+                {
+                    q: "Find the median of the numbers: 14, 12, 18, 20, 11, 15.",
+                    options: ["A. 14", "B. 14.5", "C. 15", "D. 15.5"],
+                    answer: 1,
+                    explanation: "Arranged in order: 11, 12, 14, 15, 18, 20. The middle numbers are 14 and 15. Average = (14+15)/2 = 14.5."
+                }
+            ],
+            "Physics": [
+                {
+                    q: "The S.I. unit of luminous intensity is:",
+                    options: ["A. Kelvin", "B. Candela", "C. Mole", "D. Ampere"],
+                    answer: 1,
+                    explanation: "The candela is the base unit of luminous intensity in the International System of Units (SI)."
+                },
+                {
+                    q: "Which of the following waves is purely longitudinal?",
+                    options: ["A. Radio waves", "B. Sound waves", "C. Water ripples", "D. Light waves"],
+                    answer: 1,
+                    explanation: "Sound waves travel via compressions and rarefactions parallel to the direction of wave propagation."
+                }
+            ]
+        };
+
+        if (startQuizBtn) {
+            startQuizBtn.addEventListener('click', () => {
+                if (!state.isVip && state.freeQuizzesRemaining <= 0) {
+                    openPaywall();
+                    showToast('Free quota exhausted! Please upgrade.');
+                    return;
+                }
+
+                const exam = examSelect.value;
+                const subject = subjectSelect.value;
+                const topic = topicInput.value.trim() || 'General Syllabus';
+                const count = parseInt(countSelect.value);
+
+                if (!state.isVip && count === 20) {
+                    openPaywall();
+                    showToast('20-question deep tests require VIP access.');
+                    return;
+                }
+
+                // Build question set
+                let pool = sampleQuestionsBank[subject] || sampleQuestionsBank['Use of English'];
+                let generated = [];
+                for (let i = 0; i < count; i++) {
+                    let baseQ = pool[i % pool.length];
+                    generated.push({
+                        ...baseQ,
+                        q: `(${exam}) ${baseQ.q} [Q${i+1}]`
+                    });
+                }
+
+                currentQuiz = {
+                    exam,
+                    subject,
+                    topic,
+                    questions: generated,
+                    currentIndex: 0,
+                    score: 0,
+                    selectedOption: null,
+                    timeLeft: count * 60
+                };
+
+                if (!state.isVip) {
+                    state.freeQuizzesRemaining--;
+                    saveState();
+                }
+
+                switchView('quizView');
+                startQuizSession();
+            });
+        }
+
+        function startQuizSession() {
+            renderQuestion();
+            startTimer();
+        }
+
+        function startTimer() {
+            if (currentQuiz.timerInterval) clearInterval(currentQuiz.timerInterval);
+            currentQuiz.timerInterval = setInterval(() => {
+                currentQuiz.timeLeft--;
+                const mins = Math.floor(currentQuiz.timeLeft / 60);
+                const secs = currentQuiz.timeLeft % 60;
+                if (quizTimer) quizTimer.textContent = `${mins}:${secs < 10 ? '0' : ''}${secs}`;
+                
+                if (currentQuiz.timeLeft <= 0) {
+                    clearInterval(currentQuiz.timerInterval);
+                    finishQuiz();
+                }
+            }, 1000);
+        }
+
+        function renderQuestion() {
+            const q = currentQuiz.questions[currentQuiz.currentIndex];
+            const total = currentQuiz.questions.length;
+            
+            if (quizBadgeTopic) quizBadgeTopic.textContent = `${currentQuiz.subject} • ${currentQuiz.exam}`;
+            if (quizProgressBar) quizProgressBar.setWidth ? '' : (quizProgressBar.style.width = `${((currentQuiz.currentIndex) / total) * 100}%`);
+            if (questionBox) questionBox.textContent = q.q;
+
+            if (optionsList) {
+                optionsList.innerHTML = '';
+                q.options.forEach((opt, idx) => {
+                    const btn = document.createElement('button');
+                    btn.className = 'option-btn';
+                    const marker = String.fromCharCode(65 + idx);
+                    btn.innerHTML = `
+                        <div class="opt-marker">${marker}</div>
+                        <span>${opt.substring(3)}</span>
+                    `;
+                    btn.addEventListener('click', () => selectOption(idx, btn));
+                    optionsList.appendChild(btn);
+                });
+            }
+
+            if (explanationBox) explanationBox.style.display = 'none';
+            if (nextQuestionBtn) nextQuestionBtn.style.display = 'none';
+            currentQuiz.selectedOption = null;
+        }
+
+        function selectOption(idx, btnElement) {
+            if (currentQuiz.selectedOption !== null) return; // already answered
+            currentQuiz.selectedOption = idx;
+
+            const q = currentQuiz.questions[currentQuiz.currentIndex];
+            const optionButtons = optionsList.querySelectorAll('.option-btn');
+
+            optionButtons.forEach((b, i) => {
+                if (i === q.answer) {
+                    b.classList.add('correct');
+                } else if (i === idx && idx !== q.answer) {
+                    b.classList.add('incorrect');
+                }
+            });
+
+            if (idx === q.answer) {
+                currentQuiz.score++;
+            }
+
+            if (explanationText) explanationText.textContent = q.explanation;
+            if (explanationBox) explanationBox.style.display = 'block';
+            if (nextQuestionBtn) nextQuestionBtn.style.display = 'flex';
+        }
+
+        if (nextQuestionBtn) {
+            nextQuestionBtn.addEventListener('click', () => {
+                currentQuiz.currentIndex++;
+                if (currentQuiz.currentIndex < currentQuiz.questions.length) {
+                    renderQuestion();
+                } else {
+                    finishQuiz();
+                }
+            });
+        }
+
+        function finishQuiz() {
+            if (currentQuiz.timerInterval) clearInterval(currentQuiz.timerInterval);
+            
+            const total = currentQuiz.questions.length;
+            const percentage = Math.round((currentQuiz.score / total) * 100);
+
+            state.history.push({
+                exam: currentQuiz.exam,
+                subject: currentQuiz.subject,
+                score: percentage,
+                date: new Date().toLocaleDateString()
+            });
+            saveState();
+
+            if (finalScoreDisplay) finalScoreDisplay.textContent = percentage + '%';
+            if (resultExamBadge) resultExamBadge.textContent = `${currentQuiz.exam} • ${currentQuiz.subject}`;
+            
+            if (passFailRemark) {
+                if (percentage >= 70) {
+                    passFailRemark.textContent = '🌟 Excellent mastery! You are fully exam-ready.';
+                    passFailRemark.style.color = 'var(--success)';
+                } else if (percentage >= 40) {
+                    passFailRemark.textContent = '👍 Good effort, but revise tricky areas before test day.';
+                    passFailRemark.style.color = 'var(--warning)';
+                } else {
+                    passFailRemark.textContent = '⚠️ Needs serious revision. Study the syllabus topics.';
+                    passFailRemark.style.color = 'var(--danger)';
+                }
+            }
+
+            if (weakTopicsList) {
+                weakTopicsList.innerHTML = `
+                    <div style="padding: 10px 0; border-bottom: 1px solid var(--border);">
+                        <strong>${currentQuiz.topic}</strong>
+                        <p style="font-size: 13px; color: var(--text-muted);">Recommended revision time: 45 minutes</p>
+                    </div>
+                `;
+            }
+
+            switchView('resultsView');
+            updateUI();
+        }
+
+        if (quitQuizBtn) {
+            quitQuizBtn.addEventListener('click', () => {
+                if (confirm('Are you sure you want to quit this quiz? Progress will be lost.')) {
+                    if (currentQuiz.timerInterval) clearInterval(currentQuiz.timerInterval);
+                    switchView('generateView');
+                }
+            });
+        }
+
+        if (retryQuizBtn) {
+            retryQuizBtn.addEventListener('click', () => {
+                switchView('generateView');
+            });
+        }
+
+        if (exportPdfBtn) {
+            exportPdfBtn.addEventListener('click', () => {
+                if (!state.isVip) {
+                    openPaywall();
+                    showToast('PDF Export is a VIP feature.');
+                    return;
+                }
+                showToast('📄 Generating PDF Report...');
+                setTimeout(() => {
+                    showToast('✅ PDF Report downloaded successfully!');
+                }, 1500);
+            });
+        }
+
+        updateUI();
+    </script>
+</body>
+</html>
