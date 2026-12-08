@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Fresh Graduate Referral Hub</title>
+<meta name="description" content="Fresh Graduate Referral Hub. This should help: Connects fresh Nigerian graduates with entry‑level job openings and allows them to refer peers for a small r">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='0.9em' font-size='90'%3E🚀%3C/text%3E%3C/svg%3E">
+<style>
+:root{
+  --primary:#0066cc;
+  --bg:#f9f9f9;
+  --text:#222;
+  --contrast:#fff;
+}
+html,body{
+  margin:0;
+  padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  font-family:system-ui,sans-serif;
+  background:var(--bg);
+  color:var(--text);
+  line-height:1.5;
+}
+header{
+  text-align:center;
+  padding:1rem;
+  background:var(--primary);
+  color:var(--contrast);
+}
+header h1{
+  margin:0;
+  font-size:1.5rem;
+}
+#datetime{
+  font-size:0.9rem;
+  margin-top:0.3rem;
+}
+main{
+  max-width:600px;
+  margin:auto;
+  padding:1rem;
+  padding-bottom:calc(80px + 1rem); /* space for bottom bar */
+}
+section{
+  margin-bottom:2rem;
+}
+h2{
+  font-size:1.2rem;
+  margin-bottom:0.5rem;
+}
+button{
+  min-height:44px;
+  padding:0.5rem 1rem;
+  font-size:1rem;
+  background:var(--primary);
+  color:var(--contrast);
+  border:none;
+  border-radius:4px;
+  cursor:pointer;
+}
+button:focus{
+  outline:2px solid #000;
+}
+input, textarea, select{
+  width:100%;
+  padding:0.5rem;
+  margin-top:0.3rem;
+  margin-bottom:0.8rem;
+  border:1px solid #ccc;
+  border-radius:4px;
+  font-size:1rem;
+}
+label{
+  font-weight:600;
+}
+ul{
+  list-style:none;
+  padding:0;
+}
+li{
+  background:#fff;
+  margin-bottom:0.5rem;
+  padding:0.8rem;
+  border-radius:4px;
+  box-shadow:0 1px 3px rgba(0,0,0,0.1);
+}
+.hidden{
+  display:none;
+}
+.modal{
+  position:fixed;
+  top:0;
+  left:0;
+  width:100%;
+  height:100%;
+  background:rgba(0,0,0,0.5);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:1rem;
+}
+.modal-content{
+  background:#fff;
+  border-radius:8px;
+  max-width:500px;
+  width:100%;
+  padding:1rem;
+  max-height:90vh;
+  overflow:auto;
+}
+.close-btn{
+  background:transparent;
+  color:var(--primary);
+  font-size:1.2rem;
+  float:right;
+  cursor:pointer;
+}
+footer{
+  position:fixed;
+  bottom:0;
+  left:0;
+  width:100%;
+  background:var(--primary);
+  color:var(--contrast);
+  display:flex;
+  justify-content:space-around;
+  padding:0.5rem 0;
+  box-shadow:0 -2px 5px rgba(0,0,0,0.2);
+}
+footer button{
+  background:transparent;
+  color:var(--contrast);
+  font-size:1rem;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#111;
+    --text:#eee;
+    --primary:#3399ff;
+    --contrast:#111;
+  }
+}
+</style>
+</head>
+<body>
+<header>
+<h1>Fresh Graduate Referral Hub</h1>
+<div id="datetime" aria-live="polite"></div>
+</header>
+<main>
+<section aria-labelledby="jobs-heading">
+<h2 id="jobs-heading">Job Postings</h2>
+<ul id="job-list" aria-live="polite"></ul>
+</section>
+
+<section aria-labelledby="referrals-heading">
+<h2 id="referrals-heading">Referrals</h2>
+<ul id="referral-list" aria-live="polite"></ul>
+</section>
+
+<section aria-labelledby="earnings-heading">
+<h2 id="earnings-heading">Earnings Summary</h2>
+<p id="earnings-summary">Loading...</p>
+</section>
+</main>
+
+<div class="modal hidden" id="job-modal" role="dialog" aria-modal="true" aria-labelledby="job-modal-title">
+<div class="modal-content">
+<button class="close-btn" id="close-job-modal" aria-label="Close">&times;</button>
+<h3 id="job-modal-title">Add Job Posting</h3>
+<form id="job-form">
+<label for="company">Company Name</label>
+<input type="text" id="company" name="company" required>
+
+<label for="title">Job Title</label>
+<input type="text" id="title" name="title" required>
+
+<label for="description">Description</label>
+<textarea id="description" name="description" rows="3" required></textarea>
+
+<button type="submit">Save Job</button>
+</form>
+</div>
+</div>
+
+<div class="modal hidden" id="referral-modal" role="dialog" aria-modal="true" aria-labelledby="referral-modal-title">
+<div class="modal-content">
+<button class="close-btn" id="close-referral-modal" aria-label="Close">&times;</button>
+<h3 id="referral-modal-title">Add Referral</h3>
+<form id="referral-form">
+<label for="ref-job">Job</label>
+<select id="ref-job" name="ref-job" required></select>
+
+<label for="referrer">Your Name (Referrer)</label>
+<input type="text" id="referrer" name="referrer" required>
+
+<label for="referee">Referral Name</label>
+<input type="text" id="referee" name="referee" required>
+
+<button type="submit">Submit Referral</button>
+</form>
+</div>
+</div>
+
+<footer>
+<button id="open-job-modal">Add Job</button>
+<button id="open-referral-modal">Add Referral</button>
+</footer>
+
+<script>
+(function(){
+  // Utility
+  function $(sel){ return document.querySelector(sel); }
+  function $$(sel){ return Array.from(document.querySelectorAll(sel)); }
+
+  // State
+  let jobs = [];
+  let referrals = [];
+
+  // LocalStorage handling
+  try{
+    const storedJobs = localStorage.getItem('jobs');
+    const storedRefs = localStorage.getItem('referrals');
+    if(storedJobs) jobs = JSON.parse(storedJobs);
+    if(storedRefs) referrals = JSON.parse(storedRefs);
+  }catch(e){ console.error('LocalStorage error', e); }
+
+  // Elements
+  const jobListEl = $('#job-list');
+  const referralListEl = $('#referral-list');
+  const earningsEl = $('#earnings-summary');
+  const datetimeEl = $('#datetime');
+
+  const jobModal = $('#job-modal');
+  const referralModal = $('#referral-modal');
+  const jobForm = $('#job-form');
+  const referralForm = $('#referral-form');
+  const refJobSelect = $('#ref-job');
+
+  // Render Functions
+  function renderJobs(){
+    if(!jobListEl) return;
+    jobListEl.innerHTML = '';
+    jobs.forEach(job=>{
+      const li=document.createElement('li');
+      li.innerHTML = `<strong>${job.title}</strong> at <em>${job.company}</em><br>${job.description}`;
+      jobListEl.appendChild(li);
+    });
+    // Update referral job select
+    if(refJobSelect){
+      refJobSelect.innerHTML = '';
+      jobs.forEach(job=>{
+        const opt=document.createElement('option');
+        opt.value=job.id;
+        opt.textContent=`${job.title} @ ${job.company}`;
+        refJobSelect.appendChild(opt);
+      });
+    }
+  }
+
+  function renderReferrals(){
+    if(!referralListEl) return;
+    referralListEl.innerHTML = '';
+    referrals.forEach(ref=>{
+      const li=document.createElement('li');
+      li.innerHTML = `<strong>${ref.referee}</strong> referred by <em>${ref.referrer}</em> for <strong>${ref.jobTitle}</strong>`;
+      referralListEl.appendChild(li);
+    });
+  }
+
+  function renderEarnings(){
+    if(!earningsEl) return;
+    const subscriptionFee = 10000; // per job in NGN
+    const perReferralFee = 5000; // per referral in NGN
+    const totalJobs = jobs.length;
+    const totalReferrals = referrals.length;
+    const total = (totalJobs * subscriptionFee) + (totalReferrals * perReferralFee);
+    earningsEl.textContent = `Jobs posted: ${totalJobs} (₦${totalJobs*subscriptionFee}) | Referrals: ${totalReferrals} (₦${totalReferrals*perReferralFee}) | Total Earnings: ₦${total}`;
+  }
+
+  function updateDateTime(){
+    const now = new Date();
+    const options = {weekday:'short',year:'numeric',month:'short',day:'numeric',hour:'numeric',minute:'numeric',second:'numeric',timeZone:'Africa/Lagos'};
+    datetimeEl.textContent = now.toLocaleString('en-NG',options);
+  }
+
+  // Modal Controls
+  function openModal(mod){ if(mod) mod.classList.remove('hidden'); }
+  function closeModal(mod){ if(mod) mod.classList.add('hidden'); }
+
+  // Event Listeners
+  const openJobBtn = $('#open-job-modal');
+  if(openJobBtn) openJobBtn.addEventListener('click',()=>openModal(jobModal));
+
+  const closeJobBtn = $('#close-job-modal');
+  if(closeJobBtn) closeJobBtn.addEventListener('click',()=>closeModal(jobModal));
+
+  const openReferralBtn = $('#open-referral-modal');
+  if(openReferralBtn) openReferralBtn.addEventListener('click',()=>openModal(referralModal));
+
+  const closeReferralBtn = $('#close-referral-modal');
+  if(closeReferralBtn) closeReferralBtn.addEventListener('click',()=>closeModal(referralModal));
+
+  // Job Form Submission
+  if(jobForm){
+    jobForm.addEventListener('submit',e=>{
+      e.preventDefault();
+      const company = $('#company').value.trim();
+      const title = $('#title').value.trim();
+      const description = $('#description').value.trim();
+      if(!company||!title||!description) return;
+      const newJob = {id:Date.now().toString(), company, title, description};
+      jobs.push(newJob);
+      try{ localStorage.setItem('jobs',JSON.stringify(jobs)); }catch(e){ console.error(e); }
+      renderJobs();
+      renderEarnings();
+      jobForm.reset();
+      closeModal(jobModal);
+    });
+  }
+
+  // Referral Form Submission
+  if(referralForm){
+    referralForm.addEventListener('submit',e=>{
+      e.preventDefault();
+      const jobId = refJobSelect.value;
+      const referrer = $('#referrer').value.trim();
+      const referee = $('#referee').value.trim();
+      if(!jobId||!referrer||!referee) return;
+      const job = jobs.find(j=>j.id===jobId);
+      if(!job) return;
+      const newRef = {id:Date.now().toString(), jobId, jobTitle:job.title, referrer, referee};
+      referrals.push(newRef);
+      try{ localStorage.setItem('referrals',JSON.stringify(referrals)); }catch(e){ console.error(e); }
+      renderReferrals();
+      renderEarnings();
+      referralForm.reset();
+      closeModal(referralModal);
+    });
+  }
+
+  // Initialize
+  renderJobs();
+  renderReferrals();
+  renderEarnings();
+  updateDateTime();
+  setInterval(updateDateTime,1000);
+})();
+</script>
+</body>
+</html>
